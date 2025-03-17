@@ -1,0 +1,4 @@
+#export ARM_CLIENT_ID=""
+#export ARM_CLIENT_SECRET=""
+export ARM_SUBSCRIPTION_ID="4f727dce-90ad-4e9a-9bf3-574e6f301e92"
+export ARM_TENANT_ID="bf39ee39-fb8b-41a0-982e-21cca774f55f"
