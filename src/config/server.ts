@@ -1,13 +1,19 @@
 // Налаштування сервера Express
-import cors from 'cors'
-import express from 'express'
+import express, { NextFunction, Request, Response } from 'express'
 import authRoutes from '../routes/auth.routes'
 import prisma from './prismaClient'
 
 const app = express()
 
-app.use(cors())
 app.use(express.json())
+
+app.use((err: any, req: Request, res: Response, next: NextFunction) => {
+  res.setHeader('Content-Type', 'application/json')
+  const status = err.status || 400
+  const message = err.message || 'Internal Server Error'
+
+  res.status(status).json({ error: message })
+})
 
 app.get('/', (req, res) => {
   res.send('CRM API is running...')

@@ -10,11 +10,30 @@ datasource db {
 
 // Приклад моделі (під час розробки буде змінено)
 model User {
-  id        String   @id @default(uuid())
-  email     String   @unique
+  id String @id @default(uuid())
+
+  email     String @unique
   password  String
-  name      String?
-  role      String   @default("user")
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  firstName String @map("first_name") @db.VarChar(100)
+  lastName  String @map("last_name") @db.VarChar(100)
+  target    Target
+
+  phone String @db.VarChar(20)
+
+  scheduleStart String   @map("schedule_start")
+  scheduleEnd   String   @map("schedule_end")
+  userStartDate DateTime @default(now()) @map("user_start_date")
+
+  isVerified Boolean @default(false) @map("is_verified")
+  isAdmin    Boolean @default(false) @map("is_admin")
+
+  @@map("users")
+}
+
+enum Target {
+  TRAINEE
+  MENTOR
+  PARTNER
+
+  @@map("target")
 }

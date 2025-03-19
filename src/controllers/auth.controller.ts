@@ -1,21 +1,35 @@
 import { Request, Response } from 'express'
-import { registerUser } from '../services/auth.service'
+import { AuthService } from '../services/auth.service'
+import { LoginUserDto } from '../types/dto/LoginUserDto'
+import { RegisterUserDto } from '../types/dto/RegisterUserDto'
 
-// Тестовий приклад
-export const register = async (req: Request, res: Response): Promise<any> => {
-  const { email, password } = req.body
+export class AuthController {
+  static register = async (req: Request, res: Response): Promise<any> => {
+    try {
+      const userData: RegisterUserDto = req.body
+      const newUser = await AuthService.register(userData)
 
-  try {
-    const newUser = await registerUser(email, password)
+      return res.status(201).json({
+        message: 'User successfully registered',
+        user: {
+          id: newUser.id,
+          email: newUser.email,
+          firstName: newUser.firstName,
+          lastName: newUser.lastName
+        }
+      })
+    } catch (error: any) {
+      return res.status(400).json({ message: error.message })
+    }
+  }
 
-    return res.status(201).json({
-      message: 'User successfully registered',
-      user: {
-        id: newUser.id,
-        email: newUser.email
-      }
-    })
-  } catch (error: any) {
-    return res.status(400).json({ message: error.message })
+  static login = async (req: Request, res: Response): Promise<any> => {
+    try {
+      const userData: LoginUserDto = req.body
+      const { accessToken } = await AuthService.login(userData)
+      return res.status(200).json({ accessToken })
+    } catch (error: any) {
+      return res.status(400).json({ message: error.message })
+    }
   }
 }
