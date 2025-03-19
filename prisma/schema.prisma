@@ -12,9 +12,9 @@ datasource db {
 model User {
   id        Int     @id @default(autoincrement())
   email     String  @unique
-  password String @unique
+  password String 
   target Target
-  fitstName      String @db.VarChar(100) @map("first_name")
+  firstName      String @db.VarChar(100) @map("first_name")
   lastName      String @db.VarChar(100)  @map("last_name")
   position Position[]
   skills Skill[] 
@@ -96,10 +96,10 @@ unstaffed    //Неукомплектований
 model Stakeholder {
 id        Int     @id @default(autoincrement())
 email     String  @unique
-fitstName      String @db.VarChar(100) @map("first_name_stakeholder")
+firstName      String @db.VarChar(100) @map("first_name_stakeholder")
  lastName      String @db.VarChar(100)  @map("last_name_stakeholder")
   phone String @db.VarChar(20) @map("phone_stakeholder")
-  userStakeholder String? @db.VarChar(255) @map("user_stakeholder")
+  photo String? @db.VarChar(255) @map("stakeholder_photo")
 projects Project[] 
 
   @@map("stakeholders")
