@@ -1,5 +1,5 @@
 model User {
-  id        Int     @id @default(autoincrement())
+  id        String     @id @default(uuid())
 
   email     String  @unique
   password String 
@@ -44,7 +44,7 @@ PARTNER
 }
 
 model Skill {
-id        Int     @id @default(autoincrement())
+id        String    @id @default(uuid())
 name     String  @db.VarChar(100) @map("skill_name") 
 users    User[]
 project Project[]
