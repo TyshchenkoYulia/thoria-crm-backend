@@ -1,23 +1,23 @@
 model Review {
-  id        String     @id @default(uuid())
+  id        Int     @id @default(autoincrement())
   text String @db.Text @map("text_review")
   author     User       @relation("Author", fields: [authorId], references: [id])
-  authorId   String
+  authorId   Int
 
   reviewedUser User @relation("Reviewed", fields: [reviewedUserId], references: [id]) // На кого отзыв
-  reviewedUserId String
+  reviewedUserId Int
 
 @@map("reviews")
 }
 
 model Demo {
-id        String    @id @default(uuid())
+id       Int     @id @default(autoincrement())
 demoDate DateTime @map("demo_date")
 demoTime String @map("demo_time")
 meetingLink String @map("meeting_link")
 
 demoProject Project @relation(fields: [demoProjectId], references: [id])
-demoProjectId String
+demoProjectId Int
 
 demoUser User[]
 

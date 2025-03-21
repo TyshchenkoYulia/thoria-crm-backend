@@ -1,5 +1,5 @@
 model Project {
-id        String     @id @default(uuid())
+id       Int     @id @default(autoincrement())
 
 name     String  @db.VarChar(100) @map("project_name") 
 photo String? @db.VarChar(100) @map("project_photo") 
@@ -10,7 +10,7 @@ projectStartDate DateTime @default(now()) @map("project_start_date")
 deadline DateTime?
 projectStatus ProjectStatus
 
-sectorId String
+sectorId Int
 sector  Sector @relation(fields: [sectorId], references: [id])
 
 stakeholder Stakeholder[]
@@ -33,7 +33,7 @@ enum ProjectStatus {
 }
 
 model Position {
-id        String     @id @default(uuid())
+id       Int     @id @default(autoincrement())
 name     String  @db.VarChar(100) @map("position_name") 
 category CategoryEnum
 
@@ -53,7 +53,7 @@ enum CategoryEnum {
 }
 
 model Sector {
-id        String     @id @default(uuid())
+id        Int     @id @default(autoincrement())
 name     String  @db.VarChar(100) @map("sector_name") 
 projects Project[] 
 
@@ -61,7 +61,7 @@ projects Project[]
 }
 
 model Stakeholder {
- id        String     @id @default(uuid())
+ id        Int     @id @default(autoincrement())
  email     String  @unique
  firstName      String @db.VarChar(100) @map("first_name_stakeholder")
  lastName      String @db.VarChar(100)  @map("last_name_stakeholder")

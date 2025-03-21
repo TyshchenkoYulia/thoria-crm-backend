@@ -1,14 +1,14 @@
 model UserProjectPosition {
-  id         String       @id @default(uuid())
+  id         Int     @id @default(autoincrement())
 
    user       User      @relation(fields: [userId], references: [id])
-  userId     String
+  userId     Int
 
   project    Project   @relation(fields: [projectId], references: [id])
-  projectId  String
+  projectId  Int
 
   position   Position  @relation(fields: [positionId], references: [id])
-  positionId String
+  positionId Int
 
   joinedAt   DateTime  @default(now()) 
 
