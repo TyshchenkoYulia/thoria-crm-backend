@@ -3,12 +3,11 @@ import Joi from 'joi'
 export const registerSchema = Joi.object({
   email: Joi.string().email().required(),
   password: Joi.string()
-    .min(8)
-    .pattern(/^(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9])(?=.*[\W_]).{8,}$/)
+    .length(6)
+    .pattern(/^\d{6}$/)
     .required()
     .messages({
-      'string.pattern.base':
-        'Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character.'
+      'string.pattern.base': 'Пароль повинен містити рівно 6 цифр.'
     }),
   firstName: Joi.string().max(10).required(),
   lastName: Joi.string().max(10).required(),
