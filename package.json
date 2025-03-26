@@ -2,6 +2,9 @@
   "name": "crm-system",
   "version": "1.0.0",
   "main": "index.ts",
+  "prisma": {
+    "seed": "ts-node src/prismaSeed/seed.ts"
+  },
   "scripts": {
     "dev": "nodemon src/index.ts",
     "build": "tsc",
