@@ -1,4 +1,5 @@
 import prisma from '../config/prismaClient'
+import runSeed from './runSeed'
 
 async function seedAdmin() {
   await prisma.user.upsert({
@@ -19,16 +20,8 @@ async function seedAdmin() {
       telegram: 'https://t.me/tarodera'
     }
   })
-  console.log('Admin seeded successfully!')
 }
 
-seedAdmin()
-  .catch((e) => {
-    console.error(e)
-    process.exit(1)
-  })
-  .finally(async () => {
-    await prisma.$disconnect()
-  })
+runSeed(seedAdmin)
 
 export default seedAdmin
