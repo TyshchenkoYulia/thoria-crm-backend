@@ -13,3 +13,4 @@ async function main() {
 }
 
 main().catch(console.error)
+//seed выполняются по одному - с нужного seed снимаем комент
