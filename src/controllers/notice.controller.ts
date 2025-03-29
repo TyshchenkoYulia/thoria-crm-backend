@@ -14,3 +14,12 @@ export class NoticeController {
     }
   }
 }
+export const skillsAll = async (res: Response): Promise<any> => {
+  try {
+    const skillsResult = await NoticeService.skills()
+
+    res.json(skillsResult)
+  } catch (error: any) {
+    res.json({ message: error.message })
+  }
+}
