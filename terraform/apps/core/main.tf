@@ -2,7 +2,7 @@ terraform {
   required_providers {
     azurerm = {
       source  = "hashicorp/azurerm"
-      version = ">=3.70.0"
+      version = ">=3.0.0"
     }
   }
 }
@@ -37,6 +37,7 @@ module "virtual_machine" {
   vm_offer                        = "0001-com-ubuntu-server-focal"
   vm_sku                          = "20_04-lts"
   vm_version                      = "latest"
+  vm_dns_name                     = "crm-backend"
 }
 
 module "database" {

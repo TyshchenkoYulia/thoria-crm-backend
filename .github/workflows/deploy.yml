@@ -54,15 +54,18 @@ jobs:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
           password: ${{ secrets.SSH_PASSWORD }}
-        script: |
-          exec bash -l
-          cd /proj-topizdato-crm
-          npm ci --omit=dev
-          npm run build
-          if ! command -v pm2 &> /dev/null; then
-            sudo npm install -g pm2
-          fi
-          pm2 delete crmbackend || true
-          pm2 start dist/index.js --name crmbackend
-          pm2 save
+          script: |
+            exec bash -l
+            cd /proj-topizdato-crm
+            npm ci
+            npm i
+            npm install sequelize mongoose pino-http handlebars nodemailer
+            npm install -D @types/sequelize @types/mongoose @types/pino-http @types/handlebars @types/nodemailer
+            npm run build
+            if ! command -v pm2 &> /dev/null; then
+              sudo npm install -g pm2
+            fi
+            pm2 delete crmbackend || true
+            pm2 start dist/index.js --name crmbackend
+            pm2 save
 
