@@ -1,68 +1,68 @@
-# name: Deploy Node.js App
+name: Deploy Node.js App
 
-# on:
-#   push:
-#     branches: [main]
-#   pull_request:
-#     branches: ["**"]
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: ["**"]
 
-# jobs:
-#   build:
-#     runs-on: ubuntu-latest
+jobs:
+  build:
+    runs-on: ubuntu-latest
 
-#     steps:
-#       - name: Checkout Repository
-#         uses: actions/checkout@v4
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
 
-#       - name: Setup Node.js
-#         uses: actions/setup-node@v4
-#         with:
-#           node-version: "20"
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
 
-#       - name: Install dependencies
-#         run: npm ci
+      - name: Install dependencies
+        run: npm ci
 
-#       - name: Build
-#         run: npm run build
+      - name: Build
+        run: npm run build
 
-#   deploy:
-#     needs: build
-#     runs-on: ubuntu-latest
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
 
-#     steps:
-#       - name: Checkout code
-#         uses: actions/checkout@v4
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-#       - name: Setup Node.js
-#         uses: actions/setup-node@v4
-#         with:
-#           node-version: '20'
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
 
-#       - name: Copy Files to Server
-#         uses: appleboy/scp-action@v0.1.4
-#         with:
-#           host: ${{ secrets.SSH_HOST }}
-#           username: ${{ secrets.SSH_USER }}
-#           password: ${{ secrets.SSH_PASSWORD }}
-#           source: ".,!node_modules,!.git"
-#           target: "/proj-topizdato-crm"
-#           debug: true
+      - name: Copy Files to Server
+        uses: appleboy/scp-action@v0.1.4
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          password: ${{ secrets.SSH_PASSWORD }}
+          source: ".,!node_modules,!.git"
+          target: "/proj-topizdato-crm"
+          debug: true
 
-#       - name: Deploy to Server
-#         uses: appleboy/ssh-action@v0.1.10
-#         with:
-#           host: ${{ secrets.SSH_HOST }}
-#           username: ${{ secrets.SSH_USER }}
-#           password: ${{ secrets.SSH_PASSWORD }}
-#         script: |
-#           exec bash -l
-#           cd /proj-topizdato-crm
-#           npm ci --omit=dev
-#           npm run build
-#           if ! command -v pm2 &> /dev/null; then
-#             sudo npm install -g pm2
-#           fi
-#           pm2 delete crmbackend || true
-#           pm2 start dist/index.js --name crmbackend
-#           pm2 save
+      - name: Deploy to Server
+        uses: appleboy/ssh-action@v0.1.10
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          password: ${{ secrets.SSH_PASSWORD }}
+        script: |
+          exec bash -l
+          cd /proj-topizdato-crm
+          npm ci --omit=dev
+          npm run build
+          if ! command -v pm2 &> /dev/null; then
+            sudo npm install -g pm2
+          fi
+          pm2 delete crmbackend || true
+          pm2 start dist/index.js --name crmbackend
+          pm2 save
 
