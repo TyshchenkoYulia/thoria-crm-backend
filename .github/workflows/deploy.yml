@@ -57,7 +57,10 @@ jobs:
           script: |
             exec bash -l
             cd /proj-topizdato-crm
-            npm ci --omit=dev
+            npm ci
+            npm i
+            npm install sequelize mongoose pino-http handlebars nodemailer
+            npm install -D @types/sequelize @types/mongoose @types/pino-http @types/handlebars @types/nodemailer
             npm run build
             if ! command -v pm2 &> /dev/null; then
               sudo npm install -g pm2
