@@ -2,7 +2,7 @@ name: Deploy Node.js App
 
 on:
   push:
-    branches: [feature/DEVOPS]
+    branches: [main]
   pull_request:
     branches: ["**"]
 
