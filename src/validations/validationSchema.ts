@@ -17,10 +17,16 @@ export const registerSchema = Joi.object({
   scheduleEnd: Joi.string().required(),
   userStartDate: Joi.date().default(() => new Date()),
   isVerified: Joi.boolean().default(false),
-  isAdmin: Joi.boolean().default(false)
+  isAdmin: Joi.boolean().default(false),
+  roles: Joi.array().items(Joi.string()).min(1).required(),
+  skills: Joi.array().items(Joi.string()).min(1).required()
 })
 
 export const loginSchema = Joi.object({
   email: Joi.string().email().required(),
   password: Joi.string().min(6).required()
+})
+
+export const checkEmailSchema = Joi.object({
+  email: Joi.string().email().required()
 })

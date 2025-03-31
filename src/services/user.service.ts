@@ -1,1 +1,3 @@
-// Логіка для обробки профілю користувача
+class UserService {}
+
+export default UserService

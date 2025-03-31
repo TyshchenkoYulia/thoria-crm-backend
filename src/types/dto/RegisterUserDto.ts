@@ -7,4 +7,6 @@ export interface RegisterUserDto {
   phone: string
   scheduleStart: string
   scheduleEnd: string
+  roles: string[]
+  skills: string[]
 }

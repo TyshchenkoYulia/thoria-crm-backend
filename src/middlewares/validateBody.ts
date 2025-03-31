@@ -1,42 +1,30 @@
 import { NextFunction, Request, Response } from 'express'
-import { loginSchema, registerSchema } from '../validations/validationSchema'
+import { Schema } from 'joi'
 
-export const validateLoginBody = (
-  req: Request,
-  res: Response,
-  next: NextFunction
-): void | any => {
-  const { error } = loginSchema.validate(req.body, { abortEarly: false })
-  if (error) {
-    const errorMessage = error.details
-      .map((detail) => detail.message.replace(/"/g, ''))
-      .join(', ')
+const validateRequest =
+  (schema: Schema) =>
+  (req: Request, res: Response, next: NextFunction): void | any => {
+    const { error } = schema.validate(req.body, { abortEarly: false })
+    if (error) {
+      const errorMessage = error.details
+        .map((detail) => detail.message.replace(/"/g, ''))
+        .join(', ')
 
-    return res.status(400).json({
-      message: `Validation error: ${errorMessage}`,
-      status: 400
-    })
+      return res.status(400).json({
+        message: `Validation error: ${errorMessage}`,
+        status: 400
+      })
+    }
+
+    next()
   }
 
-  next()
-}
+import {
+  checkEmailSchema,
+  loginSchema,
+  registerSchema
+} from '../validations/validationSchema'
 
-export const validateRegisterBody = (
-  req: Request,
-  res: Response,
-  next: NextFunction
-): void | any => {
-  const { error } = registerSchema.validate(req.body, { abortEarly: false })
-  if (error) {
-    const errorMessage = error.details
-      .map((detail) => detail.message.replace(/"/g, ''))
-      .join(', ')
-
-    return res.status(400).json({
-      message: `Validation error: ${errorMessage}`,
-      status: 400
-    })
-  }
-
-  next()
-}
+export const validateLoginBody = validateRequest(loginSchema)
+export const validateRegisterBody = validateRequest(registerSchema)
+export const validateCheckEmailBody = validateRequest(checkEmailSchema)

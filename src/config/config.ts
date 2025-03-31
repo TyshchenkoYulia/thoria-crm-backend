@@ -6,7 +6,13 @@ dotenv.config()
 const envSchema = Joi.object({
   DATABASE_URL: Joi.string().required(),
   PORT: Joi.number().required(),
-  JWT_SECRET: Joi.string().required()
+  JWT_SECRET: Joi.string().required(),
+  SMTP_FROM: Joi.string().email().required(),
+  SMTP_HOST: Joi.string().required(),
+  SMTP_PORT: Joi.number().required(),
+  SMTP_USER: Joi.string().required(),
+  SMTP_PASSWORD: Joi.string().required(),
+  APP_DOMAIN: Joi.string().uri().required()
 }).unknown(true)
 
 const { error, value: envVars } = envSchema.validate(process.env, {
@@ -22,7 +28,13 @@ if (error) {
 const config = {
   databaseUrl: envVars.DATABASE_URL,
   PORT: envVars.PORT,
-  JWT_SECRET: envVars.JWT_SECRET
+  JWT_SECRET: envVars.JWT_SECRET,
+  SMTP_FROM: envVars.SMTP_FROM,
+  SMTP_HOST: envVars.SMTP_HOST,
+  SMTP_PORT: envVars.SMTP_PORT,
+  SMTP_USER: envVars.SMTP_USER,
+  SMTP_PASSWORD: envVars.SMTP_PASSWORD,
+  APP_DOMAIN: envVars.APP_DOMAIN
 }
 
 export default config
