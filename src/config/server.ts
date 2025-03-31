@@ -1,25 +1,39 @@
-// Налаштування сервера Express
 import express, { NextFunction, Request, Response } from 'express'
+import session from 'express-session'
 import authRoutes from '../routes/auth.routes'
 import prisma from './prismaClient'
 
 const app = express()
 
 app.use(express.json())
+app.use(express.urlencoded({ extended: true }))
 
-app.use((err: any, req: Request, res: Response, next: NextFunction) => {
-  res.setHeader('Content-Type', 'application/json')
-  const status = err.status || 400
-  const message = err.message || 'Internal Server Error'
-
-  res.status(status).json({ error: message })
-})
+app.use(
+  session({
+    secret: 'crm-system',
+    resave: true,
+    saveUninitialized: false,
+    cookie: { secure: false, httpOnly: true, maxAge: 1000 * 60 * 10 }
+  })
+)
 
 app.get('/', (req, res) => {
   res.send('CRM API is running...')
 })
 
 app.use('/auth', authRoutes)
+
+app.use((err: any, req: Request, res: Response, next: NextFunction) => {
+  res.setHeader('Content-Type', 'application/json')
+
+  const status = err.status || 500
+  const message = err.message || 'Internal Server Error'
+
+  res.status(status).json({
+    message: message,
+    status: status
+  })
+})
 
 prisma
   .$connect()

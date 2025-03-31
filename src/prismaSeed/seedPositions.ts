@@ -1,13 +1,13 @@
-import prisma from '../config/prismaClient'
-import runSeed from './runSeed'
 import { CategoryEnum } from '@prisma/client'
+import prisma from '../config/prismaClient'
 import {
+  POSITIONS_DESIGN,
   POSITIONS_DEVELOPMENT,
   POSITIONS_MANAGEMENT,
-  POSITIONS_DESIGN,
   POSITIONS_MARKETING,
   POSITIONS_OTHERS
 } from './data'
+import runSeed from './runSeed'
 
 async function seedPositions() {
   await prisma.position.deleteMany()

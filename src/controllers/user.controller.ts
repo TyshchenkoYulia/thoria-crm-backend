@@ -1,1 +1,7 @@
-// Оновлення профілю, отримання профілю користувача
+import UserService from '../services/user.service'
+
+class UserController {
+  constructor(private userService: UserService) {}
+}
+
+export default UserController
