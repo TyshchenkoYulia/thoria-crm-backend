@@ -1,6 +1,7 @@
 import express, { NextFunction, Request, Response } from 'express'
 import session from 'express-session'
 import authRoutes from '../routes/auth.routes'
+import noticesRoutes from '../routes/notices.routes'
 import prisma from './prismaClient'
 
 const app = express()
@@ -22,6 +23,7 @@ app.get('/', (req, res) => {
 })
 
 app.use('/auth', authRoutes)
+app.use('/notices', noticesRoutes)
 
 app.use((err: any, req: Request, res: Response, next: NextFunction) => {
   res.setHeader('Content-Type', 'application/json')
