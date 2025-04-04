@@ -1,33 +1,62 @@
+import cookieParser from 'cookie-parser'
+import cors from 'cors'
 import express, { NextFunction, Request, Response } from 'express'
+import rateLimit from 'express-rate-limit'
 import session from 'express-session'
-import authRoutes from '../routes/auth.routes'
-import noticesRoutes from '../routes/notices.routes'
+import helmet from 'helmet'
+import morgan from 'morgan'
+import router from '../routes/global.routes'
 import prisma from './prismaClient'
 
 const app = express()
 
-app.use(express.json())
-app.use(express.urlencoded({ extended: true }))
+app.use(helmet()) // Увімкнення базового захисту
 
+// Обмеження кількості запитів (100 запитів на 15 хвилин)
+const limiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 100,
+  message: 'Too many requests from this IP, please try again later.'
+})
+app.use('/api', limiter) // Застосування обмеження на всі /api запити
+
+// Налаштування сесій
 app.use(
   session({
-    secret: 'crm-system',
-    resave: true,
+    secret: 'crm-system', // Секрет для підпису сесій (краще винести в .env)
+    resave: false,
     saveUninitialized: false,
-    cookie: { secure: false, httpOnly: true, maxAge: 1000 * 60 * 10 }
+    cookie: {
+      secure: false, // Увімкнути true для HTTPS у продакшені
+      httpOnly: true, // Забороняє доступ до cookie з JavaScript
+      maxAge: 1000 * 60 * 10 // Час життя сесії: 10 хвилин
+    }
   })
 )
 
-app.get('/', (req, res) => {
-  res.send('CRM API is running...')
-})
+app.use(morgan('combined')) // Логування запитів у детальному форматі
 
-app.use('/auth', authRoutes)
-app.use('/notices', noticesRoutes)
+// Дозвіл запитів з фронтенду
+app.use(
+  cors({
+    origin: 'http://localhost:5173', // Дозволене джерело (фронтенд)
+    credentials: true, // Дозвіл на відправлення cookie
+    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE', // Дозволені методи
+    preflightContinue: false,
+    optionsSuccessStatus: 204
+  })
+)
 
+app.use(express.json()) // Парсинг JSON-тіла запитів
+app.use(express.urlencoded({ extended: true })) // Парсинг form-urlencoded даних
+app.use(cookieParser()) // Парсинг cookie з запитів
+
+// Головні маршрути, що починаються з /api
+app.use('/api', router)
+
+// Глобальний обробник помилок
 app.use((err: any, req: Request, res: Response, next: NextFunction) => {
   res.setHeader('Content-Type', 'application/json')
-
   const status = err.status || 500
   const message = err.message || 'Internal Server Error'
 
@@ -37,6 +66,7 @@ app.use((err: any, req: Request, res: Response, next: NextFunction) => {
   })
 })
 
+// Підключення до бази даних через Prisma
 prisma
   .$connect()
   .then(() => console.log('Connected to PostgreSQL via Prisma'))
@@ -45,6 +75,7 @@ prisma
     process.exit(1)
   })
 
+// Закриття підключення до бази даних при зупиненні процесу
 process.on('SIGINT', async () => {
   await prisma.$disconnect()
   console.log('Disconnected from database')
