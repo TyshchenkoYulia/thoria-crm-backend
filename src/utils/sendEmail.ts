@@ -32,10 +32,34 @@ export const sendAuthenticationEmail = async (
     await transporter.sendMail({
       from: config.SMTP_FROM,
       to: email,
-      subject: 'Veryfication email',
+      subject: 'Підтвердження реєстрації. @Topizdato',
       html: htmlPage
     })
   } catch (error) {
-    throw new Error('Failed to send authentication email.')
+    throw new Error('Помилка відправлення листа.')
+  }
+}
+
+export const sendPasswordResetEmail = async (
+  name: string,
+  email: string,
+  link: string
+) => {
+  const templatePath = path.join(TEMPLATES_DIR, 'password-reset.html')
+  try {
+    const htmlTemplate = await fs.readFile(templatePath, 'utf-8')
+
+    const htmlPage = htmlTemplate
+      .replace(/{{link}}/g, link)
+      .replace(/{{name}}/g, name)
+
+    await transporter.sendMail({
+      from: config.SMTP_FROM,
+      to: email,
+      subject: 'Відновлення паролю. @Topizdato',
+      html: htmlPage
+    })
+  } catch (error) {
+    throw new Error('Помилка відправлення листа.')
   }
 }

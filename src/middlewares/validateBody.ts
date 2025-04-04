@@ -22,9 +22,11 @@ const validateRequest =
 import {
   checkEmailSchema,
   loginSchema,
+  passwordResetSchema,
   registerSchema
 } from '../validations/validationSchema'
 
 export const validateLoginBody = validateRequest(loginSchema)
 export const validateRegisterBody = validateRequest(registerSchema)
 export const validateCheckEmailBody = validateRequest(checkEmailSchema)
+export const validatePasswordResetBody = validateRequest(passwordResetSchema)

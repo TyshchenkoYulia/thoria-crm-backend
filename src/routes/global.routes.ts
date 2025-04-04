@@ -1,10 +1,12 @@
 import express from 'express'
-import authRoutes from './auth.routes'
-import noticesRoutes from './notices.routes'
+import auth from './auth.routes'
+import notices from './notices.routes'
+import users from './user.routes'
 
 const router = express.Router()
 
-router.use('/auth', authRoutes)
-router.use('/notices', noticesRoutes)
+router.use('/auth', auth)
+router.use('/notices', notices)
+router.use('/users', users)
 
 export default router

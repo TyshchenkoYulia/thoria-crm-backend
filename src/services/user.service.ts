@@ -1,3 +1,45 @@
-class UserService {}
+import bcrypt from 'bcryptjs'
+import jwt from 'jsonwebtoken'
+import config from '../config/config'
+import prisma from '../config/prismaClient'
+import { sendPasswordResetEmail } from '../utils/sendEmail'
+
+class UserService {
+  async requestPasswordReset(email: string) {
+    const user = await prisma.user.findUnique({ where: { email } })
+    if (!user) {
+      throw new Error('Користувач вже зареєстрований.')
+    }
+
+    const token = jwt.sign({ email }, config.JWT_SECRET, { expiresIn: '10m' })
+
+    const resetLink = `${config.APP_DOMAIN}/api/users/reset-password?token=${token}`
+
+    await sendPasswordResetEmail(user.firstName, email, resetLink)
+
+    return 'Лист для відновлення паролю відправлено на пошту.'
+  }
+
+  async passwordReset(password: string, token: string) {
+    const decoded = jwt.verify(token, config.JWT_SECRET) as { email: string }
+
+    const user = await prisma.user.findUnique({
+      where: { email: decoded.email }
+    })
+
+    if (!user) {
+      throw new Error('Користувача не існує.')
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 10)
+
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { password: hashedPassword }
+    })
+
+    return 'Пароль успішно змінено.'
+  }
+}
 
 export default UserService
