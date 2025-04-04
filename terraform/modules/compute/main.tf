@@ -5,6 +5,8 @@ resource "azurerm_public_ip" "vm_public_ip" {
 
   allocation_method = "Static"
   sku               = "Standard"
+
+  domain_name_label = var.vm_dns_name
 }
 
 resource "azurerm_network_interface" "nic" {

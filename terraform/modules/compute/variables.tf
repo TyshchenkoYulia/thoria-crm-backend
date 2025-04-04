@@ -8,6 +8,11 @@ variable "resource_group_name" {
   description = "The name of the resource group."
 }
 
+variable "vm_dns_name" {
+  type        = string
+  description = "The DNS label for the VM's public IP"
+}
+
 variable "subnet_id" {
   type        = string
   description = "The ID of the subnet where the virtual machine will be created."
