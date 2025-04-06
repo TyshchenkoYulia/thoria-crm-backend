@@ -46,6 +46,20 @@ class ProjectService {
       throw new Error('Error fetching filtered projects')
     }
   }
+
+  async deleteProjectById(id: number) {
+    try {
+      const existingProject = await prisma.project.findUnique({ where: { id } })
+
+      if (!existingProject) {
+        throw new Error('Проєкт не знайдено')
+      }
+
+      return await prisma.project.delete({ where: { id } })
+    } catch (error) {
+      throw new Error('Error delete project')
+    }
+  }
 }
 
 export default ProjectService

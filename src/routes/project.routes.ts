@@ -10,4 +10,6 @@ router.get('/', projectController.getAllProjects)
 
 router.post('/filter', projectController.filterProjects)
 
+router.delete('/:id', projectController.deleteProject)
+
 export default router

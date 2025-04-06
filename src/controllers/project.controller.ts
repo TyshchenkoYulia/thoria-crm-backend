@@ -41,6 +41,16 @@ class ProjectController {
       next(error)
     }
   }
+
+  async deleteProject(req: Request, res: Response, next: NextFunction) {
+    try {
+      const { id } = req.params
+      const project = await this.projectService.deleteProjectById(+id)
+      res.status(200).json({ message: 'Проєкт успішно видалено', project })
+    } catch (error) {
+      next(error)
+    }
+  }
 }
 
 export default ProjectController
