@@ -1,0 +1,143 @@
+import swaggerJSDoc from 'swagger-jsdoc'
+import swaggerUi from 'swagger-ui-express'
+
+
+openapi: 3.0.0
+info:
+  title: Auth API
+  version: 1.0.0
+  description: API для авторизації та реєстрації
+
+tags:
+  - name: Auth
+    description: Авторизація та реєстрація
+
+paths:
+  /auth/register:
+    post:
+      summary: Реєстрація нового користувача
+      tags:
+        - Auth
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - password
+                - firstName
+                - lastName
+                - roles
+                - skills
+              properties:
+                email:
+                  type: string
+                  example: user@example.com
+                password:
+                  type: string
+                  example: Password123
+                firstName:
+                  type: string
+                  example: Іван
+                lastName:
+                  type: string
+                  example: Петренко
+                roles:
+                  type: array
+                  items:
+                    type: string
+                  example: ['user']
+                skills:
+                  type: array
+                  items:
+                    type: string
+                  example: ['JavaScript', 'Node.js']
+      responses:
+        '200':
+          description: Лист підтвердження відправлено на пошту
+        '400':
+          description: Помилка валідації або користувач вже існує
+
+  /auth/login:
+    post:
+      summary: Вхід користувача
+      tags:
+        - Auth
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - password
+              properties:
+                email:
+                  type: string
+                  example: user@example.com
+                password:
+                  type: string
+                  example: Password123
+      responses:
+        '200':
+          description: Успішний вхід
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token:
+                    type: string
+        '401':
+          description: Невірні дані для входу
+
+  /auth/verify-email:
+    get:
+      summary: Підтвердження email
+      tags:
+        - Auth
+      parameters:
+        - in: query
+          name: token
+          schema:
+            type: string
+          required: true
+          description: JWT токен підтвердження
+      responses:
+        '201':
+          description: Користувач успішно зареєстрований
+        '400':
+          description: Невірний або прострочений токен
+
+  /auth/check-email:
+    post:
+      summary: Перевірка наявності email
+      tags:
+        - Auth
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+              properties:
+                email:
+                  type: string
+                  example: user@example.com
+      responses:
+        '200':
+          description: Користувач знайдений або не знайдений
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  isCreated:
+                    type: boolean
