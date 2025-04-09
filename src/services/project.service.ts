@@ -1,41 +1,35 @@
 // Логіка для роботи з проектами
 import prisma from '../config/prismaClient'
-import { Filters } from '../types/dto/FilterProjectDto'
+import { GetProjectsParams } from '../types/dto/GetProjectsParamsDto'
 
 class ProjectService {
-  async getAllProjects(skip: number, limit: number) {
+  async getProjects({
+    filters,
+    skip = 0,
+    limit = 12,
+    sortDate = 'desc'
+  }: GetProjectsParams) {
     try {
-      const projects = await prisma.project.findMany({
-        orderBy: {
-          projectStartDate: 'desc'
-        },
-        skip,
-        take: limit
-      })
+      const { status = [], role = null } = filters
 
-      return projects
-    } catch (error) {
-      throw new Error('Error fetching all projects')
-    }
-  }
+      const whereClause: any = {}
 
-  async filterProjects(filters: Filters, skip: number, limit: number) {
-    try {
-      const { projectStartDate, sortDirection = 'desc' } = filters
+      if (status.length > 0) {
+        whereClause.projectStatus = { in: status }
+      }
 
-      const whereClause = projectStartDate
-        ? {
-            projectStartDate: {
-              gte: new Date(projectStartDate.start),
-              lte: new Date(projectStartDate.end)
-            }
+      if (role && role !== 'any') {
+        whereClause.users = {
+          some: {
+            role: role
           }
-        : {}
+        }
+      }
 
       const projects = await prisma.project.findMany({
         where: whereClause,
         orderBy: {
-          projectStartDate: sortDirection //  від нових до старих за замовчуванням
+          projectStartDate: sortDate
         },
         skip,
         take: limit
@@ -43,7 +37,7 @@ class ProjectService {
 
       return projects
     } catch (error) {
-      throw new Error('Error fetching filtered projects')
+      throw new Error('Помилка отримання відфільтрованих проектів!')
     }
   }
 
@@ -52,12 +46,12 @@ class ProjectService {
       const existingProject = await prisma.project.findUnique({ where: { id } })
 
       if (!existingProject) {
-        throw new Error('Проєкт не знайдено')
+        throw new Error('Проєкт не знайдено!')
       }
 
       return await prisma.project.delete({ where: { id } })
     } catch (error) {
-      throw new Error('Error delete project')
+      throw new Error('Помилка видалення проєкту!')
     }
   }
 }

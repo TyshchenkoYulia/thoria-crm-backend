@@ -5,38 +5,36 @@ import ProjectService from '../services/project.service'
 class ProjectController {
   constructor(private projectService: ProjectService) {}
 
-  getAllProjects = async (req: Request, res: Response, next: NextFunction) => {
+  async getProjects(req: Request, res: Response, next: NextFunction) {
     try {
-      const { page = 1, limit = 12 } = req.query
+      const page = Number(req.query.page) || 1
+      const limit = Number(req.query.per_page) || 12
+      const skip = (page - 1) * limit
 
-      // пагінація
-      const skip = (Number(page) - 1) * Number(limit)
+      const sortDate = req.query.sort_date === 'asc' ? 'asc' : 'desc'
 
-      const projects = await this.projectService.getAllProjects(
-        skip,
-        Number(limit)
-      )
+      const filterStatus = Array.isArray(req.query.filter_status)
+        ? req.query.filter_status
+        : req.query.filter_status
+          ? [req.query.filter_status]
+          : []
 
-      res.status(200).json({ projects })
-    } catch (error) {
-      next(error)
-    }
-  }
+      const filterRole =
+        typeof req.query.filter_role === 'string' ? req.query.filter_role : null
 
-  filterProjects = async (req: Request, res: Response, next: NextFunction) => {
-    try {
-      const { page = 1, limit = 12, filters = {} } = req.body
+      const filters = {
+        status: filterStatus as string[],
+        role: filterRole
+      }
 
-      //  пагінація
-      const skip = (Number(page) - 1) * Number(limit)
-
-      const projects = await this.projectService.filterProjects(
+      const projects = await this.projectService.getProjects({
         filters,
         skip,
-        Number(limit)
-      )
+        limit,
+        sortDate
+      })
 
-      res.json({ projects })
+      res.status(200).json({ projects })
     } catch (error) {
       next(error)
     }

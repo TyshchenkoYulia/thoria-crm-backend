@@ -6,9 +6,9 @@ import ProjectService from '../services/project.service'
 const projectController = new ProjectController(new ProjectService())
 const router = express.Router()
 
-router.get('/', projectController.getAllProjects)
+router.get('/', projectController.getProjects)
 
-router.post('/filter', projectController.filterProjects)
+// router.post('/filter', projectController.filterProjects)
 
 router.delete('/:id', projectController.deleteProject)
 
