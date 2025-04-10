@@ -12,7 +12,8 @@ const envSchema = Joi.object({
   SMTP_PORT: Joi.number().required(),
   SMTP_USER: Joi.string().required(),
   SMTP_PASSWORD: Joi.string().required(),
-  APP_DOMAIN: Joi.string().uri().required()
+  APP_DOMAIN: Joi.string().uri().required(),
+  CLIENT_DOMAIN: Joi.string().uri().required()
 }).unknown(true)
 
 const { error, value: envVars } = envSchema.validate(process.env, {
@@ -34,7 +35,8 @@ const config = {
   SMTP_PORT: envVars.SMTP_PORT,
   SMTP_USER: envVars.SMTP_USER,
   SMTP_PASSWORD: envVars.SMTP_PASSWORD,
-  APP_DOMAIN: envVars.APP_DOMAIN
+  APP_DOMAIN: envVars.APP_DOMAIN,
+  CLIENT_DOMAIN: envVars.CLIENT_DOMAIN
 }
 
 export default config

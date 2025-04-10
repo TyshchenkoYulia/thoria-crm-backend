@@ -5,6 +5,8 @@ export interface RegisterUserDto {
   lastName: string
   target: 'TRAINEE' | 'MENTOR' | 'PARTNER'
   phone: string
+  linkedin: string
+  timeZone: string
   scheduleStart: string
   scheduleEnd: string
   roles: string[]

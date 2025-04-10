@@ -39,33 +39,12 @@ export class AuthController {
 
       console.log(token)
 
-      res.send(`
-        <html>
-          <body>
-            <form id="verifyForm" method="POST" action="/auth/verify">
-              <input type="hidden" name="token" value="${token}" />
-            </form>
-            <script>
-              document.getElementById("verifyForm").submit();
-            </script>
-          </body>
-        </html>
-      `)
-    } catch (error) {
-      next(error)
-    }
-  }
-
-  verify = async (req: Request, res: Response, next: NextFunction) => {
-    try {
-      console.log('Req.body:', req.body)
-      console.log('Req.query:', req.query)
-      const { token } = req.body
-      const response = await this.authService.verifyToken(
+      const result = await this.authService.verifyEmail(
         token as string,
         req.session
       )
-      res.status(200).json(response)
+
+      res.status(201).send(result)
     } catch (error) {
       next(error)
     }

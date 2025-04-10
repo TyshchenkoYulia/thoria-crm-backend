@@ -23,14 +23,14 @@ class AuthService {
 
     const token = jwt.sign({ email }, config.JWT_SECRET, { expiresIn: '10m' })
 
-    const verificationLink = `${config.APP_DOMAIN}/auth/verify-email?token=${token}`
+    const verificationLink = `${config.CLIENT_DOMAIN}/register/verify-email?token=${token}`
 
-    await sendAuthenticationEmail(email, verificationLink)
+    await sendAuthenticationEmail(data.firstName, email, verificationLink)
 
     return 'Лист підтвердження відправлено на пошту.'
   }
 
-  async verifyToken(token: string, session: any) {
+  async verifyEmail(token: string, session: any) {
     try {
       const decoded = jwt.verify(token, config.JWT_SECRET) as { email: string }
       const sessionData = session.user

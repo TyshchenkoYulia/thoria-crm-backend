@@ -8,8 +8,6 @@ const router = express.Router()
 
 router.get('/', projectController.getProjects)
 
-// router.post('/filter', projectController.filterProjects)
-
 router.delete('/:id', projectController.deleteProject)
 
 export default router
