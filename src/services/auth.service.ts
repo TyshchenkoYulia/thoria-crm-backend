@@ -23,7 +23,7 @@ class AuthService {
 
     const token = jwt.sign({ email }, config.JWT_SECRET, { expiresIn: '10m' })
 
-    const verificationLink = `${config.APP_DOMAIN}/api/auth/verify-email?token=${token}`
+    const verificationLink = `${config.CLIENT_DOMAIN}/register/verify-email?token=${token}`
 
     await sendAuthenticationEmail(data.firstName, email, verificationLink)
 

@@ -8,12 +8,12 @@ class UserService {
   async requestPasswordReset(email: string) {
     const user = await prisma.user.findUnique({ where: { email } })
     if (!user) {
-      throw new Error('Користувач вже зареєстрований.')
+      throw new Error('Користувач не зареєстрований.')
     }
 
     const token = jwt.sign({ email }, config.JWT_SECRET, { expiresIn: '10m' })
 
-    const resetLink = `${config.APP_DOMAIN}/api/users/reset-password?token=${token}`
+    const resetLink = `${config.CLIENT_DOMAIN}/login/new-password?token=${token}`
 
     await sendPasswordResetEmail(user.firstName, email, resetLink)
 
@@ -28,7 +28,7 @@ class UserService {
     })
 
     if (!user) {
-      throw new Error('Користувача не існує.')
+      throw new Error('Користувач не зареєстрований.')
     }
 
     const hashedPassword = await bcrypt.hash(password, 10)

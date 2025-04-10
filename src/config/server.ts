@@ -6,6 +6,7 @@ import session from 'express-session'
 import helmet from 'helmet'
 import morgan from 'morgan'
 import router from '../routes/global.routes'
+import config from './config'
 import prisma from './prismaClient'
 
 const app = express()
@@ -16,7 +17,7 @@ app.use(helmet()) // Увімкнення базового захисту
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 100,
-  message: 'Too many requests from this IP, please try again later.'
+  message: 'Забагато запитів з вашого IP, спробуйте пізніше.'
 })
 app.use('/api', limiter) // Застосування обмеження на всі /api запити
 
@@ -39,7 +40,7 @@ app.use(morgan('combined')) // Логування запитів у деталь
 // Дозвіл запитів з фронтенду
 app.use(
   cors({
-    origin: 'http://localhost:5173', // Дозволене джерело (фронтенд)
+    origin: config.CLIENT_DOMAIN, // Дозволене джерело (фронтенд)
     credentials: true, // Дозвіл на відправлення cookie
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE', // Дозволені методи
     preflightContinue: false,
