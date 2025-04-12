@@ -5,6 +5,7 @@ import rateLimit from 'express-rate-limit'
 import session from 'express-session'
 import helmet from 'helmet'
 import morgan from 'morgan'
+import { setupSwagger } from '../docs/swagger'
 import router from '../routes/global.routes'
 import config from './config'
 import prisma from './prismaClient'
@@ -54,6 +55,8 @@ app.use(cookieParser()) // Парсинг cookie з запитів
 
 // Головні маршрути, що починаються з /api
 app.use('/api', router)
+
+setupSwagger(app)
 
 // Глобальний обробник помилок
 app.use((err: any, req: Request, res: Response, next: NextFunction) => {
