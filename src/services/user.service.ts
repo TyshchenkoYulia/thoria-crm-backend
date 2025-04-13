@@ -54,6 +54,20 @@ class UserService {
 
     return 'Пароль успішно змінено.'
   }
+
+  async deleteByEmail(email: string) {
+    const user = await prisma.user.findUnique({ where: { email } })
+    if (!user) {
+      throw new Error('Користувач не зареєстрований.')
+    }
+    await prisma.user.delete({ where: { email: email } })
+    return `Користувач ${email} успішно  видалений`
+  }
+
+  async deleteAll() {
+    await prisma.user.deleteMany({})
+    return 'Всі користувачі успішно видалені'
+  }
 }
 
 export default UserService

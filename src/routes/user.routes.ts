@@ -19,4 +19,12 @@ router.post(
   validatePasswordResetBody,
   userController.passwordReset
 )
+
+router.post(
+  '/delete-by-email',
+  validateCheckEmailBody,
+  userController.deleteByEmail
+)
+// router.post('/delete', userController.deleteAll)
+
 export default router

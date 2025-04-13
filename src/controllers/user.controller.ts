@@ -27,6 +27,25 @@ class UserController {
       next(error)
     }
   }
+
+  deleteByEmail = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { email } = req.body
+      const result = await this.userService.deleteByEmail(email)
+      res.status(200).json({ result })
+    } catch (error) {
+      next(error)
+    }
+  }
+
+  deleteAll = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const result = await this.userService.deleteAll()
+      res.status(200).json({ result })
+    } catch (error) {
+      next(error)
+    }
+  }
 }
 
 export default UserController
