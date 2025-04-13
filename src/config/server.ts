@@ -9,6 +9,7 @@ import { setupSwagger } from '../docs/swagger'
 import router from '../routes/global.routes'
 import config from './config'
 import prisma from './prismaClient'
+import { redis } from './redisClient'
 
 const app = express()
 
@@ -73,7 +74,7 @@ app.use((err: any, req: Request, res: Response, next: NextFunction) => {
 // Підключення до бази даних через Prisma
 prisma
   .$connect()
-  .then(() => console.log('Connected to PostgreSQL via Prisma'))
+  .then(() => console.log('Connected to PostgreSQL(Azure) via Prisma'))
   .catch((err: any) => {
     console.error('Database connection error:', err)
     process.exit(1)
@@ -84,6 +85,16 @@ process.on('SIGINT', async () => {
   await prisma.$disconnect()
   console.log('Disconnected from database')
   process.exit(0)
+})
+
+// Підключення до бази даних Redis
+redis.on('connect', () => {
+  console.log('Connected to Redis(Azure)')
+})
+
+// Закриття підключення до бази даних
+redis.on('error', (err: any) => {
+  console.error('Redis error:', err)
 })
 
 export default app

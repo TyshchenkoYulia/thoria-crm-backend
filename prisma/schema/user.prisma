@@ -10,7 +10,7 @@ model User {
   userPhoto String? @map("user_photo") @db.VarChar(255)
 
   linkedin String?
-  timeZone String?
+  timeZone String? @map("time_zone")
   slack    String?
   telegram String?
 

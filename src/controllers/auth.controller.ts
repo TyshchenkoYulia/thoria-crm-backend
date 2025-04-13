@@ -8,7 +8,7 @@ export class AuthController {
   register = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const userData = req.body
-      const message = await this.authService.register(userData, req.session)
+      const message = await this.authService.register(userData)
       res.status(200).json({ message })
     } catch (error) {
       next(error)
@@ -36,8 +36,6 @@ export class AuthController {
       if (!token) {
         res.status(400).send('Токен відсутній.')
       }
-
-      console.log(token)
 
       const result = await this.authService.verifyEmail(
         token as string,

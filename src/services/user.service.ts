@@ -2,6 +2,7 @@ import bcrypt from 'bcryptjs'
 import jwt from 'jsonwebtoken'
 import config from '../config/config'
 import prisma from '../config/prismaClient'
+import { redis } from '../config/redisClient'
 import { sendPasswordResetEmail } from '../utils/sendEmail'
 
 class UserService {
@@ -15,13 +16,26 @@ class UserService {
 
     const resetLink = `${config.CLIENT_DOMAIN}/login/new-password?token=${token}`
 
+    await redis.set(token, email, 'EX', 600)
+
     await sendPasswordResetEmail(user.firstName, email, resetLink)
 
     return 'Лист для відновлення паролю відправлено на пошту.'
   }
 
   async passwordReset(password: string, token: string) {
-    const decoded = jwt.verify(token, config.JWT_SECRET) as { email: string }
+    let decoded
+    try {
+      decoded = jwt.verify(token, config.JWT_SECRET) as { email: string }
+    } catch (err) {
+      throw new Error('Недійсний або протермінований токен.')
+    }
+
+    const redisEmail = await redis.get(token)
+    if (!redisEmail || redisEmail !== decoded.email) {
+      throw new Error('Токен недійсний або вже використаний')
+    }
+    await redis.del(token)
 
     const user = await prisma.user.findUnique({
       where: { email: decoded.email }
