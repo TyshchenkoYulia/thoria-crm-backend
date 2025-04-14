@@ -2,12 +2,13 @@ import bcrypt from 'bcryptjs'
 import jwt from 'jsonwebtoken'
 import config from '../config/config'
 import prisma from '../config/prismaClient'
+import { redis } from '../config/redisClient'
 import { LoginUserDto } from '../types/dto/LoginUserDto'
 import { RegisterUserDto } from '../types/dto/RegisterUserDto'
 import { sendAuthenticationEmail } from '../utils/sendEmail'
 
 class AuthService {
-  async register(data: RegisterUserDto, session: any) {
+  async register(data: RegisterUserDto) {
     const email = data.email
     const existingUser = await prisma.user.findUnique({
       where: { email }
@@ -19,28 +20,34 @@ class AuthService {
 
     const hashedPassword = await bcrypt.hash(data.password, 10)
 
-    session.user = { ...data, password: hashedPassword, isVerified: true }
-
     const token = jwt.sign({ email }, config.JWT_SECRET, { expiresIn: '10m' })
 
-    const verificationLink = `${config.APP_DOMAIN}/auth/verify-email?token=${token}`
+    const userData = {
+      ...data,
+      password: hashedPassword,
+      isVerified: true
+    }
 
-    await sendAuthenticationEmail(email, verificationLink)
+    await redis.set(token, JSON.stringify(userData), 'EX', 600)
+
+    const verificationLink = `${config.CLIENT_DOMAIN}/register/verify-email?token=${token}`
+
+    await sendAuthenticationEmail(data.firstName, email, verificationLink)
 
     return 'Лист підтвердження відправлено на пошту.'
   }
 
-  async verifyToken(token: string, session: any) {
+  async verifyEmail(token: string, session: any) {
     try {
-      const decoded = jwt.verify(token, config.JWT_SECRET) as { email: string }
-      const sessionData = session.user
+      const redisData = await redis.get(token)
 
-      console.log('Decoded:', decoded)
-      console.log('SessionData:', sessionData)
-
-      if (!sessionData || sessionData.email !== decoded.email) {
-        throw new Error('Неправильний токен або закінчився час сесії.')
+      if (!redisData) {
+        throw new Error('Сесія закінчилась або токен недійсний.')
       }
+
+      const sessionData = JSON.parse(redisData)
+
+      await redis.del(token)
 
       const newUser = await prisma.user.create({
         data: {

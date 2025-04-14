@@ -8,7 +8,7 @@ export class AuthController {
   register = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const userData = req.body
-      const message = await this.authService.register(userData, req.session)
+      const message = await this.authService.register(userData)
       res.status(200).json({ message })
     } catch (error) {
       next(error)
@@ -37,35 +37,12 @@ export class AuthController {
         res.status(400).send('Токен відсутній.')
       }
 
-      console.log(token)
-
-      res.send(`
-        <html>
-          <body>
-            <form id="verifyForm" method="POST" action="/auth/verify">
-              <input type="hidden" name="token" value="${token}" />
-            </form>
-            <script>
-              document.getElementById("verifyForm").submit();
-            </script>
-          </body>
-        </html>
-      `)
-    } catch (error) {
-      next(error)
-    }
-  }
-
-  verify = async (req: Request, res: Response, next: NextFunction) => {
-    try {
-      console.log('Req.body:', req.body)
-      console.log('Req.query:', req.query)
-      const { token } = req.body
-      const response = await this.authService.verifyToken(
+      const result = await this.authService.verifyEmail(
         token as string,
         req.session
       )
-      res.status(200).json(response)
+
+      res.status(201).send(result)
     } catch (error) {
       next(error)
     }

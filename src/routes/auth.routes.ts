@@ -18,6 +18,5 @@ router.post(
 router.post('/register', validateRegisterBody, authController.register)
 router.post('/login', validateLoginBody, authController.login)
 router.get('/verify-email', authController.verifyEmail)
-router.post('/verify', authController.verify)
 
 export default router

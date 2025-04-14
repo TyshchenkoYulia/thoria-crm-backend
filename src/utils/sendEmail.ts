@@ -15,21 +15,51 @@ const transporter: Transporter = nodemailer.createTransport({
 
 export const TEMPLATES_DIR = path.join(process.cwd(), 'src', 'templates')
 
-export const sendAuthenticationEmail = async (email: string, link: string) => {
+export const sendAuthenticationEmail = async (
+  name: string,
+  email: string,
+  link: string
+) => {
   try {
     const templatePath = path.join(TEMPLATES_DIR, 'registration-confirm.html')
 
     const htmlTemplate = await fs.readFile(templatePath, 'utf-8')
 
-    const emailContent = htmlTemplate.replace('{{link}}', link)
+    const htmlPage = htmlTemplate
+      .replace(/{{link}}/g, link)
+      .replace(/{{name}}/g, name)
 
     await transporter.sendMail({
       from: config.SMTP_FROM,
       to: email,
-      subject: 'Veryfication email',
-      html: emailContent
+      subject: 'Підтвердження реєстрації. @Topizdato',
+      html: htmlPage
     })
   } catch (error) {
-    throw new Error('Failed to send authentication email.')
+    throw new Error('Помилка відправлення листа.')
+  }
+}
+
+export const sendPasswordResetEmail = async (
+  name: string,
+  email: string,
+  link: string
+) => {
+  const templatePath = path.join(TEMPLATES_DIR, 'password-reset.html')
+  try {
+    const htmlTemplate = await fs.readFile(templatePath, 'utf-8')
+
+    const htmlPage = htmlTemplate
+      .replace(/{{link}}/g, link)
+      .replace(/{{name}}/g, name)
+
+    await transporter.sendMail({
+      from: config.SMTP_FROM,
+      to: email,
+      subject: 'Відновлення паролю. @Topizdato',
+      html: htmlPage
+    })
+  } catch (error) {
+    throw new Error('Помилка відправлення листа.')
   }
 }
