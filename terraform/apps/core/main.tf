@@ -52,3 +52,12 @@ module "database" {
   node_storage_quota_in_mb        = 524288
   node_vcores                     = 2
 }
+
+
+module "redis" {
+  source              = "../../modules/redis"
+  name                = "redis"
+  suffix              = "crm"
+  location            = var.location
+  resource_group_name = var.resource_group_name
+}

@@ -38,6 +38,16 @@ jobs:
         with:
           node-version: '20'
 
+      - name: Remove old files on Server
+        uses: appleboy/ssh-action@v0.1.10
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          password: ${{ secrets.SSH_PASSWORD }}
+          script: |
+            echo "Removing old files from server..."
+            rm -rf /proj-topizdato-crm/*
+
       - name: Copy Files to Server
         uses: appleboy/scp-action@v0.1.4
         with:
