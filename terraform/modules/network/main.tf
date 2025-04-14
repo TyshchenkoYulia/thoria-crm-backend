@@ -38,7 +38,7 @@ resource "azurerm_network_security_group" "main" {
     access                     = "Allow"
     protocol                   = "*"
     source_port_range          = "*"
-    destination_port_range     = "8080"
+    destination_port_range     = "3000"
     source_address_prefixes    = ["0.0.0.0/0"]
     destination_address_prefix = "*"
   }
