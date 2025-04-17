@@ -20,7 +20,6 @@ model User {
   userStartDate DateTime @default(now()) @map("user_start_date")
   growthPlan    String?  @map("growth_plan") @db.Text
   experience    String?  @db.Text
-
   skills   Skill[]
   roles    RoleRegister[]
   projects UserProjectPosition[]

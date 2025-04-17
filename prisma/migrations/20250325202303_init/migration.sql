@@ -51,15 +51,17 @@ CREATE TABLE users (
   "is_admin" BOOLEAN DEFAULT FALSE,
 
 -- Індекси
-  INDEX idx_users_first_name (first_name),
-  INDEX idx_users_last_name (last_name)
+  INDEX "idx_users_first_name" ("first_name"),
+  INDEX "idx_users_last_name" ("last_name")
 );
 ALTER TABLE "users" ADD CONSTRAINT "users_time_zone_fkey" FOREIGN KEY ("time_zone_id") REFERENCES "time_zone"("time_zone_id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 CREATE TABLE "time_zone" (
     "time_zone_id" INTEGER NOT NULL PRIMARY KEY,
-    "time_zone_name" VARCHAR(100) NOT NULL
-);
+    "time_zone_name" VARCHAR(100) NOT NULL,
+   );
+
+
 
 CREATE TABLE "sectors" (
     "sector_id" INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
