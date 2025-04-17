@@ -10,7 +10,8 @@ model User {
   userPhoto String? @map("user_photo") @db.VarChar(255)
 
   linkedin String?
-  timeZone String? @map("time_zone")
+  timeZoneId Int? @map("time_zone") // foreign key
+  timeZone   TimeZone? @relation("UserTimeZone", fields: [timeZoneId], references: [id])
   slack    String?
   telegram String?
 
@@ -21,13 +22,15 @@ model User {
   growthPlan    String?  @map("growth_plan") @db.Text
   experience    String?  @db.Text
   skills   Skill[]
-  roles    RoleRegister[]
-  projects UserProjectPosition[]
-  demos    Demo[]
+  projects UserProject[]
+  roles RoleRegisterToUser[]
+  demos DemoToUser[]
+  positions UserPosition[]
   authToken  String  @db.VarChar(255) @map("auth_token")
   isAuthorized  Boolean @default(true) @map("is_authorized")
   isVerified Boolean @default(false) @map("is_verified")
   isAdmin    Boolean @default(false) @map("is_admin")
+   activityLogs ActivityLog[]
 
   writtenReviews  Review[] @relation("Author") // Отзывы, которые пользователь написал
   receivedReviews Review[] @relation("Reviewed") // Отзывы, которые написали про него
@@ -49,15 +52,25 @@ model Skill {
   id      Int       @id @default(autoincrement())
   name    String    @unique @map("skill_name") @db.VarChar(100)
   users   User[]
-  project Project[]
+  projects ProjectToSkill[]
 
   @@map("skills")
 }
 
 model RoleRegister {
-  id    Int    @id @default(autoincrement())
+  id    Int    @id @default(autoincrement()) @map("role_id")
   name  String @unique @map("role_register") @db.VarChar(100)
-  users User[]
 
+  users RoleRegisterToUser[]
   @@map("role_register")
+}
+model RoleRegisterToUser {
+  role_id Int   
+  user_id Int  
+
+  role RoleRegister @relation(fields: [role_id], references: [id])
+  user User         @relation(fields: [user_id], references: [id])
+
+@@id([role_id, user_id])
+  @@map("_RoleRegisterToUser")
 }

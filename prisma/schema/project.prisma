@@ -14,11 +14,11 @@ model Project {
   sector     Sector  @relation(fields: [sectorId], references: [id])
 
   stakeholders ProjectToStakeholder[]
-  projectToSkills   ProjectToSkill[]
   userProjects      UserProject[]
   demos             Demo[]
   projectPositions  ProjectPosition[]
   links             String[]         @db.Text
+  skills  ProjectToSkill[]
 
   @@index([name])
   @@map("projects")
@@ -46,7 +46,7 @@ model UserPosition {
   position_id Int
 
   user       User     @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  positions  Position @relation(fields: [position_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  position  Position @relation(fields: [position_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
   @@id([user_id, position_id])
 }

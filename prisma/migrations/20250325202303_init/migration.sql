@@ -28,33 +28,18 @@ CREATE TABLE users (
   "telegram" VARCHAR,
   "schedule_start" VARCHAR NOT NULL,
  "schedule_end" VARCHAR NOT NULL,
-<<<<<<< Updated upstream
-<<<<<<< Updated upstream
-  "user_start_date"TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ "user_start_date"TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   "growth_plan" TEXT,
   "experience" TEXT,
   "is_authorized" BOOLEAN DEFAULT TRUE,
   "auth_token" VARCHAR(255),
-=======
-=======
->>>>>>> Stashed changes
-
   "user_start_date"TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   "growth_plan" TEXT,
   "experience" TEXT,
-
-<<<<<<< Updated upstream
->>>>>>> Stashed changes
-=======
->>>>>>> Stashed changes
-  "is_verified" BOOLEAN DEFAULT FALSE,
+ "is_verified" BOOLEAN DEFAULT FALSE,
   "is_admin" BOOLEAN DEFAULT FALSE,
-
--- Індекси
-  INDEX "idx_users_first_name" ("first_name"),
-  INDEX "idx_users_last_name" ("last_name")
 );
-ALTER TABLE "users" ADD CONSTRAINT "users_time_zone_fkey" FOREIGN KEY ("time_zone_id") REFERENCES "time_zone"("time_zone_id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "users" ADD CONSTRAINT "users_time_zone_fkey" FOREIGN KEY ("time_zone_id") REFERENCES "time_zone"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 CREATE TABLE "time_zone" (
     "time_zone_id" INTEGER NOT NULL PRIMARY KEY,
@@ -88,8 +73,6 @@ CREATE TABLE "stakeholders" (
     "stakeholder_photo" VARCHAR(255) NOT NULL
 );
 
-CREATE SEQUENCE projects_project_id_seq;
-
 CREATE TABLE projects (
   "project_id" INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   "project_name" VARCHAR(100) NOT NULL,
@@ -104,7 +87,7 @@ CREATE TABLE projects (
   "links" TEXT,
    CONSTRAINT "projects_pkey" PRIMARY KEY ("id")
 );
- ALTER TABLE "projects" ADD CONSTRAINT "projects_project_status_id_fkey" FOREIGN KEY ("project_status_id") REFERENCES "projectStatus"("project_status_id") ON DELETE RESTRICT ON UPDATE CASCADE,
+ ALTER TABLE "projects" ADD CONSTRAINT "projects_project_status_id_fkey" FOREIGN KEY ("project_status_id") REFERENCES "projectStatus"("id") ON DELETE RESTRICT ON UPDATE CASCADE,
   ALTER TABLE "projects" ADD CONSTRAINT "projects_sector_id_fkey" FOREIGN KEY ("sector_id") REFERENCES "sectors"("id")  ON DELETE RESTRICT ON UPDATE CASCADE;
 
 CREATE TABLE project_status (
@@ -112,8 +95,7 @@ CREATE TABLE project_status (
   "project_status" "ProjectStatus"  NOT NULL
   );
 
--- Індекс на поле project_name
-CREATE INDEX idx_projects_name ON "projects"("project_name");
+
 
 CREATE TABLE demos (
   "demo_id" INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -187,6 +169,15 @@ CREATE TABLE "_SkillToUser" (
   ALTER TABLE "_SkillToUser" ADD CONSTRAINT "_SkillToUser_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE
 
 
+CREATE TABLE "_RoleRegisterToUser" (
+    "role_id" INTEGER NOT NULL,
+    "user_id" INTEGER NOT NULL,
+    CONSTRAINT "_RoleRegisterToUser_pkey" PRIMARY KEY ("role_id", "user_id"),
+);
+     ALTER TABLE "_RoleRegisterToUser" ADD CONSTRAINT "_RoleRegisterToUser_role_id_fkey" FOREIGN KEY ("role_id") REFERENCES "role_register"("id") ON DELETE CASCADE ON UPDATE CASCADE,
+     ALTER TABLE "_RoleRegisterToUser" ADD CONSTRAINT "_RoleRegisterToUser_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "user"("id") ON DELETE CASCADE ON UPDATE CASCADE,
+
+
 CREATE TABLE "_UserPositions" (
    "user_id" INTEGER NOT NULL,
    "position_id" INTEGER NOT NULL,
@@ -240,15 +231,8 @@ CREATE INDEX "_ProjectToSkill_skill_id_idx" ON "project_to_skill"("skill_id");
 
 -- CreateIndex
 CREATE INDEX "_SkillToUser_user_id_idx" ON "skill_to_user"("user_id");
-<<<<<<< Updated upstream
-<<<<<<< Updated upstream
-=======
 
 -- CreateIndex
 CREATE INDEX "_RoleRegisterToUser_user_id_idx" ON "_RoleRegisterUser"("user_id");
->>>>>>> Stashed changes
-=======
 
--- CreateIndex
-CREATE INDEX "_RoleRegisterToUser_user_id_idx" ON "_RoleRegisterUser"("user_id");
->>>>>>> Stashed changes
+

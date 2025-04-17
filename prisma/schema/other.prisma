@@ -36,8 +36,8 @@ model DemoToUser {
 model TimeZone {
   id        Int    @id @default(autoincrement()) @map("time_zone_id")
   timeZone  String @map("time_zone_name")
-  
-  users     User[] @relation("TimeZoneToUsers")
+
+ users     User[] @relation("UserTimeZone")
 
   @@map("time_zone")
 }
