@@ -1,6 +1,6 @@
 model Review {
-  id       Int    @id @default(autoincrement())
-  text     String @map("text_review") @db.Text
+  id       Int    @id @default(autoincrement()) @map("review_id")
+  text     String @map("review_text") @db.Text
   author   User   @relation("Author", fields: [authorId], references: [id])
   authorId Int
 
@@ -9,17 +9,35 @@ model Review {
 
   @@map("reviews")
 }
-
 model Demo {
-  id          Int      @id @default(autoincrement())
-  demoDate    DateTime @map("demo_date")
-  demoTime    String   @map("demo_time")
-  meetingLink String   @map("meeting_link")
+  id           Int      @id @default(autoincrement()) @map("demo_id")
+  demoDate     DateTime @map("demo_date")
+  demoTime     String   @map("demo_time")
+  meetingLink  String   @map("meeting_link")
+  projectId    Int      @map("project_id")
 
-  demoProject   Project @relation(fields: [demoProjectId], references: [id])
-  demoProjectId Int
-
-  demoUser User[]
+  demoProject  Project  @relation(fields: [projectId], references: [id])
+  users        DemoToUser[]
 
   @@map("demos")
+}
+
+model DemoToUser {
+  demo_id Int
+  user_id Int
+
+  demo Demo @relation(fields: [demo_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@id([demo_id, user_id])
+  @@index([user_id])
+}
+
+model TimeZone {
+  id        Int    @id @default(autoincrement()) @map("time_zone_id")
+  timeZone  String @map("time_zone_name")
+
+    users     User[] @relation("TimeZoneToUsers")
+
+  @@map("time_zone")
 }
