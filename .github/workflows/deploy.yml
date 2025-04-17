@@ -46,7 +46,7 @@ jobs:
           password: ${{ secrets.SSH_PASSWORD }}
           script: |
             echo "Removing old files from server..."
-            rm -rf /proj-topizdato-crm/*
+            find /proj-topizdato-crm -mindepth 1 -not -name '.env' -exec rm -rf {} +
 
       - name: Copy Files to Server
         uses: appleboy/scp-action@v0.1.4
@@ -68,9 +68,6 @@ jobs:
             exec bash -l
             cd /proj-topizdato-crm
             npm ci
-            npm i
-            npm install sequelize mongoose pino-http handlebars nodemailer
-            npm install -D @types/sequelize @types/mongoose @types/pino-http @types/handlebars @types/nodemailer
             npm run build
             if ! command -v pm2 &> /dev/null; then
               sudo npm install -g pm2

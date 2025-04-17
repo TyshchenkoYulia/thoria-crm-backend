@@ -14,12 +14,12 @@ provider "azurerm" {
 
 module "network" {
   source                  = "../../modules/network"
-  vnet_name               = "tpd-vnet"
+  vnet_name               = var.vnet_name
   location                = var.location
   resource_group_name     = var.resource_group_name
-  address_space           = ["10.0.0.0/16"]
-  subnet_name             = "tpd-subnet"
-  subnet_address_prefixes = ["10.0.1.0/24"]
+  address_space           = var.address_space
+  subnet_name             = var.subnet_name
+  subnet_address_prefixes = var.subnet_address_prefixes
 }
 
 
@@ -28,36 +28,36 @@ module "virtual_machine" {
   location                        = var.location
   resource_group_name             = var.resource_group_name
   subnet_id                       = module.network.subnet_id
-  vm_name                         = "crm-vm"
-  vm_size                         = "Standard_B1s"
-  admin_username                  = "tpdcrmuser"
-  admin_password                  = "cgjbPJRHqmxwDrn@CUQyeF34"
-  disable_password_authentication = false
-  vm_publisher                    = "Canonical"
-  vm_offer                        = "0001-com-ubuntu-server-focal"
-  vm_sku                          = "20_04-lts"
-  vm_version                      = "latest"
-  vm_dns_name                     = "crm-backend"
+  vm_name                         = var.vm_name
+  vm_size                         = var.vm_size
+  admin_username                  = var.admin_username
+  admin_password                  = var.admin_password
+  disable_password_authentication = var.disable_password_authentication
+  vm_publisher                    = var.vm_publisher
+  vm_offer                        = var.vm_offer
+  vm_sku                          = var.vm_sku
+  vm_version                      = var.vm_version
+  vm_dns_name                     = var.vm_dns_name
 }
 
 module "database" {
   source                          = "../../modules/database"
-  db_name                         = "crmdb"
-  location                        = "East US"
+  db_name                         = var.db_name
+  location                        = var.location
   resource_group_name             = var.resource_group_name
-  administrator_login_password    = "nRwch9b8DvPpf63k"
-  coordinator_storage_quota_in_mb = 524288
-  coordinator_vcore_count         = 2
-  node_count                      = 2
-  node_storage_quota_in_mb        = 524288
-  node_vcores                     = 2
+  administrator_login_password    = var.administrator_login_password
+  coordinator_storage_quota_in_mb = var.coordinator_storage_quota_in_mb
+  coordinator_vcore_count         = var.coordinator_vcore_count
+  node_count                      = var.node_count
+  node_storage_quota_in_mb        = var.node_storage_quota_in_mb
+  node_vcores                     = var.node_vcores
 }
 
 
 module "redis" {
   source              = "../../modules/redis"
-  name                = "redis"
-  suffix              = "crm"
+  name                = var.redis_name
+  suffix              = var.redis_suffix
   location            = var.location
   resource_group_name = var.resource_group_name
 }
