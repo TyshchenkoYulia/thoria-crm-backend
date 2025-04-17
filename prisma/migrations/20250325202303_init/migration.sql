@@ -29,17 +29,23 @@ CREATE TABLE users (
   "schedule_start" VARCHAR NOT NULL,
  "schedule_end" VARCHAR NOT NULL,
 <<<<<<< Updated upstream
+<<<<<<< Updated upstream
   "user_start_date"TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   "growth_plan" TEXT,
   "experience" TEXT,
   "is_authorized" BOOLEAN DEFAULT TRUE,
   "auth_token" VARCHAR(255),
 =======
+=======
+>>>>>>> Stashed changes
 
   "user_start_date"TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   "growth_plan" TEXT,
   "experience" TEXT,
 
+<<<<<<< Updated upstream
+>>>>>>> Stashed changes
+=======
 >>>>>>> Stashed changes
   "is_verified" BOOLEAN DEFAULT FALSE,
   "is_admin" BOOLEAN DEFAULT FALSE,
@@ -233,6 +239,12 @@ CREATE INDEX "_ProjectToSkill_skill_id_idx" ON "project_to_skill"("skill_id");
 -- CreateIndex
 CREATE INDEX "_SkillToUser_user_id_idx" ON "skill_to_user"("user_id");
 <<<<<<< Updated upstream
+<<<<<<< Updated upstream
+=======
+
+-- CreateIndex
+CREATE INDEX "_RoleRegisterToUser_user_id_idx" ON "_RoleRegisterUser"("user_id");
+>>>>>>> Stashed changes
 =======
 
 -- CreateIndex
