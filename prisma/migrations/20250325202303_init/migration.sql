@@ -31,8 +31,6 @@ CREATE TABLE users (
  "user_start_date"TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   "growth_plan" TEXT,
   "experience" TEXT,
-  "is_authorized" BOOLEAN DEFAULT TRUE,
-  "auth_token" VARCHAR(255),
   "user_start_date"TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   "growth_plan" TEXT,
   "experience" TEXT,

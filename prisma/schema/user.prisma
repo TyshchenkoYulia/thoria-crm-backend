@@ -26,9 +26,7 @@ model User {
   roles RoleRegisterToUser[]
   demos DemoToUser[]
   positions UserPosition[]
-  authToken  String  @db.VarChar(255) @map("auth_token")
-  isAuthorized  Boolean @default(true) @map("is_authorized")
-  isVerified Boolean @default(false) @map("is_verified")
+ isVerified Boolean @default(false) @map("is_verified")
   isAdmin    Boolean @default(false) @map("is_admin")
    activityLogs ActivityLog[]
 
