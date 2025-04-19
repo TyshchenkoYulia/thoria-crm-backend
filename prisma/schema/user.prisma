@@ -60,7 +60,7 @@ model RoleRegister {
   name  String @unique @map("role_register") @db.VarChar(100)
 
   users RoleRegisterToUser[]
-  @@map("role_register")
+   @@map("role_register")
 }
 model RoleRegisterToUser {
   role_id Int   
