@@ -15,7 +15,7 @@ CREATE TABLE "role_register" (
 
 CREATE TABLE users (
   "user_id" INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  "email" VARCHAR NOT NULL UNIQUE,
+  "email" VARCHAR NOT NULL,
   "password" VARCHAR NOT NULL,
   "target" "TargetEnum" NOT NULL DEFAULT 'TRAINEE',
   "first_name" VARCHAR(100) NOT NULL,
