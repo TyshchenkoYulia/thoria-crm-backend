@@ -1,6 +1,5 @@
 model User {
-  id Int @id @default(autoincrement())
-
+ id Int @id @default(autoincrement())
   email     String  @unique
   password  String
   target    Target  @default(TRAINEE)
@@ -10,7 +9,7 @@ model User {
   userPhoto String? @map("user_photo") @db.VarChar(255)
 
   linkedin String?
-  timeZoneId Int? @map("time_zone") // foreign key
+   timeZoneId Int? @map("time_zone") // foreign key
   timeZone   TimeZone? @relation("UserTimeZone", fields: [timeZoneId], references: [id])
   slack    String?
   telegram String?
@@ -21,9 +20,10 @@ model User {
   userStartDate DateTime @default(now()) @map("user_start_date")
   growthPlan    String?  @map("growth_plan") @db.Text
   experience    String?  @db.Text
-  skills   Skill[]
-  projects UserProject[]
   roles RoleRegisterToUser[]
+  skills    Skill[]        
+  projects UserProject[]
+ 
   demos DemoToUser[]
   positions UserPosition[]
  isVerified Boolean @default(false) @map("is_verified")
@@ -45,9 +45,8 @@ enum Target {
 
   @@map("target")
 }
-
 model Skill {
-  id      Int       @id @default(autoincrement())
+  id     Int       @id @default(autoincrement())
   name    String    @unique @map("skill_name") @db.VarChar(100)
   users   User[]
   projects ProjectToSkill[]
@@ -56,19 +55,22 @@ model Skill {
 }
 
 model RoleRegister {
-  id    Int    @id @default(autoincrement()) @map("role_id")
-  name  String @unique @map("role_register") @db.VarChar(100)
+  id    Int    @id @default(autoincrement())
+  name  String @unique @db.VarChar(100) @map("role_name")
 
   users RoleRegisterToUser[]
-   @@map("role_register")
+
+  @@map("role_register")
 }
+
 model RoleRegisterToUser {
-  role_id Int   
-  user_id Int  
+  user   User         @relation(fields: [userId], references: [id])
+  userId Int          @map("user_id")
 
-  role RoleRegister @relation(fields: [role_id], references: [id])
-  user User         @relation(fields: [user_id], references: [id])
+  role   RoleRegister @relation(fields: [roleId], references: [id])
+  roleId Int          @map("role_id")
 
-@@id([role_id, user_id])
+  @@id([userId, roleId]) 
+ 
   @@map("_RoleRegisterToUser")
 }

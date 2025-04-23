@@ -33,7 +33,7 @@ model ProjectToStakeholder {
 }
  model ProjectStatusModel {
   projectStatusId Int            @id @default(autoincrement()) @map("project_status_id")
-  name            ProjectStatus  @map("project_status")
+  name            ProjectStatus  @map("project_status_name")
 
   projects        Project[]  @relation("ProjectStatusRelation")
 
@@ -51,7 +51,7 @@ model UserProject {
 }
 
 model ActivityLog {
-  id            Int      @id @default(autoincrement()) @map("activity_id")
+  id            Int      @id @default(autoincrement())
   actionType    String?  @map("action_type")
   relatedEntity Int      @map("related_entity")
   relatedId     Int      @map("related_id")

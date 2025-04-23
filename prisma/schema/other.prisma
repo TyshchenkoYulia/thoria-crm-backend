@@ -1,5 +1,5 @@
 model Review {
-  id       Int    @id @default(autoincrement()) @map("review_id")
+  id       Int    @id @default(autoincrement())
   text     String @map("review_text") @db.Text
   author   User   @relation("Author", fields: [authorId], references: [id])
   authorId Int
@@ -10,7 +10,7 @@ model Review {
   @@map("reviews")
 }
 model Demo {
-  id           Int      @id @default(autoincrement()) @map("demo_id")
+  id           Int      @id @default(autoincrement())
   demoDate     DateTime @map("demo_date")
   demoTime     String   @map("demo_time")
   meetingLink  String   @map("meeting_link")
@@ -35,7 +35,7 @@ model DemoToUser {
 
 model TimeZone {
   id        Int    @id @default(autoincrement()) @map("time_zone_id")
-  timeZone  String @map("time_zone_name")
+  timeZone String  @unique @map("time_zone_name")
 
  users     User[] @relation("UserTimeZone")
 
