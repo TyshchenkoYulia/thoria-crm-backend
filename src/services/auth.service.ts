@@ -57,19 +57,23 @@ class AuthService {
         data: {
           ...sessionData,
           roles: {
-            create: sessionData.roles.map((role: string) => ({
+            create: sessionData.roles.map((roleName: string) => ({
               role: {
                 connectOrCreate: {
-                  where: { name: role },
-                  create: { name: role }
+                  where: { name: roleName },
+                  create: { name: roleName }
                 }
               }
             }))
           },
           skills: {
-            connectOrCreate: sessionData.skills.map((skill: string) => ({
-              where: { name: skill },
-              create: { name: skill }
+            create: sessionData.skills.map((skillName: string) => ({
+              skill: {
+                connectOrCreate: {
+                  where: { name: skillName },
+                  create: { name: skillName }
+                }
+              }
             }))
           },
           timeZone: {

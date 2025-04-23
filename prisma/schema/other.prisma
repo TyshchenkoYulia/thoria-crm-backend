@@ -23,21 +23,14 @@ model Demo {
 }
 
 model DemoToUser {
-  demo_id Int
-  user_id Int
+  demoId Int @map("demo_id")
+  userId Int @map("user_id")
 
-  demo Demo @relation(fields: [demo_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  user User @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  demo Demo @relation(fields: [demoId], references: [id])
+  user User @relation(fields: [userId], references: [id])
 
-  @@id([demo_id, user_id])
-  @@index([user_id])
+  @@id([demoId, userId])
+  @@map("_DemoToUser")
 }
 
-model TimeZone {
-  id        Int    @id @default(autoincrement()) @map("time_zone_id")
-  timeZone String  @unique @map("time_zone_name")
 
- users     User[] @relation("UserTimeZone")
-
-  @@map("time_zone")
-}
