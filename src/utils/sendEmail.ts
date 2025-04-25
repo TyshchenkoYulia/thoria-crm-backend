@@ -10,6 +10,9 @@ const transporter: Transporter = nodemailer.createTransport({
   auth: {
     user: config.SMTP_USER,
     pass: config.SMTP_PASSWORD
+  },
+  tls: {
+    rejectUnauthorized: false
   }
 })
 

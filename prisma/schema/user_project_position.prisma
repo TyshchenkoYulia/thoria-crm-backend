@@ -1,17 +1,67 @@
-model UserProjectPosition {
-  id Int @id @default(autoincrement())
+model ProjectPosition {
+  projectId  Int @map("project_id")
+  positionId Int @map("position_id")
 
-  user   User @relation(fields: [userId], references: [id])
-  userId Int
+  project  Project  @relation(fields: [projectId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  position Position @relation(fields: [positionId], references: [id], onDelete: Restrict, onUpdate: Cascade)
 
-  project   Project @relation(fields: [projectId], references: [id])
-  projectId Int
+  @@id([projectId, positionId])
+  @@map("project_position")
+}
 
-  position   Position @relation(fields: [positionId], references: [id])
-  positionId Int
 
-  joinedAt DateTime @default(now())
+model ProjectToSkill {
+  projectId Int @map("project_id")
+  skillId   Int @map("skill_id")
 
-  @@unique([userId, projectId, positionId]) // Один юзер не может иметь одну и ту же специальность в проекте дважды
-  @@map("user_project_positions")
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  skill   Skill   @relation(fields: [skillId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@id([projectId, skillId])
+  @@index([skillId])
+  @@map("_ProjectToSkill")
+}
+
+model ProjectToStakeholder {
+  projectId     Int @map("project_id")
+  stakeholderId Int @map("stakeholder_id")
+
+  project     Project     @relation(fields: [projectId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  stakeholder Stakeholder @relation(fields: [stakeholderId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@id([projectId, stakeholderId])
+  @@index([stakeholderId])
+  @@map("_ProjectToStakeholder")
+}
+ model ProjectStatusModel {
+  projectStatusId Int            @id @default(autoincrement()) @map("project_status_id")
+  name            ProjectStatus  @map("project_status_name")
+
+  projects        Project[]  @relation("ProjectStatusRelation")
+
+  @@map("project_status")
+}
+
+model UserProject {
+  user_id    Int
+  project_id Int
+
+  user    User    @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  project Project @relation(fields: [project_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@id([user_id, project_id])
+}
+
+model ActivityLog {
+  id            Int      @id @default(autoincrement())
+  actionType    String?  @map("action_type")
+  relatedEntity Int      @map("related_entity")
+  relatedId     Int      @map("related_id")
+  timestamp     DateTime @default(now()) @map("action_timestamp")
+  metadata      String?  @map("metadata")
+  userId        Int      @map("user_id")
+
+ user          User     @relation(fields: [userId], references: [id])
+
+@@map("activity_log") 
 }

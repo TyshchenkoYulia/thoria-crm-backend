@@ -9,7 +9,7 @@
     "skipLibCheck": true,
     "typeRoots": [
       "./node_modules/@types",
-      "./src/types/dtos/,",
+      "./src/types/dots/,",
       "./src/types/libs/ "
     ]
   }

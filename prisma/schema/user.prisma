@@ -1,16 +1,16 @@
 model User {
-  id Int @id @default(autoincrement())
-
+ id Int @id @default(autoincrement())
   email     String  @unique
   password  String
-  target    Target  @default(TRAINEE)
+  target    Target @default(TRAINEE)
   firstName String  @map("first_name") @db.VarChar(100)
   lastName  String  @map("last_name") @db.VarChar(100)
   phone     String  @db.VarChar(20)
   userPhoto String? @map("user_photo") @db.VarChar(255)
 
   linkedin String?
-  timeZone String? @map("time_zone")
+   timeZoneId Int? @map("time_zone") // foreign key
+  timeZone   TimeZone? @relation("UserTimeZone", fields: [timeZoneId], references: [id])
   slack    String?
   telegram String?
 
@@ -20,14 +20,15 @@ model User {
   userStartDate DateTime @default(now()) @map("user_start_date")
   growthPlan    String?  @map("growth_plan") @db.Text
   experience    String?  @db.Text
-
-  skills   Skill[]
-  roles    RoleRegister[]
-  projects UserProjectPosition[]
-  demos    Demo[]
-
-  isVerified Boolean @default(false) @map("is_verified")
+  roles RoleRegisterToUser[]
+  skills    SkillToUser[]        
+  projects UserProject[]
+ 
+  demos DemoToUser[]
+  positions UserPosition[]
+ isVerified Boolean @default(false) @map("is_verified")
   isAdmin    Boolean @default(false) @map("is_admin")
+   activityLogs ActivityLog[]
 
   writtenReviews  Review[] @relation("Author") // Отзывы, которые пользователь написал
   receivedReviews Review[] @relation("Reviewed") // Отзывы, которые написали про него
@@ -44,20 +45,51 @@ enum Target {
 
   @@map("target")
 }
-
 model Skill {
-  id      Int       @id @default(autoincrement())
+  id     Int       @id @default(autoincrement())
   name    String    @unique @map("skill_name") @db.VarChar(100)
-  users   User[]
-  project Project[]
+  users   SkillToUser[]
+  projects ProjectToSkill[]
 
   @@map("skills")
 }
 
+model SkillToUser {
+  skillId Int @map("skill_id")
+  userId  Int @map("user_id")
+
+  skill Skill @relation(fields: [skillId], references: [id])
+  user  User  @relation(fields: [userId], references: [id])
+
+  @@id([skillId, userId])
+  @@map("_SkillToUser")
+}
+
+model TimeZone {
+  id        Int    @id @default(autoincrement()) @map("time_zone_id")
+  timeZone String  @unique @map("time_zone_name")
+
+ users     User[] @relation("UserTimeZone")
+
+  @@map("time_zone")
+}
+
 model RoleRegister {
   id    Int    @id @default(autoincrement())
-  name  String @unique @map("role_register") @db.VarChar(100)
-  users User[]
+  name  String @unique @db.VarChar(100)
+
+  users RoleRegisterToUser[]
 
   @@map("role_register")
+}
+
+model RoleRegisterToUser {
+  roleId Int @map("role_id")
+  userId Int @map("user_id")
+
+  role RoleRegister @relation(fields: [roleId], references: [id])
+  user User         @relation(fields: [userId], references: [id])
+
+  @@id([roleId, userId])
+  @@map("_RoleRegisterToUser")
 }

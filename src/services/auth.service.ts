@@ -41,11 +41,15 @@ class AuthService {
     try {
       const redisData = await redis.get(token)
 
+      console.log('REDIS RAW DATA:', redisData) // ✅ Додано
+
       if (!redisData) {
         throw new Error('Сесія закінчилась або токен недійсний.')
       }
 
       const sessionData = JSON.parse(redisData)
+
+      console.log('SESSION DATA:', sessionData) // ✅ Додано
 
       await redis.del(token)
 
@@ -53,16 +57,30 @@ class AuthService {
         data: {
           ...sessionData,
           roles: {
-            connectOrCreate: sessionData.roles.map((role: string) => ({
-              where: { name: role },
-              create: { name: role }
+            create: sessionData.roles.map((roleName: string) => ({
+              role: {
+                connectOrCreate: {
+                  where: { name: roleName },
+                  create: { name: roleName }
+                }
+              }
             }))
           },
           skills: {
-            connectOrCreate: sessionData.skills.map((skill: string) => ({
-              where: { name: skill },
-              create: { name: skill }
+            create: sessionData.skills.map((skillName: string) => ({
+              skill: {
+                connectOrCreate: {
+                  where: { name: skillName },
+                  create: { name: skillName }
+                }
+              }
             }))
+          },
+          timeZone: {
+            connectOrCreate: {
+              where: { timeZone: sessionData.timeZone },
+              create: { timeZone: sessionData.timeZone }
+            }
           }
         }
       })
@@ -76,6 +94,7 @@ class AuthService {
         user: newUser.email
       }
     } catch (error) {
+      console.error('Помилка при створенні користувача:', error)
       throw new Error('Помилка при створені користувача.')
     }
   }

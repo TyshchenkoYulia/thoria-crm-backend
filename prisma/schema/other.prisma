@@ -1,6 +1,6 @@
 model Review {
   id       Int    @id @default(autoincrement())
-  text     String @map("text_review") @db.Text
+  text     String @map("review_text") @db.Text
   author   User   @relation("Author", fields: [authorId], references: [id])
   authorId Int
 
@@ -9,17 +9,28 @@ model Review {
 
   @@map("reviews")
 }
-
 model Demo {
-  id          Int      @id @default(autoincrement())
-  demoDate    DateTime @map("demo_date")
-  demoTime    String   @map("demo_time")
-  meetingLink String   @map("meeting_link")
+  id           Int      @id @default(autoincrement())
+  demoDate     DateTime @map("demo_date")
+  demoTime     String   @map("demo_time")
+  meetingLink  String   @map("meeting_link")
+  projectId    Int      @map("project_id")
 
-  demoProject   Project @relation(fields: [demoProjectId], references: [id])
-  demoProjectId Int
-
-  demoUser User[]
+  demoProject  Project  @relation(fields: [projectId], references: [id])
+  users        DemoToUser[]
 
   @@map("demos")
 }
+
+model DemoToUser {
+  demoId Int @map("demo_id")
+  userId Int @map("user_id")
+
+  demo Demo @relation(fields: [demoId], references: [id])
+  user User @relation(fields: [userId], references: [id])
+
+  @@id([demoId, userId])
+  @@map("_DemoToUser")
+}
+
+
