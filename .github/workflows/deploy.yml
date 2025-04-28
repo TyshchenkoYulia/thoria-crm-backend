@@ -1,15 +1,7 @@
-name: Deploy Node.js App
-
-on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: ["**"]
-
+# build job
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
@@ -25,38 +17,27 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Archive build artifacts
+        run: tar czf build.tar.gz dist package.json package-lock.json prisma tsconfig.json .env
+
   deploy:
     needs: build
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
+      - name: Download artifacts
+        run: echo "nothing here if not using artifacts step"
 
-      - name: Remove old files on Server
-        uses: appleboy/ssh-action@v0.1.10
-        with:
-          host: ${{ secrets.SSH_HOST }}
-          username: ${{ secrets.SSH_USER }}
-          password: ${{ secrets.SSH_PASSWORD }}
-          script: |
-            echo "Removing old files from server..."
-            find /proj-topizdato-crm -mindepth 1 -not -name '.env' -exec rm -rf {} +
-
-      - name: Copy Files to Server
+      - name: Upload built files to server
         uses: appleboy/scp-action@v0.1.4
         with:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
           password: ${{ secrets.SSH_PASSWORD }}
-          source: ".,!node_modules,!.git"
+          source: "build.tar.gz"
           target: "/proj-topizdato-crm"
-          debug: true
 
       - name: Deploy to Server
         uses: appleboy/ssh-action@v0.1.10
@@ -65,13 +46,10 @@ jobs:
           username: ${{ secrets.SSH_USER }}
           password: ${{ secrets.SSH_PASSWORD }}
           script: |
-            exec bash -l
             cd /proj-topizdato-crm
-            npm ci
-            npm run build
-            if ! command -v pm2 &> /dev/null; then
-              sudo npm install -g pm2
-            fi
+            rm -rf dist
+            tar xzf build.tar.gz
+            npm ci --only=production
             pm2 delete crmbackend || true
             pm2 start dist/index.js --name crmbackend
             pm2 save
