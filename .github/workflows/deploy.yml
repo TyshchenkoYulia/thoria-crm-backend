@@ -1,4 +1,11 @@
-# build job
+name: Deploy Node.js App
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: ["**"]
+
 jobs:
   build:
     runs-on: ubuntu-latest
