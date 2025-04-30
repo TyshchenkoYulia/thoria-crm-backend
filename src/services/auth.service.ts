@@ -15,7 +15,9 @@ class AuthService {
     })
 
     if (existingUser) {
-      throw new Error('Користувач вже зареєстрований.')
+      const error = new Error('Користувач вже існує') as any
+      error.status = 409
+      throw error
     }
 
     const hashedPassword = await bcrypt.hash(data.password, 10)
@@ -41,15 +43,11 @@ class AuthService {
     try {
       const redisData = await redis.get(token)
 
-      console.log('REDIS RAW DATA:', redisData) // ✅ Додано
-
       if (!redisData) {
         throw new Error('Сесія закінчилась або токен недійсний.')
       }
 
       const sessionData = JSON.parse(redisData)
-
-      console.log('SESSION DATA:', sessionData) // ✅ Додано
 
       await redis.del(token)
 
@@ -106,14 +104,19 @@ class AuthService {
     })
 
     if (!existingUser) {
-      throw new Error('Користувача не існує.')
+      const error: any = new Error('Користувача не існує.')
+      error.status = 409
+      throw error
     }
+
     const isPasswordCorrect = await bcrypt.compare(
       password,
       existingUser.password
     )
     if (!isPasswordCorrect) {
-      throw new Error('Неправильний пароль.')
+      const error: any = new Error('Неправильний пароль.')
+      error.status = 401
+      throw error
     }
 
     const accessToken = await jwt.sign(

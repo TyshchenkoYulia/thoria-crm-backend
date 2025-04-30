@@ -21,7 +21,9 @@ const limiter = rateLimit({
   max: 100,
   message: 'Забагато запитів з вашого IP, спробуйте пізніше.'
 })
-app.use('/api', limiter) // Застосування обмеження на всі /api запити
+if (process.env.NODE_ENV !== 'test') {
+  app.use('/api', limiter) // Застосування обмеження на всі /api запити
+}
 
 // Налаштування сесій
 app.use(

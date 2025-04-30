@@ -7,10 +7,13 @@
     "strict": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
+    "types": ["node", "jest"],
+    "moduleResolution": "node",
     "typeRoots": [
       "./node_modules/@types",
-      "./src/types/dots/,",
-      "./src/types/libs/ "
+      "./src/types/dtos",
+      "./src/types/libs"
     ]
-  }
+  },
+  "include": ["src/**/*.ts", "tests/**/*.ts"]
 }
