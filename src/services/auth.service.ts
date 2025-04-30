@@ -41,15 +41,11 @@ class AuthService {
     try {
       const redisData = await redis.get(token)
 
-      console.log('REDIS RAW DATA:', redisData) // ✅ Додано
-
       if (!redisData) {
         throw new Error('Сесія закінчилась або токен недійсний.')
       }
 
       const sessionData = JSON.parse(redisData)
-
-      console.log('SESSION DATA:', sessionData) // ✅ Додано
 
       await redis.del(token)
 
