@@ -4,9 +4,9 @@ import authRouter from '../../src/routes/auth.routes'
 import prisma from '../../src/config/prismaClient'
 import { redis } from '../../src/config/redisClient'
 import { sendAuthenticationEmail } from '../../src/utils/sendEmail'
-import config from '../../src/config/config'
-import bcrypt from 'bcryptjs'
-import jwt from 'jsonwebtoken'
+
+import * as bcrypt from 'bcryptjs'
+import * as jwt from 'jsonwebtoken'
 
 jest.mock('bcryptjs', () => ({
   hash: jest.fn(),
@@ -26,23 +26,23 @@ jest.mock('../../src/config/config', () => ({
   }
 }))
 
-jest.mock('../../src/config/prismaClient', () => {
-  return {
-    __esModule: true,
-    default: {
-      user: {
-        findUnique: jest.fn(),
-        create: jest.fn()
-      }
+jest.mock('../../src/config/prismaClient', () => ({
+  __esModule: true,
+  default: {
+    user: {
+      findUnique: jest.fn(),
+      create: jest.fn(),
+      deleteMany: jest.fn()
     }
   }
-})
+}))
 
 jest.mock('../../src/config/redisClient', () => ({
   redis: {
     get: jest.fn(),
     del: jest.fn(),
-    set: jest.fn()
+    set: jest.fn(),
+    quit: jest.fn()
   }
 }))
 
@@ -50,16 +50,10 @@ jest.mock('../../src/utils/sendEmail', () => ({
   sendAuthenticationEmail: jest.fn()
 }))
 
-console.log('Initial prisma mock:', prisma.user)
-console.log('Initial redis mock:', redis)
-console.log('Initial bcrypt mock:', bcrypt)
-console.log('Initial jwt mock:', jwt)
-
 const app = express()
 app.use(express.json())
 app.use('/', authRouter)
 
-// Обробка помилок
 app.use((err: any, req: Request, res: Response, next: NextFunction) => {
   res.setHeader('Content-Type', 'application/json')
   const status = err.status || 500
@@ -85,7 +79,7 @@ describe('Auth Routes', () => {
   afterEach(jest.clearAllMocks)
 
   describe('POST /check-email', () => {
-    it('should return user found', async () => {
+    it('повертає якщо користувач зареєстрований', async () => {
       ;(prisma.user.findUnique as jest.Mock).mockResolvedValue({
         id: 1,
         email: 'test@example.com'
@@ -102,7 +96,7 @@ describe('Auth Routes', () => {
       })
     })
 
-    it('should return user not found', async () => {
+    it('повертає якщо користувач зареєстрований', async () => {
       ;(prisma.user.findUnique as jest.Mock).mockResolvedValue(null)
 
       const res = await request(app)
@@ -118,7 +112,7 @@ describe('Auth Routes', () => {
   })
 
   describe('POST /register', () => {
-    it('should register and send confirmation email', async () => {
+    it('слід зареєструватися та надіслати лист з підтвердженням електронною поштою', async () => {
       ;(prisma.user.findUnique as jest.Mock).mockResolvedValue(null)
       ;(bcrypt.hash as jest.Mock).mockResolvedValue('hashedpassword')
       ;(jwt.sign as jest.Mock).mockReturnValue('mockedtoken')
@@ -135,19 +129,16 @@ describe('Auth Routes', () => {
       )
     })
 
-    it('should return 409 if user already exists', async () => {
+    it('повертає 409 якщо користувач вже існує', async () => {
       ;(prisma.user.findUnique as jest.Mock).mockResolvedValue({ id: 1 })
 
       const res = await request(app).post('/register').send(userData)
-
-      console.log('Response /register conflict:', res.body)
-
       expect(res.status).toBe(409)
     })
   })
 
   describe('POST /login', () => {
-    it('should login and return token', async () => {
+    it('має увійти та повернути токен', async () => {
       ;(prisma.user.findUnique as jest.Mock).mockResolvedValue({
         id: 1,
         email: 'test@example.com',
@@ -165,17 +156,17 @@ describe('Auth Routes', () => {
       expect(res.body).toHaveProperty('token', 'mockedaccesstoken')
     })
 
-    it('should fail login if user not found', async () => {
+    it('має бути помилка входу, якщо користувача не знайдено', async () => {
       ;(prisma.user.findUnique as jest.Mock).mockResolvedValue(null)
 
       const res = await request(app)
         .post('/login')
         .send({ email: 'gtest@example.com', password: '1qazxsw2' })
 
-      expect(res.status).toBe(409)
+      expect(res.status).toBe(404)
     })
 
-    it('should fail login if password is wrong', async () => {
+    it('не вдасться ввійти, якщо пароль неправильний', async () => {
       ;(prisma.user.findUnique as jest.Mock).mockResolvedValue({
         id: 1,
         email: 'test@example.com',
@@ -193,56 +184,61 @@ describe('Auth Routes', () => {
   })
 
   describe('GET /verify-email', () => {
-    it('should verify user from token', async () => {
-      ;(jwt.verify as jest.Mock).mockReturnValue({
-        email: 'test@example.com'
-      })
-      ;(redis.get as jest.Mock).mockResolvedValue(
-        JSON.stringify({
-          email: 'test@example.com',
-          password: '1qazxsw2',
-          firstName: 'Existing',
-          lastName: 'LastName',
-          phone: '+380501234567',
-          scheduleStart: '09:00',
-          scheduleEnd: '18:00',
-          linkedin: 'https://linkedin.com/in/existinguser',
-          timeZone: 'Europe/Kyiv',
-          skills: ['JavaScript'],
-          roles: ['Admin']
-        })
-      )
-      ;(prisma.user.create as jest.Mock).mockResolvedValue({
-        email: 'test@example.com'
-      })
-      ;(redis.del as jest.Mock).mockResolvedValue(1)
+    const testUser = {
+      email: 'verifyuser@example.com',
+      password: 'Test1234!',
+      firstName: 'Verify',
+      lastName: 'User',
+      roles: ['User'],
+      skills: ['Node.js'],
+      timeZone: 'UTC',
+      isVerified: true
+    }
 
-      const res = await request(app)
-        .get('/verify-email')
-        .query({ token: 'mockedtoken' })
-
-      expect(res.status).toBe(201)
-      expect(res.body).toEqual({
-        message: 'Користувач успішно зареєстрований',
-        user: 'test@example.com'
-      })
+    afterAll(async () => {
+      await prisma.user.deleteMany({ where: { email: testUser.email } })
+      await redis.quit()
+      await prisma.$disconnect()
     })
 
-    it('should return 400 if token is missing', async () => {
+    it('має повернути 400, якщо токен відсутній', async () => {
       const res = await request(app).get('/verify-email')
-
       expect(res.status).toBe(400)
-      expect(res.text).toBe('Токен відсутній.')
+      expect(res.text).toContain('Токен відсутній')
     })
 
-    it('should fail if redis has no session', async () => {
+    it('має підтвердити електронну пошту, створити користувача та повернути 201', async () => {
+      const token = 'validtoken'
+
+      ;(jwt.verify as jest.Mock).mockReturnValue({ email: testUser.email })
+      ;(jwt.sign as jest.Mock).mockReturnValue(token)
+      ;(redis.set as jest.Mock).mockResolvedValue(null)
+      ;(redis.get as jest.Mock).mockResolvedValue(JSON.stringify(testUser))
+      ;(prisma.user.create as jest.Mock).mockResolvedValue({
+        email: testUser.email
+      })
+      const mockSession = {
+        destroy: jest.fn((cb) => cb(null))
+      }
+      // @ts-ignore - примусово вставляємо session
+      app.request.session = mockSession
+      const res = await request(app).get(`/verify-email?token=${token}`)
+      expect(res.status).toBe(201)
+      expect(res.body.message).toBe('Користувач успішно зареєстрований')
+      expect(res.body.user).toBe(testUser.email)
+    })
+
+    it('має повернути 500, якщо токен недійсний або закінчилась сесія ', async () => {
+      const token = 'expiredtoken'
+      ;(jwt.verify as jest.Mock).mockReturnValue({
+        email: 'verifyuser@example.com'
+      })
       ;(redis.get as jest.Mock).mockResolvedValue(null)
 
-      const res = await request(app)
-        .get('/verify-email')
-        .query({ token: 'invalidtoken' })
+      const res = await request(app).get(`/verify-email?token=${token}`)
 
       expect(res.status).toBe(500)
+      expect(res.body.message).toBe('Помилка при створені користувача.')
     })
   })
 })

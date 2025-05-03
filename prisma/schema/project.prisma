@@ -1,42 +1,27 @@
 model Project {
-  id                Int              @id @default(autoincrement())
-  name              String           @map("project_name") @db.VarChar(100)
-  photo             String?          @map("project_photo") @db.VarChar(100)
-  shortDescription  String?          @map("short_description") @db.VarChar(100)
-  description       String?          @db.Text
-  goals             String           @db.Text
-  projectStartDate  DateTime         @default(now()) @map("project_start_date")
-  deadline          DateTime?
-
-  projectStatusId   Int              @map("project_status_id")
-  projectStatus     ProjectStatusModel @relation("ProjectStatusRelation", fields: [projectStatusId], references: [projectStatusId])
-  sectorId   Int     @map("sector_id")
-  sector     Sector  @relation(fields: [sectorId], references: [id])
-
-  stakeholders ProjectToStakeholder[]
-  userProjects      UserProject[]
-  demos             Demo[]
-  projectPositions  ProjectPosition[]
-  links             String[]         @db.Text
-  skills  ProjectToSkill[]
+  id               Int           @id @default(autoincrement())
+  name             String        @map("project_name") @db.VarChar(100)
+  photo            String?       @map("project_photo") @db.VarChar(100)
+  shortDescription String?       @map("short_description") @db.VarChar(100)
+  description      String?
+  goals            String
+  projectStartDate DateTime      @default(now()) @map("project_start_date")
+  deadline         DateTime?
+  projectStatusId  ProjectStatus @map("project_status_id")
+  sectorId         Int           @map("sector_id")
+  links            String[]
+  users            UserProject[]
+  skills ProjectToSkill[]
 
   @@index([name])
   @@map("projects")
 }
-enum ProjectStatus {
-  unstaffed //Неукомплектований
-  staffed //Укомплектований
-  blocked //Заблокований
-  frozen //Заморожений
-  completed //Завершений
-}
 
 model Position {
-  id        Int               @id @default(autoincrement())
-  name      String            @unique @map("position_name") @db.VarChar(100)
-  category  CategoryEnum
-  users     UserPosition[]
-  projects  ProjectPosition[]
+  id       Int          @id @default(autoincrement())
+  name     String       @unique @map("position_name") @db.VarChar(100)
+  users UserPosition[]
+  category CategoryEnum
 
   @@index([category])
   @@map("positions")
@@ -52,31 +37,36 @@ model UserPosition {
 }
 
 
-enum CategoryEnum {
-  DEVELOPMENT //Розробка
-  MANAGEMENT //Менеджмент
-  DESIGN //Дизайн
-  MARKETING //Маркетинг
-  OTHERS //Інші
-}
-
 model Sector {
-  id       Int       @id @default(autoincrement())
-  name     String    @unique @map("sector_name") @db.VarChar(100)
-  projects Project[]
+  id   Int    @id @default(autoincrement())
+  name String @unique @map("sector_name") @db.VarChar(100)
 
   @@map("sectors")
 }
 
 model Stakeholder {
   id        Int     @id @default(autoincrement())
-  email     String  @unique @map("stakeholder_email")
+  email     String  @unique(map: "stakeholders_email_key") @map("stakeholder_email")
   firstName String  @map("stakeholder_first_name") @db.VarChar(100)
   lastName  String  @map("stakeholder_last_name") @db.VarChar(100)
   phone     String  @map("stakeholder_phone") @db.VarChar(20)
   photo     String? @map("stakeholder_photo") @db.VarChar(255)
 
-  projects ProjectToStakeholder[]
-
   @@map("stakeholders")
+}
+
+enum ProjectStatus {
+  unstaffed
+  staffed
+  blocked
+  frozen
+  completed
+}
+
+enum CategoryEnum {
+  DEVELOPMENT
+  MANAGEMENT
+  DESIGN
+  MARKETING
+  OTHERS
 }
