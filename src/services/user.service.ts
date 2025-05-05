@@ -9,9 +9,9 @@ class UserService {
   async requestPasswordReset(email: string) {
     const user = await prisma.user.findUnique({ where: { email } })
     if (!user) {
-      const error: any = new Error('Користувач не зареєстрований.')
-      error.status = 404
-      throw error
+      const err: any = new Error('Користувач не зареєстрований.')
+      err.status = 404
+      throw err
     }
 
     const token = jwt.sign({ email }, config.JWT_SECRET, { expiresIn: '10m' })
@@ -44,9 +44,7 @@ class UserService {
     })
 
     if (!user) {
-      if (!user) {
-        throw new Error('Користувач не зареєстрований.')
-      }
+      throw new Error('Користувач не зареєстрований.')
     }
 
     const hashedPassword = await bcrypt.hash(password, 10)

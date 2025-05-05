@@ -198,7 +198,6 @@ describe('Auth Routes', () => {
     afterAll(async () => {
       await prisma.user.deleteMany({ where: { email: testUser.email } })
       await redis.quit()
-      await prisma.$disconnect()
     })
 
     it('має повернути 400, якщо токен відсутній', async () => {

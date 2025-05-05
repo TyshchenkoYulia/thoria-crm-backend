@@ -1,10 +1,10 @@
 import request from 'supertest'
 import express from 'express'
-import { NoticeService } from '../src/services/notice.service'
-import noticesRouter from '../src/routes/notices.routes'
-import prisma from '../src/config/prismaClient'
+import { NoticeService } from '../../src/services/notice.service'
+import noticesRouter from '../../src/routes/notices.routes'
+import prisma from '../../src/config/prismaClient'
 
-jest.mock('../src/config/redisClient', () => ({
+jest.mock('../../src/config/redisClient', () => ({
   redis: {
     get: jest.fn(),
     del: jest.fn(),
@@ -13,7 +13,7 @@ jest.mock('../src/config/redisClient', () => ({
   }
 }))
 
-jest.mock('../src/services/notice.service')
+jest.mock('../../src/services/notice.service')
 
 const app = express()
 app.use(express.json())

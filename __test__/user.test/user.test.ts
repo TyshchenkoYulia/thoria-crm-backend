@@ -1,10 +1,11 @@
 import request from 'supertest'
-import express from 'express'
-import userRouter from '../src/routes/user.routes'
-import prisma from '../src/config/prismaClient'
-import { redis } from '../src/config/redisClient'
+import app from '../../src/config/server'
+import userRouter from '../../src/routes/user.routes'
+import prisma from '../../src/config/prismaClient'
+import { redis } from '../../src/config/redisClient'
 import * as jwt from 'jsonwebtoken'
-import app from '../src/config/server'
+
+app.use('/api/users', userRouter)
 
 const mockUser = {
   id: 'user-id',
@@ -13,7 +14,7 @@ const mockUser = {
   password: 'hashedPassword'
 }
 
-jest.mock('../src/config/prismaClient', () => ({
+jest.mock('../../src/config/prismaClient', () => ({
   __esModule: true,
   default: {
     user: {
@@ -27,7 +28,7 @@ jest.mock('../src/config/prismaClient', () => ({
   }
 }))
 
-jest.mock('../src/config/redisClient', () => ({
+jest.mock('../../src/config/redisClient', () => ({
   redis: {
     set: jest.fn(),
     get: jest.fn(),
@@ -36,12 +37,13 @@ jest.mock('../src/config/redisClient', () => ({
     quit: jest.fn().mockResolvedValue(undefined)
   }
 }))
+
 jest.mock('jsonwebtoken', () => ({
   sign: jest.fn(() => 'mocked-jwt-token'),
   verify: jest.fn(() => ({ email: 'test@example.com' }))
 }))
 
-jest.mock('../src/utils/sendEmail')
+jest.mock('../../src/utils/sendEmail') // ← Виправлено шлях
 
 describe('User Routes', () => {
   afterEach(() => {
@@ -49,12 +51,14 @@ describe('User Routes', () => {
   })
 
   describe('POST /api/users/request-password-reset', () => {
-    it('should return error if user not found', async () => {
+    it('повертає помилку, якщо користувача не знайдено', async () => {
       ;(prisma.user.findUnique as jest.Mock).mockResolvedValue(null)
 
       const res = await request(app)
         .post('/api/users/request-password-reset')
         .send({ email: 'nonexistent@example.com' })
+
+      console.log(res.status, res.body)
 
       expect(res.status).toBe(404)
       expect(res.body).toHaveProperty(
@@ -71,8 +75,8 @@ describe('User Routes', () => {
       process.env.JWT_SECRET = 'test_secret'
     })
 
-    it('should reset password if token is valid', async () => {
-      ;(redis.get as jest.Mock).mockResolvedValue('test@example.com') // має відповідати jwt.verify
+    it('скидає пароль, якщо токен дійсний', async () => {
+      ;(redis.get as jest.Mock).mockResolvedValue('test@example.com')
       ;(prisma.user.findUnique as jest.Mock).mockResolvedValue(mockUser)
       ;(prisma.user.update as jest.Mock).mockResolvedValue({
         ...mockUser,
@@ -87,7 +91,7 @@ describe('User Routes', () => {
       expect(prisma.user.update).toHaveBeenCalled()
     })
 
-    it('should return error if token is invalid', async () => {
+    it('повертає помилку, якщо токен недійсний', async () => {
       ;(jwt.verify as jest.Mock).mockImplementation(() => {
         throw new Error('Invalid token')
       })
@@ -99,7 +103,7 @@ describe('User Routes', () => {
       expect(res.status).toBe(500)
     })
 
-    it('should return error if token not found in redis', async () => {
+    it('повертає помилку, якщо токен не знайдено в Redis', async () => {
       ;(redis.get as jest.Mock).mockResolvedValue(null)
 
       const res = await request(app)
@@ -111,7 +115,7 @@ describe('User Routes', () => {
   })
 
   describe('POST /api/users/delete-by-email', () => {
-    it('should delete user if exists', async () => {
+    it('видаляє користувача, якщо він існує', async () => {
       ;(prisma.user.findUnique as jest.Mock).mockResolvedValue(mockUser)
       ;(prisma.user.delete as jest.Mock).mockResolvedValue(mockUser)
 
@@ -125,7 +129,7 @@ describe('User Routes', () => {
       })
     })
 
-    it('should return error if user not found', async () => {
+    it('повертає помилку, якщо користувача не знайдено', async () => {
       ;(prisma.user.findUnique as jest.Mock).mockResolvedValue(null)
 
       const res = await request(app)
