@@ -2,7 +2,7 @@
 CREATE TYPE "ProjectStatus" AS ENUM ('unstaffed', 'staffed', 'blocked', 'frozen', 'completed');
 
 -- CreateEnum
-CREATE TYPE "CategoryEnum" AS ENUM ('DEVELOPMENT', 'MANAGEMENT', 'DESIGN', 'MARKETING', 'OTHERS');
+CREATE TYPE "CategoryEnum" AS ENUM ('DEVELOPMENT', 'MANAGEMENT', 'DESIGN', 'MARKETING', 'OTHERS');;
 
 -- CreateEnum
 CREATE TYPE "target" AS ENUM ('TRAINEE', 'MENTOR', 'PARTNER');

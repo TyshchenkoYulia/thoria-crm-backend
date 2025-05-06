@@ -24,11 +24,11 @@ model Project {
   @@map("projects")
 }
 enum ProjectStatus {
-  unstaffed //Неукомплектований
-  staffed //Укомплектований
-  blocked //Заблокований
-  frozen //Заморожений
-  completed //Завершений
+  unstaffed 
+  staffed 
+  blocked 
+  frozen 
+  completed 
 }
 
 model Position {
@@ -53,11 +53,11 @@ model UserPosition {
 
 
 enum CategoryEnum {
-  DEVELOPMENT //Розробка
-  MANAGEMENT //Менеджмент
-  DESIGN //Дизайн
-  MARKETING //Маркетинг
-  OTHERS //Інші
+  DEVELOPMENT 
+  MANAGEMENT 
+  DESIGN 
+  MARKETING 
+  OTHERS 
 }
 
 model Sector {
