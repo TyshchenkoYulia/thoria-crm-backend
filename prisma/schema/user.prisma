@@ -26,7 +26,7 @@ model User {
  
   demos DemoToUser[]
   positions UserPosition[]
- isVerified Boolean @default(false) @map("is_verified")
+ 
   isAdmin    Boolean @default(false) @map("is_admin")
    activityLogs ActivityLog[]
 
