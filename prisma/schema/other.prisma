@@ -8,14 +8,15 @@ model Review {
 
   @@map("reviews")
 }
-
 model Demo {
-  id          Int      @id @default(autoincrement())
-  demoDate    DateTime @map("demo_date")
-  demoTime    String   @map("demo_time")
-  meetingLink String   @map("meeting_link")
-  projectId   Int      @map("project_id")
-  users DemoToUser[]  
+  id           Int      @id @default(autoincrement())
+  demoDate     DateTime @map("demo_date")
+  demoTime     String   @map("demo_time")
+  meetingLink  String   @map("meeting_link")
+  projectId    Int      @map("project_id")
+
+  demoProject  Project  @relation(fields: [projectId], references: [id])
+  users        DemoToUser[]
 
   @@map("demos")
 }
@@ -30,3 +31,5 @@ model DemoToUser {
   @@id([demoId, userId])
   @@map("_DemoToUser")
 }
+
+

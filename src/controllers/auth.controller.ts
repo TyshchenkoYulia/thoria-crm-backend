@@ -34,7 +34,7 @@ export class AuthController {
       const { token } = req.query
 
       if (!token) {
-        res.status(400).send('Токен відсутній.')
+         res.status(400).send('Токен відсутній.')
       }
 
       const result = await this.authService.verifyEmail(
