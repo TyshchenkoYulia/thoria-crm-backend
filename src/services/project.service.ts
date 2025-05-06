@@ -1,6 +1,6 @@
 // Логіка для роботи з проектами
 import prisma from '../config/prismaClient'
-import { GetProjectsParams } from '../types/dto/GetProjectsParamsDto'
+import { GetProjectsParams } from '../types/dots/GetProjectsParamsDto'
 
 class ProjectService {
   async getProjects({

@@ -3,8 +3,8 @@ import jwt from 'jsonwebtoken'
 import config from '../config/config'
 import prisma from '../config/prismaClient'
 import { redis } from '../config/redisClient'
-import { LoginUserDto } from '../types/dto/LoginUserDto'
-import { RegisterUserDto } from '../types/dto/RegisterUserDto'
+import { LoginUserDto } from '../types/dots/LoginUserDto'
+import { RegisterUserDto } from '../types/dots/RegisterUserDto'
 import { sendAuthenticationEmail } from '../utils/sendEmail'
 
 class AuthService {
