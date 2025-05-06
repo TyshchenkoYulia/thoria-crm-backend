@@ -3,8 +3,8 @@ import jwt from 'jsonwebtoken'
 import config from '../config/config'
 import prisma from '../config/prismaClient'
 import { redis } from '../config/redisClient'
-import { LoginUserDto } from '../types/dots/LoginUserDto'
-import { RegisterUserDto } from '../types/dots/RegisterUserDto'
+import { LoginUserDto } from '../types/dto/LoginUserDto'
+import { RegisterUserDto } from '../types/dto/RegisterUserDto'
 import { sendAuthenticationEmail } from '../utils/sendEmail'
 
 class AuthService {
@@ -15,9 +15,9 @@ class AuthService {
     })
 
     if (existingUser) {
-      const err: any = new Error('Користувач вже зареєстрований.')
-      err.status = 409
-      throw err
+      const error: any = new Error('Користувач вже зареєстрований.')
+      error.status = 409
+      throw error
     }
 
     const hashedPassword = await bcrypt.hash(data.password, 10)
@@ -92,7 +92,6 @@ class AuthService {
         user: newUser.email
       }
     } catch (error) {
-      console.error('Помилка при створенні користувача:', error)
       throw new Error('Помилка при створені користувача.')
     }
   }
@@ -104,18 +103,18 @@ class AuthService {
     })
 
     if (!existingUser) {
-      const err: any = new Error('Користувача не існує.')
-      err.status = 404
-      throw err
+      const error: any = new Error('Користувача не існує.')
+      error.status = 404
+      throw error
     }
     const isPasswordCorrect = await bcrypt.compare(
       password,
       existingUser.password
     )
     if (!isPasswordCorrect) {
-      const err: any = new Error('Неправильний пароль.')
-      err.status = 401
-      throw err
+      const error: any = new Error('Неправильний пароль.')
+      error.status = 401
+      throw error
     }
 
     const accessToken = await jwt.sign(
@@ -135,4 +134,5 @@ class AuthService {
     return existingUser
   }
 }
+
 export default AuthService

@@ -1,6 +1,6 @@
 import { NextFunction, Request, Response } from 'express'
 import AuthService from '../services/auth.service'
-import { LoginUserDto } from '../types/dots/LoginUserDto'
+import { LoginUserDto } from '../types/dto/LoginUserDto'
 
 export class AuthController {
   constructor(private authService: AuthService) {}
