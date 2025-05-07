@@ -58,8 +58,6 @@ describe('User Routes', () => {
         .post('/api/users/request-password-reset')
         .send({ email: 'nonexistent@example.com' })
 
-      console.log(res.status, res.body)
-
       expect(res.status).toBe(404)
       expect(res.body).toHaveProperty(
         'message',
