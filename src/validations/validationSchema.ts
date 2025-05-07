@@ -13,7 +13,7 @@ export const registerSchema = Joi.object({
   scheduleEnd: Joi.string().required(),
   userStartDate: Joi.date().default(() => new Date()),
   timeZone: Joi.string().required(),
-  linkedin: Joi.string().required(),
+  linkedin: Joi.string(),
   // isVerified: Joi.boolean().default(false),
   // isAdmin: Joi.boolean().default(false),
   roles: Joi.array().items(Joi.string()).min(1).required(),
