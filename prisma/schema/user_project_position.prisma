@@ -2,23 +2,22 @@ model ProjectPosition {
   projectId  Int @map("project_id")
   positionId Int @map("position_id")
 
-  project  Project  @relation(fields: [projectId], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  position Position @relation(fields: [positionId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  project   Project @relation(fields: [projectId], references: [id])
+  position  Position @relation(fields: [positionId], references: [id])
 
   @@id([projectId, positionId])
   @@map("project_position")
 }
 
-
 model ProjectToSkill {
   projectId Int @map("project_id")
   skillId   Int @map("skill_id")
 
-  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  skill   Skill   @relation(fields: [skillId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  project Project @relation(fields: [projectId], references: [id])
+  skill   Skill   @relation(fields: [skillId], references: [id])
 
   @@id([projectId, skillId])
-  @@index([skillId])
+  @@index([skillId], map: "_ProjectToSkill_skill_id_index")
   @@map("_ProjectToSkill")
 }
 
@@ -36,7 +35,6 @@ model ProjectToStakeholder {
  model ProjectStatusModel {
   projectStatusId Int            @id @default(autoincrement()) @map("project_status_id")
   name            ProjectStatus  @map("project_status_name")
-
   projects        Project[]  @relation("ProjectStatusRelation")
 
   @@map("project_status")
@@ -45,7 +43,6 @@ model ProjectToStakeholder {
 model UserProject {
   user_id    Int
   project_id Int
-
   user    User    @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
   project Project @relation(fields: [project_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
 

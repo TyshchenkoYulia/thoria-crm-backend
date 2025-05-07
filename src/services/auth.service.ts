@@ -15,7 +15,9 @@ class AuthService {
     })
 
     if (existingUser) {
-      throw new Error('Користувач вже зареєстрований.')
+      const error: any = new Error('Користувач вже зареєстрований.')
+      error.status = 409
+      throw error
     }
 
     const hashedPassword = await bcrypt.hash(data.password, 10)
@@ -90,7 +92,6 @@ class AuthService {
         user: newUser.email
       }
     } catch (error) {
-      console.error('Помилка при створенні користувача:', error)
       throw new Error('Помилка при створені користувача.')
     }
   }
@@ -102,14 +103,18 @@ class AuthService {
     })
 
     if (!existingUser) {
-      throw new Error('Користувача не існує.')
+      const error: any = new Error('Користувача не існує.')
+      error.status = 404
+      throw error
     }
     const isPasswordCorrect = await bcrypt.compare(
       password,
       existingUser.password
     )
     if (!isPasswordCorrect) {
-      throw new Error('Неправильний пароль.')
+      const error: any = new Error('Неправильний пароль.')
+      error.status = 401
+      throw error
     }
 
     const accessToken = await jwt.sign(

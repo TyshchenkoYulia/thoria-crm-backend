@@ -16,7 +16,7 @@ model Project {
   stakeholders ProjectToStakeholder[]
   userProjects      UserProject[]
   demos             Demo[]
-  projectPositions  ProjectPosition[]
+  positions  ProjectPosition[]
   links             String[]         @db.Text
   skills  ProjectToSkill[]
 

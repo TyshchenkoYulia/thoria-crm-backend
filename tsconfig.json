@@ -12,5 +12,6 @@
       "./src/types/dots/,",
       "./src/types/libs/ "
     ]
-  }
+  },
+  "include": ["src/**/*.ts", "tests/**/*.ts"]
 }
