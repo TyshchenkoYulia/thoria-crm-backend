@@ -4,7 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: ["**"]
+    branches: ['**']
+  workflow_dispatch:
 
 jobs:
   build:
@@ -16,7 +17,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: '20'
 
       - name: Install dependencies
         run: npm ci
@@ -43,8 +44,8 @@ jobs:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
           password: ${{ secrets.SSH_PASSWORD }}
-          source: "build.tar.gz"
-          target: "/proj-topizdato-crm"
+          source: 'build.tar.gz'
+          target: '/proj-topizdato-crm'
 
       - name: Deploy to Server
         uses: appleboy/ssh-action@v0.1.10
@@ -60,4 +61,3 @@ jobs:
             pm2 delete crmbackend || true
             pm2 start dist/index.js --name crmbackend
             pm2 save
-
