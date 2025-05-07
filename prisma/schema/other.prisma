@@ -8,6 +8,8 @@ model Review {
 
   @@map("reviews")
 }
+
+
 model Demo {
   id           Int      @id @default(autoincrement())
   demoDate     DateTime @map("demo_date")
