@@ -9,6 +9,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
@@ -24,27 +25,38 @@ jobs:
       - name: Build
         run: npm run build
 
-      - name: Archive build artifacts
-        run: tar czf build.tar.gz dist package.json package-lock.json prisma tsconfig.json .env
-
   deploy:
     needs: build
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Download artifacts
-        run: echo "nothing here if not using artifacts step"
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
 
-      - name: Upload built files to server
+      - name: Remove old files on Server
+        uses: appleboy/ssh-action@v0.1.10
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          password: ${{ secrets.SSH_PASSWORD }}
+          script: |
+            echo "Removing old files from server..."
+            rm -rf /proj-topizdato-crm/*
+
+      - name: Copy Files to Server
         uses: appleboy/scp-action@v0.1.4
         with:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
           password: ${{ secrets.SSH_PASSWORD }}
-          source: 'build.tar.gz'
+          source: '.,!node_modules,!.git'
           target: '/proj-topizdato-crm'
+          debug: true
 
       - name: Deploy to Server
         uses: appleboy/ssh-action@v0.1.10
@@ -53,10 +65,16 @@ jobs:
           username: ${{ secrets.SSH_USER }}
           password: ${{ secrets.SSH_PASSWORD }}
           script: |
+            exec bash -l
             cd /proj-topizdato-crm
-            rm -rf dist
-            tar xzf build.tar.gz
-            npm ci --only=production
+            npm ci
+            npm i
+            npm install sequelize mongoose pino-http handlebars nodemailer
+            npm install -D @types/sequelize @types/mongoose @types/pino-http @types/handlebars @types/nodemailer
+            npm run build
+            if ! command -v pm2 &> /dev/null; then
+              sudo npm install -g pm2
+            fi
             pm2 delete crmbackend || true
             pm2 start dist/index.js --name crmbackend
             pm2 save
