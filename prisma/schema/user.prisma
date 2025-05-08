@@ -9,7 +9,7 @@ model User {
   userPhoto String? @map("user_photo") @db.VarChar(255)
 
   linkedin String?
-  timeZoneId Int? @map("time_zone") // foreign key
+   timeZoneId Int? @map("time_zone") // foreign key
   timeZone   TimeZone? @relation("UserTimeZone", fields: [timeZoneId], references: [id])
   slack    String?
   telegram String?
@@ -69,15 +69,15 @@ model SkillToUser {
 model TimeZone {
   id        Int    @id @default(autoincrement()) @map("time_zone_id")
   timeZone String  @unique @map("time_zone_name")
-  users     User[] @relation("UserTimeZone")
+
+ users     User[] @relation("UserTimeZone")
 
   @@map("time_zone")
 }
 
-
 model RoleRegister {
   id    Int    @id @default(autoincrement())
-  name  String @unique @db.VarChar
+  name  String @unique @db.VarChar(100)
 
   users RoleRegisterToUser[]
 

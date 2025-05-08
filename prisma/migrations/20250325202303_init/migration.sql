@@ -9,7 +9,7 @@ CREATE TYPE "target" AS ENUM ('TRAINEE', 'MENTOR', 'PARTNER');
 
 CREATE TABLE "role_register" (
     "id" INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    "name" VARCHAR NOT NULL UNIQUE
+    "name" VARCHAR(100) NOT NULL UNIQUE
 );
 
 CREATE TABLE users (
@@ -34,7 +34,7 @@ CREATE TABLE users (
   "is_admin" BOOLEAN DEFAULT FALSE
 );
 
-ALTER TABLE "users" ADD CONSTRAINT "users_time_zone_fkey" FOREIGN KEY ("time_zone_id") REFERENCES "time_zone"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "users" ADD CONSTRAINT "users_time_zone_fkey" FOREIGN KEY ("time_zone_id") REFERENCES "time_zone"("time_zone_id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 
 CREATE TABLE "time_zone" (
