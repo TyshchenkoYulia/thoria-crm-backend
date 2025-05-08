@@ -92,6 +92,7 @@ class AuthService {
         user: newUser.email
       }
     } catch (error) {
+      console.error('Помилка при створені користувача:', error)
       throw new Error('Помилка при створені користувача.')
     }
   }

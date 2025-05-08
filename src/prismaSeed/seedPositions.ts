@@ -1,4 +1,10 @@
-import { CategoryEnum } from '@prisma/client'
+//import { CategoryEnum } from '@prisma/client'
+type CategoryEnum =
+  | 'DEVELOPMENT'
+  | 'MANAGEMENT'
+  | 'DESIGN'
+  | 'MARKETING'
+  | 'OTHERS'
 import prisma from '../config/prismaClient'
 import {
   POSITIONS_DESIGN,
