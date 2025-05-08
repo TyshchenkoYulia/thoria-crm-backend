@@ -41,6 +41,7 @@ model Position {
   @@index([category])
   @@map("positions")
 }
+
 model UserPosition {
   user_id     Int
   position_id Int
