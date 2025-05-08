@@ -71,6 +71,8 @@ jobs:
             npm i
             npm install sequelize mongoose pino-http handlebars nodemailer
             npm install -D @types/sequelize @types/mongoose @types/pino-http @types/handlebars @types/nodemailer
+            npm install typescript
+            npx tsc
             npm run build
             if ! command -v pm2 &> /dev/null; then
               sudo npm install -g pm2
