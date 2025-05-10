@@ -16,7 +16,7 @@ const envSchema = Joi.object({
   SMTP_USER: Joi.string().required(),
   SMTP_PASSWORD: Joi.string().required(),
   APP_DOMAIN: Joi.string().uri().required(),
-  CLIENT_DOMAIN: Joi.string().uri().required()
+  CLIENT_DOMAIN: Joi.string().required()
 }).unknown(true)
 
 const { error, value: envVars } = envSchema.validate(process.env, {
