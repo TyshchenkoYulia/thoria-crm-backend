@@ -3,6 +3,7 @@
 // import seedPositions from './seedPositions'
 // import seedAdmin from './seedAdmin'
 // import seedRoles from './seedRoles'
+import seedUsers from './seedUsers'
 
 async function main() {
   // await seedSectors()
@@ -10,6 +11,7 @@ async function main() {
   // await seedPositions()
   // await seedAdmin()
   // await seedRoles()
+  await seedUsers()
 }
 
 main().catch(console.error)

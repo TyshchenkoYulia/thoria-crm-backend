@@ -1,6 +1,7 @@
 generator client {
   provider        = "prisma-client-js"
-  previewFeatures = ["prismaSchemaFolder"]
+  //previewFeatures = ["prismaSchemaFolder"]// застаріла версія
+  output   = "./generated/prisma-client" 
 }
 
 datasource db {
