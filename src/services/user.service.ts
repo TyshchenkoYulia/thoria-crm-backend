@@ -70,6 +70,49 @@ class UserService {
     await prisma.user.deleteMany({})
     return 'Всі користувачі успішно видалені'
   }
+  const userSelectFields = {
+  id: true,
+  email: true,
+  firstName: true,
+  lastName: true,
+  phone: true,
+  userPhoto: true,
+  linkedin: true,
+  slack: true,
+  telegram: true,
+  scheduleStart: true,
+  scheduleEnd: true,
+  userStartDate: true,
+  isVerified: true,
+  growthPlan: true,
+  experience: true,
+  isAdmin: true,
+  target: true,
+  timeZone: {
+    select: {
+      id: true,
+      name: true,
+    },
+  },
+}
+async getAllUsers() {
+  return prisma.user.findMany({ select: userSelectFields })
+}
+
+async getUserById(id: number) {
+  const user = await prisma.user.findUnique({
+    where: { id },
+    select: userSelectFields,
+  })
+
+  if (!user) {
+    const error: any = new Error('Користувача не знайдено.')
+    error.status = 404
+    throw error
+  }
+
+  return user
+}
 }
 
 export default UserService
