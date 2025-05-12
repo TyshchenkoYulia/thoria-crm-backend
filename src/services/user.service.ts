@@ -3,6 +3,12 @@ import jwt from 'jsonwebtoken'
 import config from '../config/config'
 import prisma from '../config/prismaClient'
 import { redis } from '../config/redisClient'
+import {
+  RoleRegisterToUser,
+  Skills,
+  Project,
+  Stakeholder
+} from '../types/dto/UserDto'
 import { sendPasswordResetEmail } from '../utils/sendEmail'
 
 class UserService {
@@ -70,49 +76,103 @@ class UserService {
     await prisma.user.deleteMany({})
     return 'Всі користувачі успішно видалені'
   }
-  const userSelectFields = {
-  id: true,
-  email: true,
-  firstName: true,
-  lastName: true,
-  phone: true,
-  userPhoto: true,
-  linkedin: true,
-  slack: true,
-  telegram: true,
-  scheduleStart: true,
-  scheduleEnd: true,
-  userStartDate: true,
-  isVerified: true,
-  growthPlan: true,
-  experience: true,
-  isAdmin: true,
-  target: true,
-  timeZone: {
-    select: {
-      id: true,
-      name: true,
-    },
-  },
-}
-async getAllUsers() {
-  return prisma.user.findMany({ select: userSelectFields })
-}
-
-async getUserById(id: number) {
-  const user = await prisma.user.findUnique({
-    where: { id },
-    select: userSelectFields,
-  })
-
-  if (!user) {
-    const error: any = new Error('Користувача не знайдено.')
-    error.status = 404
-    throw error
+  async getAllUsers() {
+    return prisma.user.findMany()
   }
+  async getUserById(id: number) {
+    const user = await prisma.user.findUnique({
+      where: { id },
+      include: {
+        roles: {
+          select: { name: true }
+        },
+        skills: {
+          select: { skill_name: true }
+        },
+        projects: {
+          include: {
+            sector: {
+              select: { sector_name: true }
+            },
+            projectStatus: {
+              select: {
+                staffed: true,
+                unstaffed: true,
+                blocked: true,
+                frozen: true,
+                completed: true
+              }
+            },
+            stakeholders: {
+              select: {
+                firstName: true,
+                lastName: true,
+                email: true
+              }
+            }
+          }
+        },
+        timeZone: {
+          select: {
+            label: true
+          }
+        },
+        reviews: {
+          select: {
+            id: true,
+            nameFrom: true,
+            message: true,
+            date: true
+          }
+        }
+      }
+    })
 
-  return user
-}
+    if (!user) {
+      const error: any = new Error('Користувача не знайдено.')
+      error.status = 404
+      throw error
+    }
+
+    return {
+      id: user.id,
+      email: user.email,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      phone: user.phone,
+      userPhoto: user.userPhoto,
+      linkedin: user.linkedin,
+      timeZone: user.timeZone?.label,
+      slack: user.slack,
+      telegram: user.telegram,
+      scheduleStart: user.scheduleStart,
+      scheduleEnd: user.scheduleEnd,
+      userStartDate: user.userStartDate,
+      isVerified: user.isVerified,
+      growthPlan: user.growthPlan,
+      experience: user.experience,
+      target: user.target,
+      roles: user.roles.map((role: RoleRegisterToUser) => role.name),
+      skills: user.skills.map((skill: Skills) => skill.skill_name),
+      projects: user.projects.map((project: Project) => ({
+        name: project.name,
+        photo: project.photo,
+        shortDescription: project.shortDescription,
+        description: project.description,
+        goals: project.goals,
+        projectStartDate: project.projectStartDate,
+        deadline: project.deadline,
+        projectStatus: project.projectStatus,
+        sector: project.sector,
+        stakeholders: project.stakeholders.map((stakeholder: Stakeholder) => ({
+          firstName: stakeholder.firstName,
+          lastName: stakeholder.lastName,
+          email: stakeholder.email
+        }))
+      })),
+      reviews: user.reviews
+    }
+  }
 }
 
 export default UserService

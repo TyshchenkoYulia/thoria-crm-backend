@@ -42,13 +42,14 @@ model Position {
   @@map("positions")
 }
 model UserPosition {
-  user_id     Int
-  position_id Int
+  user_id     Int @map("user_id")
+  position_id Int @map("position_id")
 
-  user       User     @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  position  Position @relation(fields: [position_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  user     User     @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  position Position @relation(fields: [position_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
   @@id([user_id, position_id])
+  @@map("user_position")
 }
 
 
