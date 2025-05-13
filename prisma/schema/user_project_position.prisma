@@ -41,7 +41,7 @@ model ProjectToStakeholder {
   project Project @relation(fields: [project_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
   @@id([user_id, project_id])
-  @@map("user_project")
+  
 }
 
  model ActivityLog {
