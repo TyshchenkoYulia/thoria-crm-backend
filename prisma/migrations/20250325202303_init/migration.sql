@@ -22,7 +22,7 @@ CREATE TABLE users (
   "phone" VARCHAR(20) NOT NULL,
   "user_photo" VARCHAR(255),
   "linkedin" VARCHAR,
-  "time_zone" INTEGER NOT NULL,
+  "time_zone" INTEGER,
   "slack" VARCHAR,
   "telegram" VARCHAR,
   "schedule_start" VARCHAR NOT NULL,

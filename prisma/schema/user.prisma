@@ -9,7 +9,7 @@ model User {
   userPhoto String? @map("user_photo") @db.VarChar(255)
 
   linkedin String?
-  timeZoneId  Int?    @map("time_zone") // Foreign key
+  timeZoneId  Int?    @map("time_zone") 
   timeZone    TimeZone? @relation(fields: [timeZoneId], references: [id])
   slack    String?
   telegram String?
@@ -31,8 +31,8 @@ model User {
   isAdmin    Boolean @default(false) @map("is_admin")
    activityLogs ActivityLog[]
 
-  writtenReviews  Review[] @relation("Author") // Отзывы, которые пользователь написал
-  receivedReviews Review[] @relation("Reviewed") // Отзывы, которые написали про него
+  writtenReviews  Review[] @relation("ReviewAuthor")
+  receivedReviews Review[] @relation("ReviewReviewed")
 
   @@index([firstName])
   @@index([lastName])
@@ -46,6 +46,7 @@ enum Target {
 
   @@map("target")
 }
+
  model Skill {
   id     Int       @id @default(autoincrement())
   name    String    @unique @map("skill_name") @db.VarChar(100)

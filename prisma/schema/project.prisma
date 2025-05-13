@@ -7,9 +7,7 @@ model Project {
   goals             String           @db.Text
   projectStartDate  DateTime         @default(now()) @map("project_start_date")
   deadline          DateTime?
-
-  projectStatusId   Int              @map("project_status_id")
-  projectStatus     ProjectStatusModel @relation("ProjectStatusRelation", fields: [projectStatusId], references: [projectStatusId])
+  projectStatus     ProjectStatus
   sectorId   Int     @map("sector_id")
   sector     Sector  @relation(fields: [sectorId], references: [id])
 
