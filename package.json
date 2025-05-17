@@ -22,6 +22,7 @@
   "description": "",
   "dependencies": {
     "@prisma/client": "^6.7.0",
+    "@types/testing-library__jest-dom": "^6.0.0",
     "bcrypt": "^6.0.0",
     "bcryptjs": "^3.0.2",
     "cookie-parser": "^1.4.7",
