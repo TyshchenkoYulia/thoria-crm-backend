@@ -78,7 +78,6 @@ async function seedUsers() {
         }
       }
     })
-
     console.log(`Created user: ${user.email}`)
   }
 }

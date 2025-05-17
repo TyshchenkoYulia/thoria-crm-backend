@@ -7,11 +7,7 @@
     "strict": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
-    "typeRoots": [
-      "./node_modules/@types",
-      "./src/types/dots/",
-      "./src/types/libs/ "
-    ]
+    "typeRoots": ["./node_modules/@types", "./src/types/dto"]
   },
   "include": ["src/**/*.ts", "tests/**/*.ts"]
 }
