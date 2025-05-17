@@ -7,7 +7,13 @@
     "strict": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
-    "typeRoots": ["./node_modules/@types", "./src/types/dto"]
+    "typeRoots": [
+      "./node_modules/@types",
+      "./src/types/dto",
+      "node_modules/pino-pretty",
+      "node_modules/pino-std-serializers"
+    ]
   },
+
   "include": ["src/**/*.ts", "tests/**/*.ts"]
 }
