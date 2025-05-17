@@ -100,6 +100,7 @@ class UserService {
 
     if (!user) {
       const error: any = new Error('Користувача не знайдено.')
+      console.log(error)
       error.status = 404
       throw error
     }
