@@ -49,6 +49,7 @@ export interface Skills {
 }
 
 export interface Project {
+  id: number
   name: string
   photo?: string
   shortDescription?: string
@@ -63,16 +64,36 @@ export interface Project {
   stakeholders: Stakeholder[]
 }
 export interface User {
+  id: number
   email: string
-  password: string
-  target: Target
+  target: 'TRAINEE' | 'MENTOR' | 'PARTNER'
+  firstName: string
+  lastName: string
+  phone: string
+  userPhoto?: string 
+  linkedin?: string
+  timeZoneId?: number
+  timeZone?: string
+  slack?: string
+  telegram?: string
+  scheduleStart: string
+  scheduleEnd: string
+  userStartDate: Date
+  growthPlan?: string
+  experience?: string
+  roles: string[]
+  skills: string[]
+  projects: string[]
+}
+export interface UserType {
+  id: number
+  email: string
   firstName: string
   lastName: string
   phone: string
   userPhoto?: string
   linkedin?: string
-  timeZoneId?: number
-  timeZone?: TimeZone
+  timeZone?: string
   slack?: string
   telegram?: string
   scheduleStart: string
@@ -81,7 +102,29 @@ export interface User {
   isVerified: boolean
   growthPlan?: string
   experience?: string
-  roles: RoleRegisterToUser[]
-  skills: Skills[]
-  projects: Project[]
+  target: Target
+  roles: string[]
+  skills: string[]
+  projects: {
+    name: string
+    photo: string
+    shortDescription: string
+    description: string
+    goals: string
+    projectStartDate: Date
+    deadline: Date
+    projectStatus: string
+    sector?: string
+    stakeholders: {
+      firstName: string
+      lastName: string
+      email: string
+    }[]
+    reviews: {
+      id: number
+      nameFrom: string
+      message: string
+      date: Date
+    }[]
+  }[]
 }

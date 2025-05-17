@@ -42,6 +42,7 @@ model ProjectToStakeholder {
 
   @@id([user_id, project_id])
   
+    @@map("_UserProject")
 }
 
  model ActivityLog {

@@ -25,13 +25,8 @@ router.post(
   validateCheckEmailBody,
   userController.deleteByEmail
 )
-router.get('/users', userController.getAllUsers)
-router.get('/users/:id', userController.getUserById)
-// router.post('/delete', userController.deleteAll)
-//GET /api/users 
-//GET /api/users/{id} 
-//PUT /api/users/{id} 
-//DELETE /api/users/{id} 
-//GET /api/users/{id}/reviews 
+
+router.get('/', userController.getAllUsers)
+router.get('/:id', userController.getUserById)
 
 export default router

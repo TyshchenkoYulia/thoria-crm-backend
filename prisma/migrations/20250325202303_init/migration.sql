@@ -15,7 +15,7 @@ CREATE TABLE "role_register" (
 CREATE TABLE users (
   "id" INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   "email" VARCHAR NOT NULL UNIQUE,
-  "password" VARCHAR NOT NULL,
+  "password" VARCHAR,
   "target" "target" NOT NULL DEFAULT 'TRAINEE',
   "first_name" VARCHAR(100) NOT NULL,
   "last_name" VARCHAR(100) NOT NULL,
@@ -28,7 +28,7 @@ CREATE TABLE users (
   "schedule_start" VARCHAR NOT NULL,
   "schedule_end" VARCHAR NOT NULL,
   "user_start_date" TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  "is_verified" BOOLEAN NOT NULL DEFAULT FALSE,
+  "is_verified" BOOLEAN DEFAULT FALSE,
   "growth_plan" TEXT,
   "experience" TEXT,
   "is_admin" BOOLEAN NOT NULL DEFAULT FALSE

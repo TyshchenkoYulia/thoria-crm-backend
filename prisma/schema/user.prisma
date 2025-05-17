@@ -6,7 +6,7 @@ model User {
   firstName String  @map("first_name") @db.VarChar(100)
   lastName  String  @map("last_name") @db.VarChar(100)
   phone     String  @db.VarChar(20)
-  userPhoto String? @map("user_photo") @db.VarChar(255)
+  userPhoto Bytes? @map("user_photo")
 
   linkedin String?
   timeZoneId  Int?    @map("time_zone") 
@@ -18,7 +18,7 @@ model User {
   scheduleEnd   String @map("schedule_end")
 
   userStartDate DateTime @default(now()) @map("user_start_date")
-  isVerified Boolean @default(false) @map("is_verified")
+  isVerified Boolean? @default(false) @map("is_verified")
   growthPlan    String?  @map("growth_plan") @db.Text
   experience    String?  @db.Text
   roles RoleRegisterToUser[]

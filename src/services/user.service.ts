@@ -3,12 +3,7 @@ import jwt from 'jsonwebtoken'
 import config from '../config/config'
 import prisma from '../config/prismaClient'
 import { redis } from '../config/redisClient'
-import {
-  RoleRegisterToUser,
-  Skills,
-  Project,
-  Stakeholder
-} from '../types/dto/UserDto'
+import { User } from '../types/dto/UserDto'
 import { sendPasswordResetEmail } from '../utils/sendEmail'
 
 class UserService {
@@ -71,60 +66,35 @@ class UserService {
     await prisma.user.delete({ where: { email: email } })
     return `Користувач ${email} успішно  видалений`
   }
+  async getAllUsers(): Promise<
+    { id: number; firstName: string; lastName: string }[]
+  > {
+    const users = await prisma.user.findMany({
+      where: {
+        isAdmin: false
+      },
+      select: {
+        id: true,
+        firstName: true,
+        lastName: true
+      }
+    })
 
-  async deleteAll() {
-    await prisma.user.deleteMany({})
-    return 'Всі користувачі успішно видалені'
+    if (!users || users.length === 0) {
+      throw new Error('Список користувачів порожній')
+    }
+
+    return users
   }
-  async getAllUsers() {
-    return prisma.user.findMany()
-  }
-  async getUserById(id: number) {
+
+  async getUserById(id: number): Promise<User> {
     const user = await prisma.user.findUnique({
-      where: { id },
+      where: { id: id },
       include: {
-        roles: {
-          select: { name: true }
-        },
-        skills: {
-          select: { skill_name: true }
-        },
-        projects: {
-          include: {
-            sector: {
-              select: { sector_name: true }
-            },
-            projectStatus: {
-              select: {
-                staffed: true,
-                unstaffed: true,
-                blocked: true,
-                frozen: true,
-                completed: true
-              }
-            },
-            stakeholders: {
-              select: {
-                firstName: true,
-                lastName: true,
-                email: true
-              }
-            }
-          }
-        },
-        timeZone: {
-          select: {
-            label: true
-          }
-        },
-        reviews: {
-          select: {
-            id: true,
-            nameFrom: true,
-            message: true,
-            date: true
-          }
-        }
+        timeZone: true,
+        roles: { include: { role: true } },
+        skills: { include: { skill: true } },
+        projects: { include: { project: true } }
       }
     })
 
@@ -137,42 +107,29 @@ class UserService {
     return {
       id: user.id,
       email: user.email,
+      target: user.target,
       firstName: user.firstName,
       lastName: user.lastName,
       phone: user.phone,
-      userPhoto: user.userPhoto,
-      linkedin: user.linkedin,
-      timeZone: user.timeZone?.label,
-      slack: user.slack,
-      telegram: user.telegram,
+      userPhoto: user.userPhoto || '',
+      linkedin: user.linkedin || '',
+      timeZone: user.timeZone?.timeZone,
+      slack: user.slack || '',
+      telegram: user.telegram || '',
       scheduleStart: user.scheduleStart,
       scheduleEnd: user.scheduleEnd,
       userStartDate: user.userStartDate,
-      isVerified: user.isVerified,
-      growthPlan: user.growthPlan,
-      experience: user.experience,
-      target: user.target,
-      roles: user.roles.map((role: RoleRegisterToUser) => role.name),
-      skills: user.skills.map((skill: Skills) => skill.skill_name),
-      projects: user.projects.map((project: Project) => ({
-        name: project.name,
-        photo: project.photo,
-        shortDescription: project.shortDescription,
-        description: project.description,
-        goals: project.goals,
-        projectStartDate: project.projectStartDate,
-        deadline: project.deadline,
-        projectStatus: project.projectStatus,
-        sector: project.sector,
-        stakeholders: project.stakeholders.map((stakeholder: Stakeholder) => ({
-          firstName: stakeholder.firstName,
-          lastName: stakeholder.lastName,
-          email: stakeholder.email
-        }))
-      })),
-      reviews: user.reviews
+      growthPlan: user.growthPlan || '',
+      experience: user.experience || '',
+      roles: user.roles.map((r: any) => r.role.name),
+      skills: user.skills.map((s: any) => s.skill.name),
+      projects: user.projects.map((p: any) => p.project.name)
     }
   }
-}
 
+  async deleteAll() {
+    await prisma.user.deleteMany({})
+    return 'Всі користувачі успішно видалені'
+  }
+}
 export default UserService

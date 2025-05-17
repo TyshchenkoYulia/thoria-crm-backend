@@ -28,6 +28,16 @@ class UserController {
     }
   }
 
+  deleteByEmail = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { email } = req.body
+      const result = await this.userService.deleteByEmail(email)
+      res.status(200).json({ result })
+    } catch (error) {
+      next(error)
+    }
+  }
+
   getAllUsers = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const users = await this.userService.getAllUsers()
@@ -42,16 +52,6 @@ class UserController {
       const id = parseInt(req.params.id)
       const user = await this.userService.getUserById(id)
       res.status(200).json({ user })
-    } catch (error) {
-      next(error)
-    }
-  }
-
-  deleteByEmail = async (req: Request, res: Response, next: NextFunction) => {
-    try {
-      const { email } = req.body
-      const result = await this.userService.deleteByEmail(email)
-      res.status(200).json({ result })
     } catch (error) {
       next(error)
     }
