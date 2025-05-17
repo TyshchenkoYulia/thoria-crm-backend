@@ -66,6 +66,8 @@
     "@types/node": "^22.13.10",
     "@types/nodemailer": "^6.4.17",
     "@types/pino-http": "^5.8.4",
+    "@types/pino-pretty": "^5.0.0",
+    "@types/pino-std-serializers": "^4.0.0",
     "@types/sequelize": "^4.28.20",
     "@types/supertest": "^6.0.3",
     "@types/swagger-jsdoc": "^6.0.4",
