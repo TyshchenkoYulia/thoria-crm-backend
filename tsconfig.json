@@ -9,11 +9,9 @@
     "skipLibCheck": true,
     "typeRoots": [
       "./node_modules/@types",
-      "./src/types/dto",
-      "node_modules/pino-pretty",
-      "node_modules/pino-std-serializers"
+      "./src/types/dots/",
+      "./src/types/libs/ "
     ]
   },
-
   "include": ["src/**/*.ts", "tests/**/*.ts"]
 }
