@@ -69,22 +69,25 @@ class UserService {
   async getAllUsers(): Promise<
     { id: number; firstName: string; lastName: string }[]
   > {
-    const users = await prisma.user.findMany({
-      where: {
-        isAdmin: false
-      },
-      select: {
-        id: true,
-        firstName: true,
-        lastName: true
+    try {
+      const users = await prisma.user.findMany({
+        where: { isAdmin: false },
+        select: {
+          id: true,
+          firstName: true,
+          lastName: true
+        }
+      })
+
+      if (users.length === 0) {
+        console.log('Список користувачів порожній')
       }
-    })
 
-    if (!users || users.length === 0) {
-      throw new Error('Список користувачів порожній')
+      return users
+    } catch (error) {
+      console.error('Помилка при отриманні користувачів:', error)
+      throw new Error('Не вдалося отримати список користувачів')
     }
-
-    return users
   }
 
   async getUserById(id: number): Promise<User> {
