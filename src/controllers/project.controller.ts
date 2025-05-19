@@ -5,32 +5,38 @@ import ProjectService from '../services/project.service'
 class ProjectController {
   constructor(private projectService: ProjectService) {}
 
-  async getProjects(req: Request, res: Response, next: NextFunction) {
+  getProjects = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const page = Number(req.query.page) || 1
-      const limit = Number(req.query.per_page) || 12
-      const skip = (page - 1) * limit
-
+      const perPage = Number(req.query.per_page) || 12
       const sortDate = req.query.sort_date === 'asc' ? 'asc' : 'desc'
+      const q = typeof req.query.q === 'string' ? req.query.q : undefined // Пошуковий запит (q)
 
+      // Фільтрація статусів: використовуємо 'any', якщо нічого не передано
       const filterStatus = Array.isArray(req.query.filter_status)
         ? req.query.filter_status
         : req.query.filter_status
           ? [req.query.filter_status]
-          : []
+          : ['any']
 
-      const filterRole =
-        typeof req.query.filter_role === 'string' ? req.query.filter_role : null
+      // Фільтрація ролей: підтримуємо кілька ролей або 'any'
+      const filterRole = Array.isArray(req.query.filter_role)
+        ? req.query.filter_role
+        : req.query.filter_role
+          ? [req.query.filter_role]
+          : ['any']
 
       const filters = {
         status: filterStatus as string[],
-        role: filterRole
+        role: filterRole as string[],
+        q
       }
 
       const projects = await this.projectService.getProjects({
         filters,
-        skip,
-        limit,
+        q,
+        page,
+        per_page: perPage,
         sortDate
       })
 
@@ -40,7 +46,7 @@ class ProjectController {
     }
   }
 
-  async deleteProject(req: Request, res: Response, next: NextFunction) {
+  deleteProject = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const { id } = req.params
       const project = await this.projectService.deleteProjectById(+id)

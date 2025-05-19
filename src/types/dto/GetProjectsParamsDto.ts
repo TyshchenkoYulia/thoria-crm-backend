@@ -1,9 +1,11 @@
 export interface GetProjectsParams {
   filters: {
     status: string[]
-    role: string | null
+    role: string[]
   }
-  skip: number
-  limit: number
+  // skip: number
+  q?: string
+  page: number
+  per_page: number
   sortDate: 'asc' | 'desc'
 }
