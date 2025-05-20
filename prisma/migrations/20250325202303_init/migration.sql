@@ -72,12 +72,12 @@ CREATE TABLE projects (
   "id" INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   "project_name" VARCHAR(100) NOT NULL,
   "project_photo" VARCHAR(100),
-  "short_descriptions" VARCHAR(100),
+  "short_description" VARCHAR(100),
   "description" TEXT,
   "goals" TEXT NOT NULL,
   "project_start_date" TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   "deadline" TIMESTAMP,
-  "project_status_id" "ProjectStatus" NOT NULL,
+  "project_status" "ProjectStatus" NOT NULL,
   "sector_id" INTEGER NOT NULL,
   "links" TEXT[]
 );
