@@ -25,7 +25,7 @@ class ProjectService {
 
       if (status.length && !status.includes('any')) {
         whereClause.projectStatus = {
-          in: status as any[] // ProjectStatus[]
+          in: status
         }
       }
 
@@ -74,7 +74,6 @@ class ProjectService {
         }
       }
     } catch (error) {
-      console.error(error)
       throw new Error('Помилка отримання відфільтрованих проєктів!')
     }
   }
