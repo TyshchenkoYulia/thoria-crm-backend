@@ -1,43 +1,80 @@
 // Логіка для роботи з проектами
+
 import prisma from '../config/prismaClient'
 import { GetProjectsParams } from '../types/dto/GetProjectsParamsDto'
 
 class ProjectService {
   async getProjects({
     filters,
-    skip = 0,
-    limit = 12,
+    q,
+    page,
+    per_page,
     sortDate = 'desc'
   }: GetProjectsParams) {
     try {
-      const { status = [], role = null } = filters
+      const { status = ['any'], role = ['any'] } = filters
 
       const whereClause: any = {}
 
-      if (status.length > 0) {
-        whereClause.projectStatus = { in: status }
+      if (q) {
+        whereClause.name = {
+          contains: q,
+          mode: 'insensitive'
+        }
       }
 
-      if (role && role !== 'any') {
-        whereClause.users = {
+      if (status.length && !status.includes('any')) {
+        whereClause.projectStatus = {
+          name: { in: status }
+        }
+      }
+
+      if (role.length && !role.includes('any')) {
+        whereClause.userProjects = {
           some: {
-            role: role
+            user: {
+              userPositions: {
+                some: {
+                  position: {
+                    name: { in: role }
+                  }
+                }
+              }
+            }
           }
         }
       }
 
-      const projects = await prisma.project.findMany({
-        where: whereClause,
-        orderBy: {
-          projectStartDate: sortDate
-        },
-        skip,
-        take: limit
-      })
+      const skip = (page - 1) * per_page
 
-      return projects
+      const [projects, total] = await Promise.all([
+        prisma.project.findMany({
+          where: whereClause,
+          orderBy: {
+            projectStartDate: sortDate
+          },
+          skip,
+          take: per_page,
+          include: {
+            sector: true
+          }
+        }),
+        prisma.project.count({ where: whereClause })
+      ])
+
+      const totalPages = Math.ceil(total / per_page)
+
+      return {
+        data: projects,
+        pagination: {
+          page,
+          totalPages,
+          prev: page > 1 ? page - 1 : null,
+          next: page < totalPages ? page + 1 : null
+        }
+      }
     } catch (error) {
-      throw new Error('Помилка отримання відфільтрованих проектів!')
+      throw new Error('Помилка отримання відфільтрованих проєктів!')
     }
   }
 
