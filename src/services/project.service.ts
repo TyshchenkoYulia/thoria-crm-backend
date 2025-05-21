@@ -25,7 +25,7 @@ class ProjectService {
 
       if (status.length && !status.includes('any')) {
         whereClause.projectStatus = {
-          name: { in: status }
+          in: status as any[] // ProjectStatus[]
         }
       }
 
@@ -74,6 +74,7 @@ class ProjectService {
         }
       }
     } catch (error) {
+      console.error(error)
       throw new Error('Помилка отримання відфільтрованих проєктів!')
     }
   }
@@ -88,6 +89,7 @@ class ProjectService {
 
       return await prisma.project.delete({ where: { id } })
     } catch (error) {
+      console.error(error)
       throw new Error('Помилка видалення проєкту!')
     }
   }

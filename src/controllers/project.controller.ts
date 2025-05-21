@@ -10,16 +10,14 @@ class ProjectController {
       const page = Number(req.query.page) || 1
       const perPage = Number(req.query.per_page) || 12
       const sortDate = req.query.sort_date === 'asc' ? 'asc' : 'desc'
-      const q = typeof req.query.q === 'string' ? req.query.q : undefined // Пошуковий запит (q)
+      const q = typeof req.query.q === 'string' ? req.query.q : undefined
 
-      // Фільтрація статусів: використовуємо 'any', якщо нічого не передано
       const filterStatus = Array.isArray(req.query.filter_status)
         ? req.query.filter_status
         : req.query.filter_status
           ? [req.query.filter_status]
           : ['any']
 
-      // Фільтрація ролей: підтримуємо кілька ролей або 'any'
       const filterRole = Array.isArray(req.query.filter_role)
         ? req.query.filter_role
         : req.query.filter_role
@@ -28,8 +26,7 @@ class ProjectController {
 
       const filters = {
         status: filterStatus as string[],
-        role: filterRole as string[],
-        q
+        role: filterRole as string[]
       }
 
       const projects = await this.projectService.getProjects({
