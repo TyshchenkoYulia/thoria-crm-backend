@@ -42,7 +42,7 @@ app.use(morgan('combined')) // Логування запитів у деталь
 // Дозвіл запитів з фронтенду
 app.use(
   cors({
-    origin: config.CLIENT_DOMAIN, // Дозволене джерело (фронтенд)
+    origin: config.CORS_DOMAINS.split(';'), // Дозволене джерело (фронтенд)
     credentials: true, // Дозвіл на відправлення cookie
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE', // Дозволені методи
     preflightContinue: false,
