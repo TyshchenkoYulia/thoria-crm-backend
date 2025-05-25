@@ -57,24 +57,60 @@ class ProjectService {
           take: per_page,
           include: {
             projectStatus: true,
-            sector: true
+            sector: true,
+            // projectLinks: true,
+            userProjects: {
+              include: {
+                user: {
+                  select: {
+                    id: true,
+                    userPhoto: true,
+                    firstName: true,
+                    lastName: true
+                  }
+                }
+              }
+            }
           }
         }),
         prisma.project.count({ where: whereClause })
       ])
 
+      const formattedProjects = projects.map((project) => {
+        // const contactLink =
+        //   project.projectLinks.find((link) => link.type === 'contacts')?.url ||
+        // ;('')
+
+        const participants = project.userProjects.map((up) => ({
+          userId: up.user.id.toString(),
+          userPhoto: up.user.userPhoto,
+          userFirstName: up.user.firstName,
+          userLastName: up.user.lastName
+        }))
+
+        return {
+          id: project.id.toString(),
+          projectStatus: project.projectStatus?.name || '',
+          sector: project.sector?.name || '',
+          dateStart: project.projectStartDate.toISOString(),
+          dateEnd: project.deadline?.toISOString() || '',
+          photo: project.photo || '',
+          name: project.name,
+          shortDescription: project.shortDescription || '',
+          // contactLink,
+          participants
+        }
+      })
+
       const totalPages = Math.ceil(total / per_page)
 
       return {
-        data: projects,
-        pagination: {
-          page,
-          totalPages,
-          prev: page > 1 ? page - 1 : null,
-          next: page < totalPages ? page + 1 : null
-        }
+        page: page.toString(),
+        pageNumbers: totalPages.toString(),
+        projects: formattedProjects
       }
     } catch (error) {
+      console.error(error)
       throw new Error('Помилка отримання відфільтрованих проєктів!')
     }
   }
@@ -89,6 +125,7 @@ class ProjectService {
 
       return await prisma.project.delete({ where: { id } })
     } catch (error) {
+      console.error(error)
       throw new Error('Помилка видалення проєкту!')
     }
   }
