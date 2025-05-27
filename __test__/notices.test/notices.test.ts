@@ -59,7 +59,7 @@ describe('NoticeController', () => {
   describe('GET /positions', () => {
     it('має повернути дані про позицію', async () => {
       const mockPositions = [
-        { id: 1, name: 'Frontend Developer', category: 'DEVELOPMENT' } // 👈 category — обов'язковий
+        { id: 1, name: 'Frontend Developer', category: 'DEVELOPMENT' }
       ]
       ;(NoticeService.position as jest.Mock).mockResolvedValue(mockPositions)
 

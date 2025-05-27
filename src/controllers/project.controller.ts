@@ -28,8 +28,7 @@ class ProjectController {
 
       const filters = {
         status: filterStatus as string[],
-        role: filterRole as string[],
-        q
+        role: filterRole as string[]
       }
 
       const projects = await this.projectService.getProjects({

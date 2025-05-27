@@ -14,27 +14,28 @@ CREATE TABLE "role_register" (
 
 CREATE TABLE users (
   "id" INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  "email" VARCHAR NOT NULL,
-  "password" VARCHAR NOT NULL,
+  "email" VARCHAR NOT NULL UNIQUE,
+  "password" VARCHAR,
   "target" "target" NOT NULL DEFAULT 'TRAINEE',
   "first_name" VARCHAR(100) NOT NULL,
   "last_name" VARCHAR(100) NOT NULL,
   "phone" VARCHAR(20) NOT NULL,
   "user_photo" VARCHAR(255),
   "linkedin" VARCHAR,
-  "time_zone" INTEGER NOT NULL,
+  "time_zone" INTEGER,
   "slack" VARCHAR,
   "telegram" VARCHAR,
   "schedule_start" VARCHAR NOT NULL,
   "schedule_end" VARCHAR NOT NULL,
-  "user_start_date" TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  "user_start_date" TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  "is_verified" BOOLEAN DEFAULT FALSE,
   "growth_plan" TEXT,
   "experience" TEXT,
-  "is_verified" BOOLEAN DEFAULT FALSE,
-  "is_admin" BOOLEAN DEFAULT FALSE
+  "is_admin" BOOLEAN NOT NULL DEFAULT FALSE
 );
 
-ALTER TABLE "users" ADD CONSTRAINT "users_time_zone_fkey" FOREIGN KEY ("time_zone_id") REFERENCES "time_zone"("time_zone_id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+ALTER TABLE "users" ADD CONSTRAINT "users_time_zone_fkey" FOREIGN KEY ("time_zone") REFERENCES "time_zone"("time_zone_id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 
 CREATE TABLE "time_zone" (
@@ -71,14 +72,14 @@ CREATE TABLE projects (
   "id" INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   "project_name" VARCHAR(100) NOT NULL,
   "project_photo" VARCHAR(100),
-  "short_descriptions" VARCHAR(100),
+  "short_description" VARCHAR(100),
   "description" TEXT,
   "goals" TEXT NOT NULL,
   "project_start_date" TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   "deadline" TIMESTAMP,
-  "project_status_id" "ProjectStatus" NOT NULL,
+  "project_status" "ProjectStatus" NOT NULL,
   "sector_id" INTEGER NOT NULL,
-  "links" TEXT
+  "links" TEXT[]
 );
 
 ALTER TABLE "projects" 
@@ -106,17 +107,17 @@ CREATE TABLE "reviews" (
     CONSTRAINT "reviews_pkey" PRIMARY KEY ("id")
 );
 
-ALTER TABLE "reviews" ADD CONSTRAINT "reviews_authorId_fkey" FOREIGN KEY ("authorId") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
-ALTER TABLE "reviews" ADD CONSTRAINT "reviews_reviewedUserId_fkey" FOREIGN KEY ("reviewedUserId") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "reviews" ADD CONSTRAINT "authorId_fkey" FOREIGN KEY ("authorId") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "reviews" ADD CONSTRAINT "reviewedUserId_fkey" FOREIGN KEY ("reviewedUserId") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
-CREATE TABLE "user_project" (
+CREATE TABLE "_UserProject" (
     "user_id" INTEGER NOT NULL,
     "project_id" INTEGER NOT NULL,
-    CONSTRAINT "user_project_positions_pkey" PRIMARY KEY ("user_id", "project_id")
+    CONSTRAINT "_UserProject_pkey" PRIMARY KEY ("user_id", "project_id")
 );
 
-ALTER TABLE "user_project" ADD CONSTRAINT "user_project_user_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
-ALTER TABLE "user_project" ADD CONSTRAINT "user_project_project_fkey" FOREIGN KEY ("project_id") REFERENCES "projects"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "_UserProject" ADD CONSTRAINT "_UserProject_user_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "_UserProject" ADD CONSTRAINT "_UserProject_project_fkey" FOREIGN KEY ("project_id") REFERENCES "projects"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 CREATE TABLE project_position (
   "project_id" INTEGER NOT NULL,
@@ -172,14 +173,14 @@ CREATE TABLE "_RoleRegisterToUser" (
 ALTER TABLE "_RoleRegisterToUser" ADD CONSTRAINT "_RoleRegisterToUser_role_id_fkey" FOREIGN KEY ("role_id") REFERENCES "role_register"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "_RoleRegisterToUser" ADD CONSTRAINT "_RoleRegisterToUser_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
-CREATE TABLE "_UserPositions" (
+CREATE TABLE "_UserPosition" (
    "user_id" INTEGER NOT NULL,
    "position_id" INTEGER NOT NULL,
-   CONSTRAINT "_UserPositions_pkey" PRIMARY KEY ("user_id", "position_id")
+   CONSTRAINT "_UserPosition_pkey" PRIMARY KEY ("user_id", "position_id")
 );
 
-ALTER TABLE "_UserPositions" ADD CONSTRAINT "_UserPositions_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-ALTER TABLE "_UserPositions" ADD CONSTRAINT "_UserPositions_position_id_fkey" FOREIGN KEY ("position_id") REFERENCES "positions"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "_UserPosition" ADD CONSTRAINT "_UserPosition_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "_UserPosition" ADD CONSTRAINT "_UserPosition_position_id_fkey" FOREIGN KEY ("position_id") REFERENCES "positions"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 CREATE TABLE "activity_log" (
   "id" SERIAL PRIMARY KEY,
@@ -220,7 +221,7 @@ CREATE INDEX "users_last_name_idx" ON "users"("last_name");
 CREATE UNIQUE INDEX "skills_skill_name_key" ON "skills"("skill_name");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "role_register_role_name_key" ON "role_register"("role_name");
+CREATE UNIQUE INDEX "role_register_role_name_key" ON "role_register"("name");
 
 -- CreateIndex
 CREATE INDEX "_DemoToUser_user_id_idx" ON "_DemoToUser"("user_id");

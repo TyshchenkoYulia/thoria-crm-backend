@@ -7,9 +7,7 @@ model Project {
   goals             String           @db.Text
   projectStartDate  DateTime         @default(now()) @map("project_start_date")
   deadline          DateTime?
-
-  projectStatusId   Int              @map("project_status_id")
-  projectStatus     ProjectStatusModel @relation("ProjectStatusRelation", fields: [projectStatusId], references: [projectStatusId])
+  projectStatus     ProjectStatus    @map("project_status")
   sectorId   Int     @map("sector_id")
   sector     Sector  @relation(fields: [sectorId], references: [id])
 
@@ -42,13 +40,15 @@ model Position {
   @@map("positions")
 }
 model UserPosition {
-  user_id     Int
-  position_id Int
+  user_id     Int @map("user_id")
+  position_id Int @map("position_id")
 
-  user       User     @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  position  Position @relation(fields: [position_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  user     User     @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  position Position @relation(fields: [position_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
   @@id([user_id, position_id])
+   @@map("_UserPosition")
+ 
 }
 
 

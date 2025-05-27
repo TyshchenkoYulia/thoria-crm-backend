@@ -6,11 +6,11 @@ model User {
   firstName String  @map("first_name") @db.VarChar(100)
   lastName  String  @map("last_name") @db.VarChar(100)
   phone     String  @db.VarChar(20)
-  userPhoto String? @map("user_photo") @db.VarChar(255)
+  userPhoto String? @map("user_photo")
 
   linkedin String?
-   timeZoneId Int? @map("time_zone") // foreign key
-  timeZone   TimeZone? @relation("UserTimeZone", fields: [timeZoneId], references: [id])
+  timeZoneId  Int?    @map("time_zone") 
+  timeZone    TimeZone? @relation(fields: [timeZoneId], references: [id])
   slack    String?
   telegram String?
 
@@ -18,7 +18,7 @@ model User {
   scheduleEnd   String @map("schedule_end")
 
   userStartDate DateTime @default(now()) @map("user_start_date")
-  isVerified Boolean @default(false) @map("is_verified")
+  isVerified Boolean? @default(false) @map("is_verified")
   growthPlan    String?  @map("growth_plan") @db.Text
   experience    String?  @db.Text
   roles RoleRegisterToUser[]
@@ -31,8 +31,8 @@ model User {
   isAdmin    Boolean @default(false) @map("is_admin")
    activityLogs ActivityLog[]
 
-  writtenReviews  Review[] @relation("Author") // Отзывы, которые пользователь написал
-  receivedReviews Review[] @relation("Reviewed") // Отзывы, которые написали про него
+  writtenReviews  Review[] @relation("ReviewAuthor")
+  receivedReviews Review[] @relation("ReviewReviewed")
 
   @@index([firstName])
   @@index([lastName])
@@ -46,7 +46,8 @@ enum Target {
 
   @@map("target")
 }
-model Skill {
+
+ model Skill {
   id     Int       @id @default(autoincrement())
   name    String    @unique @map("skill_name") @db.VarChar(100)
   users   SkillToUser[]
@@ -70,7 +71,7 @@ model TimeZone {
   id        Int    @id @default(autoincrement()) @map("time_zone_id")
   timeZone String  @unique @map("time_zone_name")
 
- users     User[] @relation("UserTimeZone")
+ users     User[] 
 
   @@map("time_zone")
 }

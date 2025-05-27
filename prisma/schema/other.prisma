@@ -3,8 +3,8 @@ model Review {
   text           String @map("review_text")
   authorId       Int
   reviewedUserId Int
-  author         User   @relation("Author", fields: [authorId], references: [id], map: "authorId")
-  reviewedUser   User   @relation("Reviewed", fields: [reviewedUserId], references: [id], map: "reviewedUserId")
+  author       User @relation("ReviewAuthor", fields: [authorId], references: [id])
+  reviewedUser User @relation("ReviewReviewed", fields: [reviewedUserId], references: [id])
 
   @@map("reviews")
 }
