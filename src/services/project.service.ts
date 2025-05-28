@@ -25,7 +25,7 @@ class ProjectService {
 
       if (status.length && !status.includes('any')) {
         whereClause.projectStatus = {
-          name: { in: status }
+          in: status
         }
       }
 
@@ -114,7 +114,6 @@ class ProjectService {
       throw new Error('Помилка отримання відфільтрованих проєктів!')
     }
   }
-
   async deleteProjectById(id: number) {
     try {
       const existingProject = await prisma.project.findUnique({ where: { id } })
@@ -125,6 +124,7 @@ class ProjectService {
 
       return await prisma.project.delete({ where: { id } })
     } catch (error) {
+      console.error(error)
       console.error(error)
       throw new Error('Помилка видалення проєкту!')
     }

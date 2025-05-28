@@ -38,6 +38,25 @@ class UserController {
     }
   }
 
+  getAllUsers = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const users = await this.userService.getAllUsers()
+      res.status(200).json({ users })
+    } catch (error) {
+      next(error)
+    }
+  }
+
+  getUserById = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const id = parseInt(req.params.id)
+      const user = await this.userService.getUserById(id)
+      res.status(200).json({ user })
+    } catch (error) {
+      next(error)
+    }
+  }
+
   deleteAll = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const result = await this.userService.deleteAll()
