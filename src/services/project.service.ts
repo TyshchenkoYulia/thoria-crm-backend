@@ -56,9 +56,8 @@ class ProjectService {
           skip,
           take: per_page,
           include: {
-            projectStatus: true,
+            // projectStatus: true,
             sector: true,
-            // projectLinks: true,
             userProjects: {
               include: {
                 user: {
@@ -77,9 +76,20 @@ class ProjectService {
       ])
 
       const formattedProjects = projects.map((project) => {
-        // const contactLink =
-        //   project.projectLinks.find((link) => link.type === 'contacts')?.url ||
-        // ;('')
+        let contactLink = ''
+
+        for (const linkJson of project.links) {
+          try {
+            const linkObj = JSON.parse(linkJson)
+            if (linkObj.type === 'contacts' && linkObj.url) {
+              contactLink = linkObj.url
+              break // Знайшли перший, виходимо з циклу
+            }
+          } catch {
+            throw new Error('Не знайдено лінк')
+            // Якщо JSON парсинг не вдався — ігноруємо цей елемент
+          }
+        }
 
         const participants = project.userProjects.map((up) => ({
           userId: up.user.id.toString(),
@@ -90,14 +100,15 @@ class ProjectService {
 
         return {
           id: project.id.toString(),
-          projectStatus: project.projectStatus?.name || '',
+          // projectStatus: project.projectStatus?.name || '',
+          projectStatus: project.projectStatus,
           sector: project.sector?.name || '',
           dateStart: project.projectStartDate.toISOString(),
           dateEnd: project.deadline?.toISOString() || '',
           photo: project.photo || '',
           name: project.name,
           shortDescription: project.shortDescription || '',
-          // contactLink,
+          contactLink,
           participants
         }
       })
