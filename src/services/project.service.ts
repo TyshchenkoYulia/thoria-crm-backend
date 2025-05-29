@@ -56,7 +56,6 @@ class ProjectService {
           skip,
           take: per_page,
           include: {
-            // projectStatus: true,
             sector: true,
             userProjects: {
               include: {
@@ -78,36 +77,42 @@ class ProjectService {
       const formattedProjects = projects.map((project) => {
         let contactLink = ''
 
-        for (const linkJson of project.links) {
-          try {
-            const linkObj = JSON.parse(linkJson)
-            if (linkObj.type === 'contacts' && linkObj.url) {
-              contactLink = linkObj.url
-              break // Знайшли перший, виходимо з циклу
-            }
-          } catch {
-            throw new Error('Не знайдено лінк')
-            // Якщо JSON парсинг не вдався — ігноруємо цей елемент
-          }
-        }
+        // for (const linkJson of project.links) {
+        //   try {
+        //     const linkObj = JSON.parse(linkJson)
+        //     if (linkObj.type === 'contacts' && linkObj.url) {
+        //       contactLink = linkObj.url
+        //       break // Знайшли перший, виходимо з циклу
+        //     }
+        //   } catch {
+        //     // throw new Error('Не знайдено лінк')
+        //     // Якщо JSON парсинг не вдався — ігноруємо цей елемент
+
+        //     continue
+        //     // Якщо це не JSON — пропускаємо
+        //   }
+        // }
 
         const participants = project.userProjects.map((up) => ({
-          userId: up.user.id.toString(),
+          userId: up.user.id,
           userPhoto: up.user.userPhoto,
           userFirstName: up.user.firstName,
           userLastName: up.user.lastName
         }))
 
+        const typedProject = project as typeof project & {
+          projectStatus: string
+        }
+
         return {
-          id: project.id.toString(),
-          // projectStatus: project.projectStatus?.name || '',
-          projectStatus: project.projectStatus,
-          sector: project.sector?.name || '',
-          dateStart: project.projectStartDate.toISOString(),
-          dateEnd: project.deadline?.toISOString() || '',
-          photo: project.photo || '',
-          name: project.name,
-          shortDescription: project.shortDescription || '',
+          id: typedProject.id,
+          projectStatus: typedProject.projectStatus,
+          sector: typedProject.sector?.name || '',
+          dateStart: typedProject.projectStartDate.toISOString(),
+          dateEnd: typedProject.deadline?.toISOString() || '',
+          photo: typedProject.photo || '',
+          name: typedProject.name,
+          shortDescription: typedProject.shortDescription || '',
           contactLink,
           participants
         }

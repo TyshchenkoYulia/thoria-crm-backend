@@ -1,16 +1,6 @@
-// type ProjectStatus =
-//   | 'unstaffed'
-//   | 'staffed'
-//   | 'blocked'
-//   | 'frozen'
-//   | 'completed'
-
-import { ProjectStatus } from '@prisma/client'
-
 export interface GetProjectsParams {
   filters: {
-    // status: string[]
-    status: ProjectStatus[] | ['any']
+    status: string[]
     role: string[]
   }
   // skip: number
