@@ -56,24 +56,77 @@ class ProjectService {
           skip,
           take: per_page,
           include: {
-            sector: true
+            sector: true,
+            userProjects: {
+              include: {
+                user: {
+                  select: {
+                    id: true,
+                    userPhoto: true,
+                    firstName: true,
+                    lastName: true
+                  }
+                }
+              }
+            }
           }
         }),
         prisma.project.count({ where: whereClause })
       ])
 
+      const formattedProjects = projects.map((project) => {
+        let contactLink = ''
+
+        // for (const linkJson of project.links) {
+        //   try {
+        //     const linkObj = JSON.parse(linkJson)
+        //     if (linkObj.type === 'contacts' && linkObj.url) {
+        //       contactLink = linkObj.url
+        //       break // Знайшли перший, виходимо з циклу
+        //     }
+        //   } catch {
+        //     // throw new Error('Не знайдено лінк')
+        //     // Якщо JSON парсинг не вдався — ігноруємо цей елемент
+
+        //     continue
+        //     // Якщо це не JSON — пропускаємо
+        //   }
+        // }
+
+        const participants = project.userProjects.map((up) => ({
+          userId: up.user.id,
+          userPhoto: up.user.userPhoto,
+          userFirstName: up.user.firstName,
+          userLastName: up.user.lastName
+        }))
+
+        const typedProject = project as typeof project & {
+          projectStatus: string
+        }
+
+        return {
+          id: typedProject.id,
+          projectStatus: typedProject.projectStatus,
+          sector: typedProject.sector?.name || '',
+          dateStart: typedProject.projectStartDate.toISOString(),
+          dateEnd: typedProject.deadline?.toISOString() || '',
+          photo: typedProject.photo || '',
+          name: typedProject.name,
+          shortDescription: typedProject.shortDescription || '',
+          contactLink,
+          participants
+        }
+      })
+
       const totalPages = Math.ceil(total / per_page)
 
       return {
-        data: projects,
-        pagination: {
-          page,
-          totalPages,
-          prev: page > 1 ? page - 1 : null,
-          next: page < totalPages ? page + 1 : null
-        }
+        page: page.toString(),
+        pageNumbers: totalPages.toString(),
+        projects: formattedProjects
       }
     } catch (error) {
+      console.error(error)
       throw new Error('Помилка отримання відфільтрованих проєктів!')
     }
   }
@@ -87,6 +140,7 @@ class ProjectService {
 
       return await prisma.project.delete({ where: { id } })
     } catch (error) {
+      console.error(error)
       console.error(error)
       throw new Error('Помилка видалення проєкту!')
     }

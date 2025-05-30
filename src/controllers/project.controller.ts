@@ -41,6 +41,7 @@ class ProjectController {
 
       res.status(200).json({ projects })
     } catch (error) {
+      console.error(error)
       next(error)
     }
   }
@@ -51,6 +52,7 @@ class ProjectController {
       const project = await this.projectService.deleteProjectById(+id)
       res.status(200).json({ message: 'Проєкт успішно видалено', project })
     } catch (error) {
+      console.error(error)
       next(error)
     }
   }
