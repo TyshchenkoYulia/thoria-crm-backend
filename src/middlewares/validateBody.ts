@@ -1,5 +1,11 @@
 import { NextFunction, Request, Response } from 'express'
 import { Schema } from 'joi'
+import {
+  checkEmailSchema,
+  loginSchema,
+  passwordResetSchema,
+  registerSchema
+} from '../validations/validationSchema'
 
 const validateRequest =
   (schema: Schema) =>
@@ -18,13 +24,6 @@ const validateRequest =
 
     next()
   }
-
-import {
-  checkEmailSchema,
-  loginSchema,
-  passwordResetSchema,
-  registerSchema
-} from '../validations/validationSchema'
 
 export const validateLoginBody = validateRequest(loginSchema)
 export const validateRegisterBody = validateRequest(registerSchema)

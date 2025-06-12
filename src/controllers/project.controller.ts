@@ -1,43 +1,53 @@
 // Створення, перегляд, оновлення проектів
 import { NextFunction, Request, Response } from 'express'
 import ProjectService from '../services/project.service'
+import { getProjectsSchema } from '../types/validators/GetProjectsValidator'
+import { validateRequestProjects } from '../middlewares/validateRequest'
+import { deleteProjectSchema } from '../types/validators/DeleteProjectValidator'
+import ApiError from '../utils/ApiError'
 
 class ProjectController {
   constructor(private projectService: ProjectService) {}
 
+  getProjectsValidation = validateRequestProjects(getProjectsSchema, 'query')
+  deleteProjectValidation = validateRequestProjects(
+    deleteProjectSchema,
+    'params'
+  )
+
   getProjects = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const page = Number(req.query.page) || 1
-      const perPage = Number(req.query.per_page) || 12
-      const sortDate = req.query.sort_date === 'asc' ? 'asc' : 'desc'
-      const q = typeof req.query.q === 'string' ? req.query.q : undefined // Пошуковий запит (q)
-
-      // Фільтрація статусів: використовуємо 'any', якщо нічого не передано
-      const filterStatus = Array.isArray(req.query.filter_status)
-        ? req.query.filter_status
-        : req.query.filter_status
-          ? [req.query.filter_status]
-          : ['any']
-
-      // Фільтрація ролей: підтримуємо кілька ролей або 'any'
-      const filterRole = Array.isArray(req.query.filter_role)
-        ? req.query.filter_role
-        : req.query.filter_role
-          ? [req.query.filter_role]
-          : ['any']
+      // Обгортка для маршруту — додамо валідацію
+      const { page, per_page, sort_date, q, filter_status, filter_role } =
+        req.query as any
 
       const filters = {
-        status: filterStatus as string[],
-        role: filterRole as string[]
+        status: Array.isArray(filter_status)
+          ? filter_status
+          : filter_status
+            ? [filter_status]
+            : ['any'],
+        role: Array.isArray(filter_role)
+          ? filter_role
+          : filter_role
+            ? [filter_role]
+            : ['any']
       }
 
       const projects = await this.projectService.getProjects({
         filters,
         q,
-        page,
-        per_page: perPage,
-        sortDate
+        page: Number(page),
+        per_page: Number(per_page),
+        sortDate: sort_date
       })
+
+      // Немає проектів за фільтрами
+      if (!projects.projects.length) {
+        return next(
+          new ApiError(404, 'Проєкти за заданими критеріями не знайдено')
+        )
+      }
 
       res.status(200).json({ projects })
     } catch (error) {
