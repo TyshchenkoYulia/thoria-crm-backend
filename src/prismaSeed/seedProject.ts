@@ -88,7 +88,6 @@ async function seedProjects() {
         photo: project.photo,
         shortDescription: project.shortDescription,
         description: project.description,
-        goals: project.goals,
         projectStartDate: project.projectStartDate,
         deadline: project.deadline,
         projectStatus: project.projectStatus as any,

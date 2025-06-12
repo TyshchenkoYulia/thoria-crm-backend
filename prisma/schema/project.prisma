@@ -33,7 +33,7 @@ enum ProjectStatus {
 model Position {
   id                  Int             @id @default(autoincrement())
   category            CategoryPosition
-  positionName       String          @unique  @map("position_name")
+  name       String          @unique  @map("position_name")
   positionTotal Int            @default(1)  @map("position_total")
   positionCurrent Int          @default(0)  @map("position_current")
   skills              PositionSkill[]
