@@ -3,8 +3,8 @@ model Project {
   name              String           @map("project_name") @db.VarChar(100)
   photo             String?          @map("project_photo") @db.VarChar(100)
   shortDescription  String?          @map("short_description") @db.VarChar(100)
-  description       String?          @db.Text
-  goals             String[]?          @db.Text
+  description       String?         @db.Text
+  goals             String[]         @db.Text
   projectStartDate  DateTime         @default(now()) @map("project_start_date")
   deadline          DateTime?
   projectStatus     ProjectStatus    @map("project_status")

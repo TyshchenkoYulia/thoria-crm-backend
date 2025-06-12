@@ -311,7 +311,7 @@ CREATE TABLE projects (
   "project_photo" VARCHAR(100),
   "short_description" VARCHAR(100),
   "description" TEXT,
-  "goals" TEXT[],
+  "goals" TEXT[] NOT NULL,
   "project_start_date" TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   "deadline" TIMESTAMP,
   "project_status" "ProjectStatus" NOT NULL,
