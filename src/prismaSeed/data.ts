@@ -173,6 +173,31 @@ export const POSITIONS_DEVELOPMENT = [
   'Software Architect'
 ]
 
+export const POSITIONS_MANAGEMENT = [
+  'Project Manager',
+  'Product Manager',
+  'Scrum Master',
+  'Business Analyst'
+]
+
+export const POSITIONS_DESIGN = ['UI/UX Designer', 'Graphic Designer']
+
+export const POSITIONS_MARKETING = [
+  'Sales Manager',
+  'Marketing Manager',
+  'SEO Specialist',
+  'SMM Manager',
+  'Affiliate Manager',
+  'Account Manager'
+]
+
+export const POSITIONS_OTHERS = [
+  'Legal Counsel',
+  'Finance Manager',
+  'Technical Writer',
+  'HR Manage'
+]
+
 export const TIMEZONES = [
   '(UTC-12:00) Міжнародна лінія зміни дат (захід)',
   '(UTC-11:00) Самоа, Американське Самоа',
@@ -202,29 +227,4 @@ export const TIMEZONES = [
   '(UTC+11:00) Соломонові острови, Вануату',
   '(UTC+12:00) Новозеландський час (NZST)',
   '(UTC+13:00) Тонга, Самоа'
-]
-
-export const POSITIONS_MANAGEMENT = [
-  'Project Manager',
-  'Product Manager',
-  'Scrum Master',
-  'Business Analyst'
-]
-
-export const POSITIONS_DESIGN = ['UI/UX Designer', 'Graphic Designer']
-
-export const POSITIONS_MARKETING = [
-  'Sales Manager',
-  'Marketing Manager',
-  'SEO Specialist',
-  'SMM Manager',
-  'Affiliate Manager',
-  'Account Manager'
-]
-
-export const POSITIONS_OTHERS = [
-  'Legal Counsel',
-  'Finance Manager',
-  'Technical Writer',
-  'HR Manage'
 ]

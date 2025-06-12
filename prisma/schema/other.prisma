@@ -32,4 +32,45 @@ model DemoToUser {
   @@map("_DemoToUser")
 }
 
+enum LinkName {
+  Slack
+  Telegram
+  Microsoft_Teams @map("Microsoft Teams")
+  Discord
+  Notion
+  Confluence 
+  Google_Docs @map("Google Docs")
+  Markdown 
+  GitHub 
+  GitLab 
+  Bitbucket 
+  Azure_DevOps_Repos @map("Azure DevOps Repos")
+  Figma
+  Adobe_XD  @map("Adobe XD")
+  Zeplin
+  InVision 
+  Sketch
+  Jira 
+  Trello
+  ClickUp 
+  Asana
+  TestRail
+  Selenium 
+  Postman
+  JMeter
+}
+
+
+model ProjectLink {
+  id        Int          @id @default(autoincrement())
+  name      LinkName
+  url       String      
+  isMain    Boolean      @map("is_main")
+  comment    String?       @db.VarChar(100)
+  projectId Int          @map("project_id")
+  project   Project      @relation(fields: [projectId], references: [id], name: "ProjectToLinks") 
+
+  @@map("project_links")
+}
+
 

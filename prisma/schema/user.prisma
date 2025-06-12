@@ -51,6 +51,7 @@ enum Target {
   id     Int       @id @default(autoincrement())
   name    String    @unique @map("skill_name") @db.VarChar(100)
   users   SkillToUser[]
+  positions          PositionSkill[]
   projects ProjectToSkill[]
 
   @@map("skills")

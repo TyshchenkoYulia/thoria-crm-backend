@@ -87,9 +87,17 @@ class AuthService {
         if (err) console.error('Помилка сесії:', err)
       })
 
+      // Створення нового JWT токена
+      const accessToken = jwt.sign(
+        { userId: newUser.id, email: newUser.email },
+        config.JWT_SECRET,
+        { expiresIn: '30d' }
+      )
+
+      // Повертаємо токен, щоб фронтенд міг його зберегти
       return {
         message: 'Користувач успішно зареєстрований',
-        user: newUser.email
+        token: accessToken
       }
     } catch (error) {
       console.error('Помилка при створені користувача:', error)
@@ -121,7 +129,7 @@ class AuthService {
     const accessToken = await jwt.sign(
       { userId: existingUser.id, email: existingUser.email },
       config.JWT_SECRET,
-      { expiresIn: '1h' }
+      { expiresIn: '30d' }
     )
 
     return accessToken

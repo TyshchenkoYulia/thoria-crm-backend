@@ -2,10 +2,236 @@
 CREATE TYPE "ProjectStatus" AS ENUM ('unstaffed', 'staffed', 'blocked', 'frozen', 'completed');
 
 -- CreateEnum
-CREATE TYPE "CategoryEnum" AS ENUM ('DEVELOPMENT', 'MANAGEMENT', 'DESIGN', 'MARKETING', 'OTHERS');
+CREATE TYPE "CategoryPosition" AS ENUM ('Development', ' Management', 'Design ', 'Marketing', 'Others');
+  
+  -- CreateEnum
+CREATE TYPE "target" AS ENUM ('TRAINEE', 'MENTOR', 'PARTNER');
+
 
 -- CreateEnum
-CREATE TYPE "target" AS ENUM ('TRAINEE', 'MENTOR', 'PARTNER');
+CREATE TYPE "LinkName" AS ENUM (
+  'Slack',
+  'Telegram',
+  'Microsoft Teams',
+  'Discord',
+  'Notion',
+  'Confluence',
+  'Google Docs',
+  'Markdown',
+  'GitHub',
+  'GitLab',
+  'Bitbucket',
+  'Azure DevOps Repos',
+  'Figma',
+  'Adobe XD',
+  'Zeplin',
+  'InVision',
+  'Sketch',
+  'Jira',
+  'Trello',
+  'ClickUp',
+  'Asana',
+  'TestRail',
+  'Selenium',
+  'Postman',
+  'JMeter'
+);
+
+-- CreateEnum
+CREATE TYPE positions_development AS ENUM (
+  'Software Engineer',
+  'Front-end Developer',
+  'Back-end Developer',
+  'Full-stack Developer',
+  'Mobile Developer',
+  'Game Developer',
+  'DevOps Engineer',
+  'Data Engineer',
+  'Data Scientist',
+  'AI Engineer',
+  'Cybersecurity Engineer',
+  'Network Engineer',
+  'Database Administrator',
+  'System Administrator',
+  'QA Engineer',
+  'Blockchain Developer',
+  'AR/VR Developer',
+  'Tech Lead',
+  'Software Architect'
+)
+-- CreateEnum 
+CREATE TYPE positions_management AS ENUM  (
+  'Project Manager',
+  'Product Manager',
+  'Scrum Master',
+  'Business Analyst'
+)
+
+-- CreateEnum 
+CREATE TYPE positions_design AS ENUM  ('UI/UX Designer', 'Graphic Designer')
+
+-- CreateEnum
+CREATE TYPE positions_marketing AS ENUM  (  
+  'Sales Manager',
+  'Marketing Manager',
+  'SEO Specialist',
+  'SMM Manager',
+  'Affiliate Manager',
+  'Account Manager'
+)
+-- CreateEnum 
+CREATE TYPE positions_others AS ENUM  ( 
+ 'Legal Counsel',
+  'Finance Manager',
+  'Technical Writer',
+  'HR Manager'
+)
+
+CREATE TYPE positions_skills_development AS ENUM (
+  'JavaScript',
+  'TypeScript',
+  'HTML',
+  'CSS',
+  'React',
+  'Vue.js',
+  'Angular',
+  'Node.js',
+  'Express.js',
+  'Python',
+  'Django',
+  'Flask',
+  'Java',
+  'Spring Boot',
+  'C#',
+  '.NET',
+  'PHP',
+  'Laravel',
+  'Go',
+  'Rust',
+  'C++',
+  'SQL',
+  'PostgreSQL',
+  'MongoDB',
+  'Redis',
+  'Docker',
+  'Kubernetes',
+  'AWS',
+  'Azure',
+  'GCP',
+  'Linux',
+  'Git',
+  'CI/CD',
+  'Unit Testing',
+  'Integration Testing',
+  'REST API',
+  'GraphQL',
+  'Microservices',
+  'Security Best Practices'
+);
+
+CREATE TYPE positions_skills_others AS ENUM (
+  -- Legal Counsel
+  'Corporate Law',
+  'Contract Negotiation',
+  'Regulatory Compliance',
+  'Intellectual Property',
+  'Legal Writing',
+  'Litigation',
+  'Risk Management',
+  'Mergers and Acquisitions',
+  'Privacy Law',
+  'Labor Law',
+  
+  -- Finance Manager
+  'Financial Analysis',
+  'Budgeting',
+  'Forecasting',
+  'Financial Reporting',
+  'Accounting Standards (IFRS/GAAP)',
+  'Cost Analysis',
+  'Financial Modeling',
+  'Cash Flow Management',
+  'Internal Controls',
+  'Taxation',
+
+  -- Technical Writer
+  'Technical Writing',
+  'Documentation',
+  'API Documentation',
+  'User Manuals',
+  'Information Architecture',
+  'Content Management Systems (CMS)',
+  'Markdown',
+  'Version Control (Git)',
+  'Research Skills',
+  'Editing and Proofreading',
+
+  -- HR Manager
+  'Recruitment',
+  'Onboarding',
+  'Employee Relations',
+  'Performance Management',
+  'Compensation and Benefits',
+  'HR Compliance',
+  'Training and Development',
+  'Labor Law',
+  'Conflict Resolution',
+  'HRIS Systems'
+);
+
+CREATE TYPE positions_skills_marketing AS ENUM (
+  'SEO',
+  'Google Analytics',
+  'Google Ads',
+  'Facebook Ads',
+  'Content Marketing',
+  'Copywriting',
+  'Email Marketing',
+  'Social Media Marketing',
+  'Affiliate Marketing',
+  'Influencer Marketing',
+  'Marketing Automation',
+  'CRM Systems',
+  'Brand Management',
+  'Market Research',
+  'Conversion Rate Optimization (CRO)'
+);
+
+CREATE TYPE positions_skills_management AS ENUM (
+  'Project Management',
+  'Agile',
+  'Scrum',
+  'Kanban',
+  'Risk Management',
+  'Team Leadership',
+  'Stakeholder Management',
+  'Budget Management',
+  'Time Management',
+  'Communication Skills',
+  'Negotiation',
+  'Conflict Resolution',
+  'Strategic Planning',
+  'Business Analysis',
+  'Requirement Gathering'
+);
+
+CREATE TYPE positions_skills_design AS ENUM ( 
+  'Figma',
+  'Adobe XD',
+  'Sketch',
+  'Adobe Photoshop',
+  'Adobe Illustrator',
+  'Prototyping',
+ 'User Research',
+  'UX Writing',
+  'Usability Testing',
+  'Responsive Design',
+  'Typography',
+  'Color Theory',
+  'Design Systems',
+  'Accessibility'
+);
+
 
 CREATE TABLE "role_register" (
     "id" INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -49,9 +275,20 @@ CREATE TABLE "sectors" (
 );
 
 CREATE TABLE "positions" (
-    "id" INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    "position_name" VARCHAR(100) NOT NULL,
-    "category" "CategoryEnum"
+  "id" INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  "category" "CategoryPosition" NOT NULL,
+  "position_name" VARCHAR NOT NULL UNIQUE,
+  "position_total" INT NOT NULL DEFAULT 1,
+  "position_current" INT NOT NULL DEFAULT 0
+  
+  -- CHECK обмеження для валідації по категорії (опційно)
+  CHECK (
+    (category = 'Development' AND position_name::positions_development IS NOT NULL) OR
+    (category = 'Management' AND position_name::positions_management IS NOT NULL) OR
+    (category = 'Design' AND position_name::positions_design IS NOT NULL) OR
+    (category = 'Marketing' AND position_name::positions_marketing IS NOT NULL) OR
+    (category = 'Others' AND position_name::positions_others IS NOT NULL)
+  )
 );
 
 CREATE TABLE skills (
@@ -65,7 +302,7 @@ CREATE TABLE "stakeholders" (
     "stakeholder_first_name" VARCHAR(100) NOT NULL,
     "stakeholder_last_name" VARCHAR(100) NOT NULL,
     "stakeholder_phone" VARCHAR(20) NOT NULL,
-    "stakeholder_photo" VARCHAR(255) NOT NULL
+   
 );
 
 CREATE TABLE projects (
@@ -74,7 +311,7 @@ CREATE TABLE projects (
   "project_photo" VARCHAR(100),
   "short_description" VARCHAR(100),
   "description" TEXT,
-  "goals" TEXT NOT NULL,
+  "goals" TEXT[],
   "project_start_date" TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   "deadline" TIMESTAMP,
   "project_status" "ProjectStatus" NOT NULL,
@@ -151,9 +388,16 @@ CREATE TABLE "_ProjectToSkill" (
   "skill_id" INTEGER NOT NULL,
   CONSTRAINT "_ProjectToSkill_pkey" PRIMARY KEY ("project_id", "skill_id")
 );
-
 ALTER TABLE "_ProjectToSkill" ADD CONSTRAINT "_ProjectToSkill_project_id_fkey" FOREIGN KEY ("project_id") REFERENCES "projects"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "_ProjectToSkill" ADD CONSTRAINT "_ProjectToSkill_skill_id_fkey" FOREIGN KEY ("skill_id") REFERENCES "skills"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+CREATE TABLE position_skills (
+  "position_id" INTEGER NOT NULL,
+  "skill_id" INTEGER NOT NULL,
+  CONSTRAINT "position_skills" PRIMARY KEY ("position_id", "skill_id"),
+  FOREIGN KEY ("position_id") REFERENCES "positions"("id") ON DELETE CASCADE,
+  FOREIGN KEY ("skill_id") REFERENCES "skills"("id") ON DELETE CASCADE
+);
 
 CREATE TABLE "_SkillToUser" (
   "skill_id" INTEGER NOT NULL,
@@ -192,6 +436,19 @@ CREATE TABLE "activity_log" (
   "user_id" INTEGER NOT NULL,
   CONSTRAINT "fk_activity_log_user" FOREIGN KEY ("user_id") REFERENCES "users"("id")
 );
+
+CREATE TABLE project_links (
+  "id" INTEGER NOT NULL PRIMARY KEY,
+  "url" TEXT NOT NULL,
+  "name" "LinkName" NOT NULL,
+  "project_id" INTEGER NOT NULL,
+  "is_main" BOOLEAN, 
+  "comment"    VARCHAR(100),
+  CONSTRAINT "fk_project" FOREIGN KEY ("project_id") REFERENCES "projects"("id")
+);
+
+-- CreateIndex
+CREATE INDEX idx_project_link_category ON "project_links" ("name");
 
 -- CreateIndex
 CREATE INDEX "projects_project_name_idx" ON "projects"("project_name");

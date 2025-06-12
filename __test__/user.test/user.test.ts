@@ -43,7 +43,7 @@ jest.mock('jsonwebtoken', () => ({
   verify: jest.fn(() => ({ email: 'test@example.com' }))
 }))
 
-jest.mock('../../src/utils/sendEmail') // ← Виправлено шлях
+jest.mock('../../src/utils/sendEmail')
 
 describe('User Routes', () => {
   afterEach(() => {

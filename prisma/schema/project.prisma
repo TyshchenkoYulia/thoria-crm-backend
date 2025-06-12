@@ -4,7 +4,7 @@ model Project {
   photo             String?          @map("project_photo") @db.VarChar(100)
   shortDescription  String?          @map("short_description") @db.VarChar(100)
   description       String?          @db.Text
-  goals             String           @db.Text
+  goals             String[]?          @db.Text
   projectStartDate  DateTime         @default(now()) @map("project_start_date")
   deadline          DateTime?
   projectStatus     ProjectStatus    @map("project_status")
@@ -15,7 +15,7 @@ model Project {
   userProjects      UserProject[]
   demos             Demo[]
   positions  ProjectPosition[]
-  links             String[]         @db.Text
+  links             ProjectLink[] @relation("ProjectToLinks")  
   skills  ProjectToSkill[]
 
   @@index([name])
@@ -29,16 +29,31 @@ enum ProjectStatus {
   completed //Завершений
 }
 
-model Position {
-  id        Int               @id @default(autoincrement())
-  name      String            @unique @map("position_name") @db.VarChar(100)
-  category  CategoryEnum
-  users     UserPosition[]
-  projects  ProjectPosition[]
 
+model Position {
+  id                  Int             @id @default(autoincrement())
+  category            CategoryPosition
+  positionName       String          @unique  @map("position_name")
+  positionTotal Int            @default(1)  @map("position_total")
+  positionCurrent Int          @default(0)  @map("position_current")
+  skills              PositionSkill[]
+  users     UserPosition[]
+  projectPositions    ProjectPosition[] 
   @@index([category])
   @@map("positions")
 }
+
+
+model PositionSkill {
+  position_id Int
+  skill_id    Int
+
+  position Position @relation(fields: [position_id], references: [id], onDelete: Cascade)
+  skill    Skill    @relation(fields: [skill_id], references: [id], onDelete: Cascade)
+
+  @@id([position_id, skill_id])
+}
+
 model UserPosition {
   user_id     Int @map("user_id")
   position_id Int @map("position_id")
@@ -52,12 +67,12 @@ model UserPosition {
 }
 
 
-enum CategoryEnum {
-  DEVELOPMENT //Розробка
-  MANAGEMENT //Менеджмент
-  DESIGN //Дизайн
-  MARKETING //Маркетинг
-  OTHERS //Інші
+enum CategoryPosition {
+  Development 
+  Management 
+  Design 
+  Marketing 
+  Others 
 }
 
 model Sector {
@@ -74,7 +89,7 @@ model Stakeholder {
   firstName String  @map("stakeholder_first_name") @db.VarChar(100)
   lastName  String  @map("stakeholder_last_name") @db.VarChar(100)
   phone     String  @map("stakeholder_phone") @db.VarChar(20)
-  photo     String? @map("stakeholder_photo") @db.VarChar(255)
+
 
   projects ProjectToStakeholder[]
 

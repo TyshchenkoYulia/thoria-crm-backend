@@ -2,8 +2,11 @@
 
 import prisma from '../config/prismaClient'
 import { GetProjectsParams } from '../types/dto/GetProjectsParamsDto'
+import { ProjectId, StakeholderShort, User } from '../types/dto/ProjectIdDto'
+import ProjectLinkService from '../services/projectLink.service'
 
 class ProjectService {
+  private projectLinkService = new ProjectLinkService()
   async getProjects({
     filters,
     q,
@@ -56,27 +59,133 @@ class ProjectService {
           skip,
           take: per_page,
           include: {
-            sector: true
+            sector: true,
+            userProjects: {
+              include: {
+                user: {
+                  select: {
+                    id: true,
+                    userPhoto: true,
+                    firstName: true,
+                    lastName: true
+                  }
+                }
+              }
+            }
           }
         }),
         prisma.project.count({ where: whereClause })
       ])
 
+      const formattedProjects = projects.map((project) => {
+        let contactLink = ''
+
+        // for (const linkJson of project.links) {
+        //   try {
+        //     const linkObj = JSON.parse(linkJson)
+        //     if (linkObj.type === 'contacts' && linkObj.url) {
+        //       contactLink = linkObj.url
+        //       break // Знайшли перший, виходимо з циклу
+        //     }
+        //   } catch {
+        //     // throw new Error('Не знайдено лінк')
+        //     // Якщо JSON парсинг не вдався — ігноруємо цей елемент
+
+        //     continue
+        //     // Якщо це не JSON — пропускаємо
+        //   }
+        // }
+
+        const participants = project.userProjects.map((up) => ({
+          userId: up.user.id,
+          userPhoto: up.user.userPhoto,
+          userFirstName: up.user.firstName,
+          userLastName: up.user.lastName
+        }))
+
+        const typedProject = project as typeof project & {
+          projectStatus: string
+        }
+
+        return {
+          id: typedProject.id,
+          projectStatus: typedProject.projectStatus,
+          sector: typedProject.sector?.name || '',
+          dateStart: typedProject.projectStartDate.toISOString(),
+          dateEnd: typedProject.deadline?.toISOString() || '',
+          photo: typedProject.photo || '',
+          name: typedProject.name,
+          shortDescription: typedProject.shortDescription || '',
+          contactLink,
+          participants
+        }
+      })
+
       const totalPages = Math.ceil(total / per_page)
 
       return {
-        data: projects,
-        pagination: {
-          page,
-          totalPages,
-          prev: page > 1 ? page - 1 : null,
-          next: page < totalPages ? page + 1 : null
-        }
+        page: page.toString(),
+        pageNumbers: totalPages.toString(),
+        projects: formattedProjects
       }
     } catch (error) {
+      console.error(error)
       throw new Error('Помилка отримання відфільтрованих проєктів!')
     }
   }
+  async getProjectById(id: number): Promise<Partial<ProjectId>> {
+    const project = await prisma.project.findUnique({
+      where: { id },
+      include: {
+        sector: true,
+        stakeholders: {
+          include: { stakeholder: true }
+        },
+        userProjects: {
+          include: { user: true }
+        }
+      }
+    })
+
+    if (!project) {
+      throw new Error('Проєкт не знайдено.')
+    }
+
+    const stakeholders: StakeholderShort[] = project.stakeholders.map((s) => ({
+      id: s.stakeholder.id,
+      firstName: s.stakeholder.firstName,
+      lastName: s.stakeholder.lastName
+    }))
+
+    const users: User[] = project.userProjects.map((us) => ({
+      id: us.user.id,
+      firstName: us.user.firstName,
+      lastName: us.user.lastName
+    }))
+
+    return {
+      id: project.id,
+      name: project.name,
+      photo: project.photo,
+      shortDescription: project.shortDescription,
+      description: project.description,
+      goals: project.goals,
+      projectStartDate: project.projectStartDate,
+      deadline: project.deadline,
+      projectStatus: project.projectStatus,
+      sector: {
+        id: project.sector.id,
+        name: project.sector.name
+      },
+      user: users,
+      links: await this.projectLinkService.getLinks(project.id),
+      stakeholders: stakeholders
+      // users:await this.userService.getLinks(project.id),
+      // positions:await this.positionsService.getLinks(project.id),
+      //stakeholders:await this.stakeholdersService.getLinks(project.id),
+    }
+  }
+
   async deleteProjectById(id: number) {
     try {
       const existingProject = await prisma.project.findUnique({ where: { id } })
