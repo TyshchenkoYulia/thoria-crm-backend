@@ -10,6 +10,7 @@ import router from '../routes/global.routes'
 import config from './config'
 import prisma from './prismaClient'
 import { redis } from './redisClient'
+import { errorHandler } from '../middlewares/errorHandler'
 
 const app = express()
 
@@ -96,5 +97,7 @@ redis.on('connect', () => {
 redis.on('error', (err: any) => {
   console.error('Redis error:', err)
 })
+
+app.use(errorHandler)
 
 export default app

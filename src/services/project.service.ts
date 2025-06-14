@@ -1,9 +1,9 @@
 // Логіка для роботи з проектами
-
 import prisma from '../config/prismaClient'
 import { GetProjectsParams } from '../types/dto/GetProjectsParamsDto'
 import { ProjectId, StakeholderShort, User } from '../types/dto/ProjectIdDto'
 import ProjectLinkService from '../services/projectLink.service'
+import ApiError from '../utils/ApiError'
 
 class ProjectService {
   private projectLinkService = new ProjectLinkService()
@@ -193,14 +193,26 @@ class ProjectService {
       const existingProject = await prisma.project.findUnique({ where: { id } })
 
       if (!existingProject) {
-        throw new Error('Проєкт не знайдено!')
+        throw new ApiError(404, 'Проєкт не знайдено!')
       }
 
       return await prisma.project.delete({ where: { id } })
-    } catch (error) {
+    } catch (error: any) {
       console.error(error)
-      console.error(error)
-      throw new Error('Помилка видалення проєкту!')
+
+      // Якщо це PrismaClientKnownRequestError з кодом P2003 — пов’язаний FK
+      if (error.code === 'P2003') {
+        throw new ApiError(
+          400,
+          "Неможливо видалити проєкт — є пов'язані записи"
+        )
+      }
+
+      if (error instanceof ApiError) {
+        throw error
+      }
+
+      throw new ApiError(400, 'Помилка видалення проєкту!')
     }
   }
 }

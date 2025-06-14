@@ -5,13 +5,25 @@ import ProjectService from '../services/project.service'
 import projectLinkRoutes from './projectLink.routes'
 import stakeholderRoutes from './stakeholder.routes'
 
-const projectController = new ProjectController(new ProjectService())
 const router = express.Router()
+const projectService = new ProjectService()
+const projectController = new ProjectController(projectService)
 
-router.get('/', projectController.getProjects)
+//router.get('/', projectController.getProjects)
+router.get(
+  '/',
+  projectController.getProjectsValidation,
+  projectController.getProjects
+)
 router.get('/:id', projectController.getProjectById)
 router.use('/:id/links', projectLinkRoutes)
 router.use('/:id/stakeholders', stakeholderRoutes)
-router.delete('/:id', projectController.deleteProject)
+//router.delete('/:id', projectController.deleteProject)
+
+router.delete(
+  '/:id',
+  projectController.deleteProjectValidation,
+  projectController.deleteProject
+)
 
 export default router
