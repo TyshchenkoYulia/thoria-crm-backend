@@ -77,7 +77,7 @@ class ProjectService {
         prisma.project.count({ where: whereClause })
       ])
 
-      const formattedProjects = projects.map((project: any) => {
+      const formattedProjects = projects.map((project) => {
         let contactLink = ''
 
         // for (const linkJson of project.links) {
@@ -96,7 +96,7 @@ class ProjectService {
         //   }
         // }
 
-        const participants = project.userProjects.map((up: any) => ({
+        const participants = project.userProjects.map((up) => ({
           userId: up.user.id,
           userPhoto: up.user.userPhoto,
           userFirstName: up.user.firstName,
