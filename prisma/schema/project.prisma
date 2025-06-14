@@ -21,12 +21,13 @@ model Project {
   @@index([name])
   @@map("projects")
 }
+
 enum ProjectStatus {
-  unstaffed //Неукомплектований
-  staffed //Укомплектований
-  blocked //Заблокований
-  frozen //Заморожений
-  completed //Завершений
+  unstaffed 
+  staffed 
+  blocked 
+  frozen 
+  completed 
 }
 
 
@@ -36,6 +37,7 @@ model Position {
   name       String          @unique  @map("position_name")
   positionTotal Int            @default(1)  @map("position_total")
   positionCurrent Int          @default(0)  @map("position_current")
+
   skills              PositionSkill[]
   users     UserPosition[]
   projectPositions    ProjectPosition[] 
@@ -66,7 +68,6 @@ model UserPosition {
  
 }
 
-
 enum CategoryPosition {
   Development 
   Management 
@@ -95,3 +96,5 @@ model Stakeholder {
 
   @@map("stakeholders")
 }
+
+

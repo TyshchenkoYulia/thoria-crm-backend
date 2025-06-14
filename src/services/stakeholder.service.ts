@@ -18,7 +18,7 @@ export class StakeholderService {
       }
     })
 
-    return projectStakeholders.map(({ stakeholder }) => stakeholder)
+    return projectStakeholders.map(({ stakeholder }: any) => stakeholder)
   }
 
   async getStakeholderById(id: number): Promise<Stakeholders> {

@@ -102,7 +102,16 @@ class UserService {
       include: {
         timeZone: true,
         roles: { include: { role: true } },
-        skills: { include: { skill: true } },
+        skills: {
+          include: {
+            skill: {
+              select: {
+                id: true,
+                name: true
+              }
+            }
+          }
+        },
         projects: { include: { project: true } }
       }
     })
@@ -130,9 +139,9 @@ class UserService {
       userStartDate: user.userStartDate,
       growthPlan: user.growthPlan || '',
       experience: user.experience || '',
-      roles: user.roles.map((r) => r.role.name),
-      skills: user.skills.map((s) => s.skill.name),
-      projects: user.projects.map((p) => p.project.name)
+      roles: user.roles.map((r: any) => r.role.name),
+      skills: user.skills.map((s: any) => s.skill.name),
+      projects: user.projects.map((p: any) => p.project.name)
     }
   }
 

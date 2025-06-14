@@ -32,21 +32,22 @@ model DemoToUser {
   @@map("_DemoToUser")
 }
 
+
 enum LinkName {
   Slack
   Telegram
-  Microsoft_Teams @map("Microsoft Teams")
+  MicrosoftTeams @map("Microsoft Teams")
   Discord
   Notion
   Confluence 
-  Google_Docs @map("Google Docs")
+  GoogleDocs @map("Google Docs")
   Markdown 
   GitHub 
   GitLab 
   Bitbucket 
-  Azure_DevOps_Repos @map("Azure DevOps Repos")
+  AzureDevOpsRepos @map("Azure DevOps Repos")
   Figma
-  Adobe_XD  @map("Adobe XD")
+  AdobeXD @map("Adobe XD")
   Zeplin
   InVision 
   Sketch
@@ -72,5 +73,4 @@ model ProjectLink {
 
   @@map("project_links")
 }
-
 

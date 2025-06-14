@@ -77,7 +77,7 @@ class ProjectService {
         prisma.project.count({ where: whereClause })
       ])
 
-      const formattedProjects = projects.map((project) => {
+      const formattedProjects = projects.map((project: any) => {
         let contactLink = ''
 
         // for (const linkJson of project.links) {
@@ -96,7 +96,7 @@ class ProjectService {
         //   }
         // }
 
-        const participants = project.userProjects.map((up) => ({
+        const participants = project.userProjects.map((up: any) => ({
           userId: up.user.id,
           userPhoto: up.user.userPhoto,
           userFirstName: up.user.firstName,
@@ -151,13 +151,15 @@ class ProjectService {
       throw new Error('Проєкт не знайдено.')
     }
 
-    const stakeholders: StakeholderShort[] = project.stakeholders.map((s) => ({
-      id: s.stakeholder.id,
-      firstName: s.stakeholder.firstName,
-      lastName: s.stakeholder.lastName
-    }))
+    const stakeholders: StakeholderShort[] = project.stakeholders.map(
+      (s: any) => ({
+        id: s.stakeholder.id,
+        firstName: s.stakeholder.firstName,
+        lastName: s.stakeholder.lastName
+      })
+    )
 
-    const users: User[] = project.userProjects.map((us) => ({
+    const users: User[] = project.userProjects.map((us: any) => ({
       id: us.user.id,
       firstName: us.user.firstName,
       lastName: us.user.lastName

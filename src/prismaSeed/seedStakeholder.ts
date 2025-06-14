@@ -44,7 +44,7 @@ async function seedStakeholders() {
         }
       })
 
-      const data = stakeholders.map((stakeholder) => ({
+      const data = stakeholders.map((stakeholder: any) => ({
         projectId: project.id,
         stakeholderId: stakeholder.id
       }))

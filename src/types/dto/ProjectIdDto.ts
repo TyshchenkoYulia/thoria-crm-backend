@@ -4,7 +4,6 @@ export interface Sector {
   id: number
   name: string
 }
-
 export interface StakeholderShort {
   id: number
   firstName: string
@@ -29,7 +28,7 @@ export interface Position {
   category: CategoryPosition
   position: string
   countRole: CountPosition
-  // skills: Skill[]
+  //skills: Skill[]
 }
 
 export interface Link {

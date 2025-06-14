@@ -36,6 +36,50 @@ export const POSITIONS = [
   'Finance Manager'
 ]
 
+export enum ProjectStatus {
+  'unstaffed',
+  'staffed',
+  'blocked',
+  'frozen',
+  'completed'
+}
+
+export enum CategoryPosition {
+  Development = 'Development',
+  Management = 'Management',
+  Design = 'Design',
+  Marketing = 'Marketing',
+  Others = 'Others'
+}
+
+export enum LinkName {
+  Slack = 'Slack',
+  Telegram = 'Telegram',
+  Microsoft_Teams = 'Microsoft Teams',
+  Discord = 'Discord',
+  Notion = 'Notion',
+  Confluence = 'Confluence',
+  Google_Docs = 'Google Docs',
+  Markdown = 'Markdown',
+  GitHub = 'GitHub',
+  GitLab = 'GitLab',
+  Bitbucket = 'Bitbucket',
+  Azure_DevOps_Repos = 'Azure DevOps Repos',
+  Figma = 'Figma',
+  Adobe_XD = 'Adobe XD',
+  Zeplin = 'Zeplin',
+  InVision = 'InVision',
+  Sketch = 'Sketch',
+  Jira = 'Jira',
+  Trello = 'Trello',
+  ClickUp = 'ClickUp',
+  Asana = 'Asana',
+  TestRail = 'TestRail',
+  Selenium = 'Selenium',
+  Postman = 'Postman',
+  JMeter = 'JMeter'
+}
+
 export const SKILLS = [
   'Python',
   'Java',

@@ -1,24 +1,28 @@
-import { PrismaClient, LinkName } from '@prisma/client'
+import { LinkName } from '@prisma/client'
+import prisma from '../config/prismaClient'
 
-const prisma = new PrismaClient()
-
-async function seedProjectLinks() {
+async function seedProjectId() {
   const projects = await prisma.project.findMany()
 
   const linkList = [
     {
-      name: LinkName.Telegram,
-      url: 'https://telegram.com/project-',
+      name: LinkName.Slack,
+      url: 'https://slack.com/project',
+      isMain: true
+    },
+    {
+      name: LinkName.GitHub,
+      url: 'https://github.com/project',
+      isMain: false
+    },
+    {
+      name: LinkName.Slack,
+      url: 'https://slack.com/project',
       isMain: false
     },
     {
       name: LinkName.Figma,
-      url: 'https://figma.com/project-',
-      isMain: false
-    },
-    {
-      name: LinkName.Jira,
-      url: 'https://jira.com/project-',
+      url: 'https://figma.com/project',
       isMain: false
     }
   ]
@@ -35,8 +39,12 @@ async function seedProjectLinks() {
       projectId: project.id
     }))
 
-    await prisma.projectLink.createMany({ data })
+    await prisma.projectLink.createMany({
+      data: data
+    })
   }
+
+  console.log(`Links created for ${projects.length} projects`)
 }
 
 async function runSeed(seedFn: () => Promise<void>) {
@@ -49,6 +57,5 @@ async function runSeed(seedFn: () => Promise<void>) {
   }
 }
 
-runSeed(seedProjectLinks)
-
-export default seedProjectLinks
+runSeed(seedProjectId)
+export default seedProjectId

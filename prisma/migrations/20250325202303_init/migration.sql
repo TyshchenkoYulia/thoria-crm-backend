@@ -2,7 +2,7 @@
 CREATE TYPE "ProjectStatus" AS ENUM ('unstaffed', 'staffed', 'blocked', 'frozen', 'completed');
 
 -- CreateEnum
-CREATE TYPE "CategoryPosition" AS ENUM ('Development', ' Management', 'Design ', 'Marketing', 'Others');
+CREATE TYPE "CategoryPosition" AS ENUM ('Development', 'Management', 'Design', 'Marketing', 'Others');
   
   -- CreateEnum
 CREATE TYPE "target" AS ENUM ('TRAINEE', 'MENTOR', 'PARTNER');
@@ -35,201 +35,6 @@ CREATE TYPE "LinkName" AS ENUM (
   'Selenium',
   'Postman',
   'JMeter'
-);
-
--- CreateEnum
-CREATE TYPE positions_development AS ENUM (
-  'Software Engineer',
-  'Front-end Developer',
-  'Back-end Developer',
-  'Full-stack Developer',
-  'Mobile Developer',
-  'Game Developer',
-  'DevOps Engineer',
-  'Data Engineer',
-  'Data Scientist',
-  'AI Engineer',
-  'Cybersecurity Engineer',
-  'Network Engineer',
-  'Database Administrator',
-  'System Administrator',
-  'QA Engineer',
-  'Blockchain Developer',
-  'AR/VR Developer',
-  'Tech Lead',
-  'Software Architect'
-)
--- CreateEnum 
-CREATE TYPE positions_management AS ENUM  (
-  'Project Manager',
-  'Product Manager',
-  'Scrum Master',
-  'Business Analyst'
-)
-
--- CreateEnum 
-CREATE TYPE positions_design AS ENUM  ('UI/UX Designer', 'Graphic Designer')
-
--- CreateEnum
-CREATE TYPE positions_marketing AS ENUM  (  
-  'Sales Manager',
-  'Marketing Manager',
-  'SEO Specialist',
-  'SMM Manager',
-  'Affiliate Manager',
-  'Account Manager'
-)
--- CreateEnum 
-CREATE TYPE positions_others AS ENUM  ( 
- 'Legal Counsel',
-  'Finance Manager',
-  'Technical Writer',
-  'HR Manager'
-)
-
-CREATE TYPE positions_skills_development AS ENUM (
-  'JavaScript',
-  'TypeScript',
-  'HTML',
-  'CSS',
-  'React',
-  'Vue.js',
-  'Angular',
-  'Node.js',
-  'Express.js',
-  'Python',
-  'Django',
-  'Flask',
-  'Java',
-  'Spring Boot',
-  'C#',
-  '.NET',
-  'PHP',
-  'Laravel',
-  'Go',
-  'Rust',
-  'C++',
-  'SQL',
-  'PostgreSQL',
-  'MongoDB',
-  'Redis',
-  'Docker',
-  'Kubernetes',
-  'AWS',
-  'Azure',
-  'GCP',
-  'Linux',
-  'Git',
-  'CI/CD',
-  'Unit Testing',
-  'Integration Testing',
-  'REST API',
-  'GraphQL',
-  'Microservices',
-  'Security Best Practices'
-);
-
-CREATE TYPE positions_skills_others AS ENUM (
-  -- Legal Counsel
-  'Corporate Law',
-  'Contract Negotiation',
-  'Regulatory Compliance',
-  'Intellectual Property',
-  'Legal Writing',
-  'Litigation',
-  'Risk Management',
-  'Mergers and Acquisitions',
-  'Privacy Law',
-  'Labor Law',
-  
-  -- Finance Manager
-  'Financial Analysis',
-  'Budgeting',
-  'Forecasting',
-  'Financial Reporting',
-  'Accounting Standards (IFRS/GAAP)',
-  'Cost Analysis',
-  'Financial Modeling',
-  'Cash Flow Management',
-  'Internal Controls',
-  'Taxation',
-
-  -- Technical Writer
-  'Technical Writing',
-  'Documentation',
-  'API Documentation',
-  'User Manuals',
-  'Information Architecture',
-  'Content Management Systems (CMS)',
-  'Markdown',
-  'Version Control (Git)',
-  'Research Skills',
-  'Editing and Proofreading',
-
-  -- HR Manager
-  'Recruitment',
-  'Onboarding',
-  'Employee Relations',
-  'Performance Management',
-  'Compensation and Benefits',
-  'HR Compliance',
-  'Training and Development',
-  'Labor Law',
-  'Conflict Resolution',
-  'HRIS Systems'
-);
-
-CREATE TYPE positions_skills_marketing AS ENUM (
-  'SEO',
-  'Google Analytics',
-  'Google Ads',
-  'Facebook Ads',
-  'Content Marketing',
-  'Copywriting',
-  'Email Marketing',
-  'Social Media Marketing',
-  'Affiliate Marketing',
-  'Influencer Marketing',
-  'Marketing Automation',
-  'CRM Systems',
-  'Brand Management',
-  'Market Research',
-  'Conversion Rate Optimization (CRO)'
-);
-
-CREATE TYPE positions_skills_management AS ENUM (
-  'Project Management',
-  'Agile',
-  'Scrum',
-  'Kanban',
-  'Risk Management',
-  'Team Leadership',
-  'Stakeholder Management',
-  'Budget Management',
-  'Time Management',
-  'Communication Skills',
-  'Negotiation',
-  'Conflict Resolution',
-  'Strategic Planning',
-  'Business Analysis',
-  'Requirement Gathering'
-);
-
-CREATE TYPE positions_skills_design AS ENUM ( 
-  'Figma',
-  'Adobe XD',
-  'Sketch',
-  'Adobe Photoshop',
-  'Adobe Illustrator',
-  'Prototyping',
- 'User Research',
-  'UX Writing',
-  'Usability Testing',
-  'Responsive Design',
-  'Typography',
-  'Color Theory',
-  'Design Systems',
-  'Accessibility'
 );
 
 
@@ -280,20 +85,12 @@ CREATE TABLE "positions" (
   "position_name" VARCHAR NOT NULL UNIQUE,
   "position_total" INT NOT NULL DEFAULT 1,
   "position_current" INT NOT NULL DEFAULT 0
-  
-  -- CHECK обмеження для валідації по категорії (опційно)
-  CHECK (
-    (category = 'Development' AND position_name::positions_development IS NOT NULL) OR
-    (category = 'Management' AND position_name::positions_management IS NOT NULL) OR
-    (category = 'Design' AND position_name::positions_design IS NOT NULL) OR
-    (category = 'Marketing' AND position_name::positions_marketing IS NOT NULL) OR
-    (category = 'Others' AND position_name::positions_others IS NOT NULL)
-  )
-);
+  );
 
 CREATE TABLE skills (
   "id" INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  "skill_name" VARCHAR(100) UNIQUE NOT NULL
+  "skill_name" VARCHAR(100) UNIQUE NOT NULL,
+  "category" "CategoryPosition"
 );
 
 CREATE TABLE "stakeholders" (
@@ -301,7 +98,7 @@ CREATE TABLE "stakeholders" (
     "stakeholder_email" VARCHAR(100) NOT NULL,
     "stakeholder_first_name" VARCHAR(100) NOT NULL,
     "stakeholder_last_name" VARCHAR(100) NOT NULL,
-    "stakeholder_phone" VARCHAR(20) NOT NULL,
+    "stakeholder_phone" VARCHAR(20) NOT NULL
    
 );
 
@@ -494,4 +291,3 @@ CREATE INDEX "_SkillToUser_user_id_idx" ON "_SkillToUser"("user_id");
 
 -- CreateIndex
 CREATE INDEX "_RoleRegisterToUser_user_id_idx" ON "_RoleRegisterToUser"("user_id");
-

@@ -1,6 +1,5 @@
 import Joi from 'joi'
 import { LinkName } from '@prisma/client'
-
 export const createLinkSchema = Joi.object({
   url: Joi.string().uri().required(),
   name: Joi.string()

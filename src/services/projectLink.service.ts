@@ -8,7 +8,7 @@ import { isValidUrl } from '../utils/validatorUrl'
 const MAIN_LINKS: LinkName[] = [
   LinkName.Slack,
   LinkName.Telegram,
-  LinkName.Microsoft_Teams
+  LinkName.MicrosoftTeams
 ]
 
 class ProjectLinkService {
@@ -20,7 +20,7 @@ class ProjectLinkService {
       }
     })
 
-    return links.map((link) => ({
+    return links.map((link: any) => ({
       id: link.id,
       url: link.url,
       name: link.name,

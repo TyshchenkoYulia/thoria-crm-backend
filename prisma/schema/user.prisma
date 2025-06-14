@@ -50,6 +50,7 @@ enum Target {
  model Skill {
   id     Int       @id @default(autoincrement())
   name    String    @unique @map("skill_name") @db.VarChar(100)
+  category   CategoryPosition?
   users   SkillToUser[]
   positions          PositionSkill[]
   projects ProjectToSkill[]
