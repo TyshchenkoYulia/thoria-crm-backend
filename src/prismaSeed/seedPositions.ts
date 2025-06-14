@@ -1,43 +1,77 @@
-//import { CategoryEnum } from '@prisma/client'
-type CategoryEnum =
-  | 'DEVELOPMENT'
-  | 'MANAGEMENT'
-  | 'DESIGN'
-  | 'MARKETING'
-  | 'OTHERS'
-import prisma from '../config/prismaClient'
-import {
-  POSITIONS_DESIGN,
-  POSITIONS_DEVELOPMENT,
-  POSITIONS_MANAGEMENT,
-  POSITIONS_MARKETING,
-  POSITIONS_OTHERS
-} from './data'
+import { PrismaClient, CategoryPosition } from '@prisma/client'
 import runSeed from './runSeed'
+
+const prisma = new PrismaClient()
 
 async function seedPositions() {
   await prisma.position.deleteMany()
 
-  const positionCategories: Record<CategoryEnum, string[]> = {
-    DEVELOPMENT: POSITIONS_DEVELOPMENT,
-    MANAGEMENT: POSITIONS_MANAGEMENT,
-    DESIGN: POSITIONS_DESIGN,
-    MARKETING: POSITIONS_MARKETING,
-    OTHERS: POSITIONS_OTHERS
-  }
+  const positionData = [
+    {
+      name: 'Backend Developer',
+      category: CategoryPosition.Development,
+      positionTotal: 1,
+      positionCurrent: 0
+    },
+    {
+      name: 'Frontend Developer',
+      category: CategoryPosition.Development,
+      positionTotal: 1,
+      positionCurrent: 0
+    },
+    {
+      name: 'Project Manager',
+      category: CategoryPosition.Management,
+      positionTotal: 1,
+      positionCurrent: 0
+    },
+    {
+      name: 'Product Owner',
+      category: CategoryPosition.Management,
+      positionTotal: 1,
+      positionCurrent: 0
+    },
+    {
+      name: 'UI Designer',
+      category: CategoryPosition.Design,
+      positionTotal: 1,
+      positionCurrent: 0
+    },
+    {
+      name: 'UX Researcher',
+      category: CategoryPosition.Design,
+      positionTotal: 1,
+      positionCurrent: 0
+    },
+    {
+      name: 'SEO Specialist',
+      category: CategoryPosition.Marketing,
+      positionTotal: 1,
+      positionCurrent: 0
+    },
+    {
+      name: 'Content Manager',
+      category: CategoryPosition.Marketing,
+      positionTotal: 1,
+      positionCurrent: 0
+    },
+    {
+      name: 'Business Analyst',
+      category: CategoryPosition.Others,
+      positionTotal: 1,
+      positionCurrent: 0
+    }
+  ]
 
-  for (const [category, positions] of Object.entries(positionCategories)) {
-    const positionData = positions.map((name) => ({
-      name,
-      category: category as CategoryEnum
-    }))
-
-    await prisma.position.createMany({
-      data: positionData,
-      skipDuplicates: true // Предотвращает ошибку, если позиции уже есть
-    })
-  }
+  await prisma.position.createMany({
+    data: positionData,
+    skipDuplicates: true
+  })
 }
+
+seedPositions()
+  .catch((e) => console.error(e))
+  .finally(() => prisma.$disconnect())
 
 runSeed(seedPositions)
 

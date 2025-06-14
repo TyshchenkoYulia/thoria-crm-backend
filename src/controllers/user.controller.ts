@@ -57,6 +57,27 @@ class UserController {
     }
   }
 
+  currentUser = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> => {
+    try {
+      const tokenRaw = req.query.token
+      const token = Array.isArray(tokenRaw) ? tokenRaw[0] : tokenRaw
+
+      if (!token || typeof token !== 'string') {
+        res.status(400).json({ message: 'Токен обовʼязковий.' })
+        return
+      }
+
+      const user = await this.userService.getCurrentUser(token)
+      res.status(200).json({ user })
+    } catch (error) {
+      next(error)
+    }
+  }
+
   deleteAll = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const result = await this.userService.deleteAll()

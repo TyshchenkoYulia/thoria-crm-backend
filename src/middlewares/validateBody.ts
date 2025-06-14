@@ -1,10 +1,14 @@
 import { NextFunction, Request, Response } from 'express'
 import { Schema } from 'joi'
 
-const validateRequest =
-  (schema: Schema) =>
+type ValidationSource = 'body' | 'query' | 'params'
+
+export const validateRequest =
+  (schema: Schema, source: ValidationSource = 'body') =>
   (req: Request, res: Response, next: NextFunction): void | any => {
-    const { error } = schema.validate(req.body, { abortEarly: false })
+    const data = req[source]
+    const { error } = schema.validate(data, { abortEarly: false })
+
     if (error) {
       const errorMessage = error.details
         .map((detail) => detail.message.replace(/"/g, ''))
@@ -18,15 +22,22 @@ const validateRequest =
 
     next()
   }
-
 import {
   checkEmailSchema,
   loginSchema,
   passwordResetSchema,
-  registerSchema
+  registerSchema,
+  validateTokenSchema
 } from '../validations/validationSchema'
+import {
+  createLinkSchema,
+  updateLinkSchema
+} from '../validations/validationLink'
 
 export const validateLoginBody = validateRequest(loginSchema)
 export const validateRegisterBody = validateRequest(registerSchema)
 export const validateCheckEmailBody = validateRequest(checkEmailSchema)
 export const validatePasswordResetBody = validateRequest(passwordResetSchema)
+export const validateTokenBody = validateRequest(validateTokenSchema, 'query')
+export const validateCreateLinkBody = validateRequest(createLinkSchema)
+export const validateUpdateLinkBody = validateRequest(updateLinkSchema)

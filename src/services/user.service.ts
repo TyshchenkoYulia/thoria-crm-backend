@@ -16,11 +16,8 @@ class UserService {
     }
 
     const token = jwt.sign({ email }, config.JWT_SECRET, { expiresIn: '10m' })
-
     const resetLink = `${config.CLIENT_DOMAIN}/login/new-password?token=${token}`
-
     await redis.set(token, email, 'EX', 600)
-
     await sendPasswordResetEmail(user.firstName, email, resetLink)
 
     return 'Лист для відновлення паролю відправлено на пошту.'
@@ -31,25 +28,30 @@ class UserService {
     try {
       decoded = jwt.verify(token, config.JWT_SECRET) as { email: string }
     } catch (err) {
-      throw new Error('Недійсний або протермінований токен.')
+      const error: any = new Error('Недійсний або протермінований токен.')
+      error.status = 401
+      throw error
     }
 
     const redisEmail = await redis.get(token)
     if (!redisEmail || redisEmail !== decoded.email) {
-      throw new Error('Токен недійсний або вже використаний')
+      const error: any = new Error('Токен недійсний або вже використаний')
+      error.status = 400
+      throw error
     }
+
     await redis.del(token)
 
     const user = await prisma.user.findUnique({
       where: { email: decoded.email }
     })
-
     if (!user) {
-      throw new Error('Користувач не зареєстрований.')
+      const error: any = new Error('Користувач не зареєстрований.')
+      error.status = 404
+      throw error
     }
 
     const hashedPassword = await bcrypt.hash(password, 10)
-
     await prisma.user.update({
       where: { id: user.id },
       data: { password: hashedPassword }
@@ -61,11 +63,15 @@ class UserService {
   async deleteByEmail(email: string) {
     const user = await prisma.user.findUnique({ where: { email } })
     if (!user) {
-      throw new Error('Користувач не зареєстрований.')
+      const error: any = new Error('Користувач не зареєстрований.')
+      error.status = 404
+      throw error
     }
+
     await prisma.user.delete({ where: { email: email } })
     return `Користувач ${email} успішно  видалений`
   }
+
   async getAllUsers(): Promise<
     { id: number; firstName: string; lastName: string }[]
   > {
@@ -92,18 +98,26 @@ class UserService {
 
   async getUserById(id: number): Promise<User> {
     const user = await prisma.user.findUnique({
-      where: { id: id },
+      where: { id },
       include: {
         timeZone: true,
         roles: { include: { role: true } },
-        skills: { include: { skill: true } },
+        skills: {
+          include: {
+            skill: {
+              select: {
+                id: true,
+                name: true
+              }
+            }
+          }
+        },
         projects: { include: { project: true } }
       }
     })
 
     if (!user) {
       const error: any = new Error('Користувача не знайдено.')
-      console.log(error)
       error.status = 404
       throw error
     }
@@ -131,9 +145,70 @@ class UserService {
     }
   }
 
+  async getCurrentUser(token: string) {
+    try {
+      if (!token || typeof token !== 'string') {
+        throw Object.assign(
+          new Error('Токен не передано або має неправильний формат.'),
+          { status: 400 }
+        )
+      }
+
+      const decoded = jwt.verify(token, config.JWT_SECRET) as {
+        userId?: number | string
+        id?: number | string
+      }
+
+      const userIdRaw = decoded.userId ?? decoded.id
+      const userId = Number(userIdRaw)
+
+      if (!Number.isInteger(userId) || isNaN(userId)) {
+        throw Object.assign(new Error('ID користувача має бути числом.'), {
+          status: 400
+        })
+      }
+
+      const user = await prisma.user.findUnique({
+        where: { id: userId },
+        select: {
+          id: true,
+          firstName: true,
+          lastName: true,
+          userPhoto: true,
+          isAdmin: true
+        }
+      })
+
+      if (!user) {
+        throw Object.assign(new Error('Користувача не знайдено.'), {
+          status: 404
+        })
+      }
+
+      return {
+        id: user.id,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        userPhoto: user.userPhoto || '',
+        isAdmin: user.isAdmin
+      }
+    } catch (error: any) {
+      if (error.name === 'TokenExpiredError') {
+        throw Object.assign(new Error('Токен прострочений.'), { status: 401 })
+      }
+
+      if (error.name === 'JsonWebTokenError') {
+        throw Object.assign(new Error('Недійсний токен.'), { status: 401 })
+      }
+
+      throw Object.assign(new Error('Помилка обробки токена.'), { status: 401 })
+    }
+  }
+
   async deleteAll() {
     await prisma.user.deleteMany({})
     return 'Всі користувачі успішно видалені'
   }
 }
+
 export default UserService

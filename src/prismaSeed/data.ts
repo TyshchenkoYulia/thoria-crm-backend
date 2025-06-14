@@ -36,6 +36,50 @@ export const POSITIONS = [
   'Finance Manager'
 ]
 
+export enum ProjectStatus {
+  'unstaffed',
+  'staffed',
+  'blocked',
+  'frozen',
+  'completed'
+}
+
+export enum CategoryPosition {
+  Development = 'Development',
+  Management = 'Management',
+  Design = 'Design',
+  Marketing = 'Marketing',
+  Others = 'Others'
+}
+
+export enum LinkName {
+  Slack = 'Slack',
+  Telegram = 'Telegram',
+  Microsoft_Teams = 'Microsoft Teams',
+  Discord = 'Discord',
+  Notion = 'Notion',
+  Confluence = 'Confluence',
+  Google_Docs = 'Google Docs',
+  Markdown = 'Markdown',
+  GitHub = 'GitHub',
+  GitLab = 'GitLab',
+  Bitbucket = 'Bitbucket',
+  Azure_DevOps_Repos = 'Azure DevOps Repos',
+  Figma = 'Figma',
+  Adobe_XD = 'Adobe XD',
+  Zeplin = 'Zeplin',
+  InVision = 'InVision',
+  Sketch = 'Sketch',
+  Jira = 'Jira',
+  Trello = 'Trello',
+  ClickUp = 'ClickUp',
+  Asana = 'Asana',
+  TestRail = 'TestRail',
+  Selenium = 'Selenium',
+  Postman = 'Postman',
+  JMeter = 'JMeter'
+}
+
 export const SKILLS = [
   'Python',
   'Java',
@@ -173,6 +217,31 @@ export const POSITIONS_DEVELOPMENT = [
   'Software Architect'
 ]
 
+export const POSITIONS_MANAGEMENT = [
+  'Project Manager',
+  'Product Manager',
+  'Scrum Master',
+  'Business Analyst'
+]
+
+export const POSITIONS_DESIGN = ['UI/UX Designer', 'Graphic Designer']
+
+export const POSITIONS_MARKETING = [
+  'Sales Manager',
+  'Marketing Manager',
+  'SEO Specialist',
+  'SMM Manager',
+  'Affiliate Manager',
+  'Account Manager'
+]
+
+export const POSITIONS_OTHERS = [
+  'Legal Counsel',
+  'Finance Manager',
+  'Technical Writer',
+  'HR Manage'
+]
+
 export const TIMEZONES = [
   '(UTC-12:00) Міжнародна лінія зміни дат (захід)',
   '(UTC-11:00) Самоа, Американське Самоа',
@@ -202,29 +271,4 @@ export const TIMEZONES = [
   '(UTC+11:00) Соломонові острови, Вануату',
   '(UTC+12:00) Новозеландський час (NZST)',
   '(UTC+13:00) Тонга, Самоа'
-]
-
-export const POSITIONS_MANAGEMENT = [
-  'Project Manager',
-  'Product Manager',
-  'Scrum Master',
-  'Business Analyst'
-]
-
-export const POSITIONS_DESIGN = ['UI/UX Designer', 'Graphic Designer']
-
-export const POSITIONS_MARKETING = [
-  'Sales Manager',
-  'Marketing Manager',
-  'SEO Specialist',
-  'SMM Manager',
-  'Affiliate Manager',
-  'Account Manager'
-]
-
-export const POSITIONS_OTHERS = [
-  'Legal Counsel',
-  'Finance Manager',
-  'Technical Writer',
-  'HR Manage'
 ]

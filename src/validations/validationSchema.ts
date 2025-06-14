@@ -35,3 +35,11 @@ export const passwordResetSchema = Joi.object({
     'string.pattern.base': 'Пароль повинен містити мінімум 6 символів.'
   })
 })
+
+export const validateTokenSchema = Joi.object({
+  token: Joi.string().required().messages({
+    'string.base': 'Токен повинен бути рядком.',
+    'string.empty': 'Токен не може бути порожнім.',
+    'any.required': 'Токен обовʼязковий.'
+  })
+})

@@ -144,7 +144,7 @@ describe('UserService', () => {
       expect(prisma.user.delete).toHaveBeenCalledWith({
         where: { email: mockUser.email }
       })
-      expect(result).toBe(`Користувач ${mockUser.email} успішно  видалений`)
+      expect(result).toBe(`Користувач ${mockUser.email} успішно видалений`)
     })
 
     it('кидає помилку, якщо користувача не знайдено', async () => {

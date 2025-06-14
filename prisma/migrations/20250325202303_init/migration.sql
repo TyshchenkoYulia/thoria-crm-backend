@@ -2,10 +2,41 @@
 CREATE TYPE "ProjectStatus" AS ENUM ('unstaffed', 'staffed', 'blocked', 'frozen', 'completed');
 
 -- CreateEnum
-CREATE TYPE "CategoryEnum" AS ENUM ('DEVELOPMENT', 'MANAGEMENT', 'DESIGN', 'MARKETING', 'OTHERS');
+CREATE TYPE "CategoryPosition" AS ENUM ('Development', 'Management', 'Design', 'Marketing', 'Others');
+  
+  -- CreateEnum
+CREATE TYPE "target" AS ENUM ('TRAINEE', 'MENTOR', 'PARTNER');
+
 
 -- CreateEnum
-CREATE TYPE "target" AS ENUM ('TRAINEE', 'MENTOR', 'PARTNER');
+CREATE TYPE "LinkName" AS ENUM (
+  'Slack',
+  'Telegram',
+  'Microsoft Teams',
+  'Discord',
+  'Notion',
+  'Confluence',
+  'Google Docs',
+  'Markdown',
+  'GitHub',
+  'GitLab',
+  'Bitbucket',
+  'Azure DevOps Repos',
+  'Figma',
+  'Adobe XD',
+  'Zeplin',
+  'InVision',
+  'Sketch',
+  'Jira',
+  'Trello',
+  'ClickUp',
+  'Asana',
+  'TestRail',
+  'Selenium',
+  'Postman',
+  'JMeter'
+);
+
 
 CREATE TABLE "role_register" (
     "id" INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -49,14 +80,17 @@ CREATE TABLE "sectors" (
 );
 
 CREATE TABLE "positions" (
-    "id" INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    "position_name" VARCHAR(100) NOT NULL,
-    "category" "CategoryEnum"
-);
+  "id" INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  "category" "CategoryPosition" NOT NULL,
+  "position_name" VARCHAR NOT NULL UNIQUE,
+  "position_total" INT NOT NULL DEFAULT 1,
+  "position_current" INT NOT NULL DEFAULT 0
+  );
 
 CREATE TABLE skills (
   "id" INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  "skill_name" VARCHAR(100) UNIQUE NOT NULL
+  "skill_name" VARCHAR(100) UNIQUE NOT NULL,
+  "category" "CategoryPosition"
 );
 
 CREATE TABLE "stakeholders" (
@@ -64,8 +98,8 @@ CREATE TABLE "stakeholders" (
     "stakeholder_email" VARCHAR(100) NOT NULL,
     "stakeholder_first_name" VARCHAR(100) NOT NULL,
     "stakeholder_last_name" VARCHAR(100) NOT NULL,
-    "stakeholder_phone" VARCHAR(20) NOT NULL,
-    "stakeholder_photo" VARCHAR(255) NOT NULL
+    "stakeholder_phone" VARCHAR(20) NOT NULL
+   
 );
 
 CREATE TABLE projects (
@@ -74,7 +108,7 @@ CREATE TABLE projects (
   "project_photo" VARCHAR(100),
   "short_description" VARCHAR(100),
   "description" TEXT,
-  "goals" TEXT NOT NULL,
+  "goals" TEXT[] NOT NULL,
   "project_start_date" TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   "deadline" TIMESTAMP,
   "project_status" "ProjectStatus" NOT NULL,
@@ -151,9 +185,16 @@ CREATE TABLE "_ProjectToSkill" (
   "skill_id" INTEGER NOT NULL,
   CONSTRAINT "_ProjectToSkill_pkey" PRIMARY KEY ("project_id", "skill_id")
 );
-
 ALTER TABLE "_ProjectToSkill" ADD CONSTRAINT "_ProjectToSkill_project_id_fkey" FOREIGN KEY ("project_id") REFERENCES "projects"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "_ProjectToSkill" ADD CONSTRAINT "_ProjectToSkill_skill_id_fkey" FOREIGN KEY ("skill_id") REFERENCES "skills"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+CREATE TABLE position_skills (
+  "position_id" INTEGER NOT NULL,
+  "skill_id" INTEGER NOT NULL,
+  CONSTRAINT "position_skills" PRIMARY KEY ("position_id", "skill_id"),
+  FOREIGN KEY ("position_id") REFERENCES "positions"("id") ON DELETE CASCADE,
+  FOREIGN KEY ("skill_id") REFERENCES "skills"("id") ON DELETE CASCADE
+);
 
 CREATE TABLE "_SkillToUser" (
   "skill_id" INTEGER NOT NULL,
@@ -192,6 +233,19 @@ CREATE TABLE "activity_log" (
   "user_id" INTEGER NOT NULL,
   CONSTRAINT "fk_activity_log_user" FOREIGN KEY ("user_id") REFERENCES "users"("id")
 );
+
+CREATE TABLE project_links (
+  "id" INTEGER NOT NULL PRIMARY KEY,
+  "url" TEXT NOT NULL,
+  "name" "LinkName" NOT NULL,
+  "project_id" INTEGER NOT NULL,
+  "is_main" BOOLEAN, 
+  "comment"    VARCHAR(100),
+  CONSTRAINT "fk_project" FOREIGN KEY ("project_id") REFERENCES "projects"("id")
+);
+
+-- CreateIndex
+CREATE INDEX idx_project_link_category ON "project_links" ("name");
 
 -- CreateIndex
 CREATE INDEX "projects_project_name_idx" ON "projects"("project_name");
@@ -237,4 +291,3 @@ CREATE INDEX "_SkillToUser_user_id_idx" ON "_SkillToUser"("user_id");
 
 -- CreateIndex
 CREATE INDEX "_RoleRegisterToUser_user_id_idx" ON "_RoleRegisterToUser"("user_id");
-

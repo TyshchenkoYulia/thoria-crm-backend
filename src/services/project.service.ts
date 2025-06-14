@@ -2,8 +2,11 @@
 
 import prisma from '../config/prismaClient'
 import { GetProjectsParams } from '../types/dto/GetProjectsParamsDto'
+import { ProjectId, StakeholderShort, User } from '../types/dto/ProjectIdDto'
+import ProjectLinkService from '../services/projectLink.service'
 
 class ProjectService {
+  private projectLinkService = new ProjectLinkService()
   async getProjects({
     filters,
     q,
@@ -130,6 +133,61 @@ class ProjectService {
       throw new Error('Помилка отримання відфільтрованих проєктів!')
     }
   }
+  async getProjectById(id: number): Promise<Partial<ProjectId>> {
+    const project = await prisma.project.findUnique({
+      where: { id },
+      include: {
+        sector: true,
+        stakeholders: {
+          include: { stakeholder: true }
+        },
+        userProjects: {
+          include: { user: true }
+        }
+      }
+    })
+
+    if (!project) {
+      throw new Error('Проєкт не знайдено.')
+    }
+
+    const stakeholders: StakeholderShort[] = project.stakeholders.map(
+      (s: any) => ({
+        id: s.stakeholder.id,
+        firstName: s.stakeholder.firstName,
+        lastName: s.stakeholder.lastName
+      })
+    )
+
+    const users: User[] = project.userProjects.map((us: any) => ({
+      id: us.user.id,
+      firstName: us.user.firstName,
+      lastName: us.user.lastName
+    }))
+
+    return {
+      id: project.id,
+      name: project.name,
+      photo: project.photo,
+      shortDescription: project.shortDescription,
+      description: project.description,
+      goals: project.goals,
+      projectStartDate: project.projectStartDate,
+      deadline: project.deadline,
+      projectStatus: project.projectStatus,
+      sector: {
+        id: project.sector.id,
+        name: project.sector.name
+      },
+      user: users,
+      links: await this.projectLinkService.getLinks(project.id),
+      stakeholders: stakeholders
+      // users:await this.userService.getLinks(project.id),
+      // positions:await this.positionsService.getLinks(project.id),
+      //stakeholders:await this.stakeholdersService.getLinks(project.id),
+    }
+  }
+
   async deleteProjectById(id: number) {
     try {
       const existingProject = await prisma.project.findUnique({ where: { id } })

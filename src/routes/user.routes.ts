@@ -2,7 +2,8 @@ import express from 'express'
 import UserController from '../controllers/user.controller'
 import {
   validateCheckEmailBody,
-  validatePasswordResetBody
+  validatePasswordResetBody,
+  validateTokenBody
 } from '../middlewares/validateBody'
 import UserService from '../services/user.service'
 
@@ -26,7 +27,8 @@ router.post(
   userController.deleteByEmail
 )
 
-router.get('/', userController.getAllUsers)
+router.get('/current', validateTokenBody, userController.currentUser)
 router.get('/:id', userController.getUserById)
+router.get('/', userController.getAllUsers)
 
 export default router

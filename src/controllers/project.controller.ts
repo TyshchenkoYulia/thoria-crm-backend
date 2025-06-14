@@ -45,6 +45,15 @@ class ProjectController {
       next(error)
     }
   }
+  getProjectById = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const id = parseInt(req.params.id)
+      const project = await this.projectService.getProjectById(id)
+      res.status(200).json({ project })
+    } catch (error) {
+      next(error)
+    }
+  }
 
   deleteProject = async (req: Request, res: Response, next: NextFunction) => {
     try {
