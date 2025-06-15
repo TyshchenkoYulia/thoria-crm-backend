@@ -131,7 +131,7 @@ CREATE TABLE demos (
   CONSTRAINT "demos_pkey" PRIMARY KEY ("id")
 );
 
-ALTER TABLE "demos" ADD CONSTRAINT "fk_demos_project" FOREIGN KEY ("project_id") REFERENCES "projects"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "demos" ADD CONSTRAINT "fk_demos_project" FOREIGN KEY ("project_id") REFERENCES "projects"("id") ON DELETE ON UPDATE CASCADE;
 
 CREATE TABLE "reviews" (
     "id" INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -141,8 +141,8 @@ CREATE TABLE "reviews" (
     CONSTRAINT "reviews_pkey" PRIMARY KEY ("id")
 );
 
-ALTER TABLE "reviews" ADD CONSTRAINT "authorId_fkey" FOREIGN KEY ("authorId") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
-ALTER TABLE "reviews" ADD CONSTRAINT "reviewedUserId_fkey" FOREIGN KEY ("reviewedUserId") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "reviews" ADD CONSTRAINT "authorId_fkey" FOREIGN KEY ("authorId") REFERENCES "users"("id") ON DELETE ON UPDATE CASCADE;
+ALTER TABLE "reviews" ADD CONSTRAINT "reviewedUserId_fkey" FOREIGN KEY ("reviewedUserId") REFERENCES "users"("id") ON DELETE ON UPDATE CASCADE;
 
 CREATE TABLE "_UserProject" (
     "user_id" INTEGER NOT NULL,
@@ -150,8 +150,8 @@ CREATE TABLE "_UserProject" (
     CONSTRAINT "_UserProject_pkey" PRIMARY KEY ("user_id", "project_id")
 );
 
-ALTER TABLE "_UserProject" ADD CONSTRAINT "_UserProject_user_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
-ALTER TABLE "_UserProject" ADD CONSTRAINT "_UserProject_project_fkey" FOREIGN KEY ("project_id") REFERENCES "projects"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "_UserProject" ADD CONSTRAINT "_UserProject_user_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE ON UPDATE CASCADE;
+ALTER TABLE "_UserProject" ADD CONSTRAINT "_UserProject_project_fkey" FOREIGN KEY ("project_id") REFERENCES "projects"("id") ON DELETE ON UPDATE CASCADE;
 
 CREATE TABLE project_position (
   "project_id" INTEGER NOT NULL,
@@ -159,8 +159,8 @@ CREATE TABLE project_position (
   CONSTRAINT "project_position_pkey" PRIMARY KEY ("project_id", "position_id")
 );
 
-ALTER TABLE "project_position" ADD CONSTRAINT "project_position_project_fkey" FOREIGN KEY ("project_id") REFERENCES "projects"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
-ALTER TABLE "project_position" ADD CONSTRAINT "project_position_position_fkey" FOREIGN KEY ("position_id") REFERENCES "positions"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "project_position" ADD CONSTRAINT "project_position_project_fkey" FOREIGN KEY ("project_id") REFERENCES "projects"("id") ON DELETE ON UPDATE CASCADE;
+ALTER TABLE "project_position" ADD CONSTRAINT "project_position_position_fkey" FOREIGN KEY ("position_id") REFERENCES "positions"("id") ON DELETE ON UPDATE CASCADE;
 
 CREATE TABLE "_DemoToUser" (
     "demo_id" INTEGER NOT NULL,

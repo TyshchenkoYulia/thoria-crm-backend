@@ -15,7 +15,7 @@ model Demo {
   meetingLink  String   @map("meeting_link")
   projectId    Int      @map("project_id")
 
-  demoProject  Project  @relation(fields: [projectId], references: [id])
+  demoProject  Project  @relation(fields: [projectId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   users        DemoToUser[]
 
   @@map("demos")
@@ -69,7 +69,7 @@ model ProjectLink {
   isMain    Boolean      @map("is_main")
   comment    String?       @db.VarChar(100)
   projectId Int          @map("project_id")
-  project   Project      @relation(fields: [projectId], references: [id], name: "ProjectToLinks") 
+  project   Project      @relation(fields: [projectId], references: [id], name: "ProjectToLinks", onDelete: Cascade, onUpdate: Cascade) 
 
   @@map("project_links")
 }
