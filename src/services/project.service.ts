@@ -133,6 +133,7 @@ class ProjectService {
       throw new Error('Помилка отримання відфільтрованих проєктів!')
     }
   }
+
   async getProjectById(id: number): Promise<Partial<ProjectId>> {
     const project = await prisma.project.findUnique({
       where: { id },

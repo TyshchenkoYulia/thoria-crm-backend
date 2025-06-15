@@ -9,14 +9,21 @@ export const validateRequestProjects = (
   return (req: Request, res: Response, next: NextFunction): void => {
     const data = req[source]
 
-    const { error, value } = schema.validate(data, { abortEarly: false })
+    const { error, value } = schema.validate(data, {
+      abortEarly: false,
+      convert: true
+    })
 
     if (error) {
       const messages = error.details.map((d) => d.message)
+      // res
+      //   .status(400)
+      //   .json({ message: 'Validation error/////////', errors: messages })
+      // return
       return next(new ValidationError(messages))
     }
 
-    // Перезаписуємо дані з приведеними типами
+    // Оновлюємо дані з приведеними типами
     req[source] = value
 
     next()

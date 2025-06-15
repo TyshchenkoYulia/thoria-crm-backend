@@ -21,17 +21,22 @@ class ProjectController {
       const { page, per_page, sort_date, q, filter_status, filter_role } =
         req.query as any
 
+      // const filters = {
+      //   status: Array.isArray(filter_status)
+      //     ? filter_status
+      //     : filter_status
+      //       ? [filter_status]
+      //       : ['any'],
+      //   role: Array.isArray(filter_role)
+      //     ? filter_role
+      //     : filter_role
+      //       ? [filter_role]
+      //       : ['any']
+      // }
+
       const filters = {
-        status: Array.isArray(filter_status)
-          ? filter_status
-          : filter_status
-            ? [filter_status]
-            : ['any'],
-        role: Array.isArray(filter_role)
-          ? filter_role
-          : filter_role
-            ? [filter_role]
-            : ['any']
+        status: filter_status || ['any'],
+        role: filter_role || ['any']
       }
 
       const projects = await this.projectService.getProjects({
@@ -55,6 +60,7 @@ class ProjectController {
       next(error)
     }
   }
+
   getProjectById = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const id = parseInt(req.params.id)
