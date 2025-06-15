@@ -18,6 +18,7 @@ export interface Stakeholders extends StakeholderShort {
 export interface Skill {
   id: number
   name: string
+  category: CategoryPosition
 }
 type CountPosition = {
   current: number // скільки вже зайнято
@@ -26,9 +27,9 @@ type CountPosition = {
 export interface Position {
   id: number
   category: CategoryPosition
-  position: string
+  name: string
   countRole: CountPosition
-  //skills: Skill[]
+  skills: Skill[]
 }
 
 export interface Link {

@@ -119,7 +119,7 @@ CREATE TABLE projects (
 ALTER TABLE "projects" 
   ADD CONSTRAINT "projects_sector_id_fkey" 
   FOREIGN KEY ("sector_id") REFERENCES "sectors"("id") 
-  ON DELETE RESTRICT ON UPDATE CASCADE;
+  ON DELETE ON UPDATE CASCADE;
 
 
 CREATE TABLE demos (
@@ -150,8 +150,8 @@ CREATE TABLE "_UserProject" (
     CONSTRAINT "_UserProject_pkey" PRIMARY KEY ("user_id", "project_id")
 );
 
-ALTER TABLE "_UserProject" ADD CONSTRAINT "_UserProject_user_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE ON UPDATE CASCADE;
-ALTER TABLE "_UserProject" ADD CONSTRAINT "_UserProject_project_fkey" FOREIGN KEY ("project_id") REFERENCES "projects"("id") ON DELETE ON UPDATE CASCADE;
+ALTER TABLE "project_position" DROP CONSTRAINT IF EXISTS "project_position_project_fkey";
+ALTER TABLE "project_position" ADD CONSTRAINT "project_position_project_fkey" FOREIGN KEY ("project_id") REFERENCES "projects"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 CREATE TABLE project_position (
   "project_id" INTEGER NOT NULL,
@@ -168,8 +168,8 @@ CREATE TABLE "_DemoToUser" (
     CONSTRAINT "_DemoToUser_pkey" PRIMARY KEY ("demo_id", "user_id")
 );
 
-ALTER TABLE "_DemoToUser" ADD CONSTRAINT "_DemoToUser_demo_id_fkey" FOREIGN KEY ("demo_id") REFERENCES "demos"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-ALTER TABLE "_DemoToUser" ADD CONSTRAINT "_DemoToUser_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "demos" DROP CONSTRAINT IF EXISTS "fk_demos_project";
+ALTER TABLE "demos" ADD CONSTRAINT "fk_demos_project" FOREIGN KEY ("project_id") REFERENCES "projects"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 CREATE TABLE "_ProjectToStakeholder" (
   "project_id" INTEGER NOT NULL,
@@ -177,16 +177,16 @@ CREATE TABLE "_ProjectToStakeholder" (
   CONSTRAINT "_ProjectToStakeholder_pkey" PRIMARY KEY ("project_id", "stakeholder_id")
 );
 
+ALTER TABLE "_ProjectToStakeholder" DROP CONSTRAINT IF EXISTS "_ProjectToStakeholder_project_id_fkey";
 ALTER TABLE "_ProjectToStakeholder" ADD CONSTRAINT "_ProjectToStakeholder_project_id_fkey" FOREIGN KEY ("project_id") REFERENCES "projects"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-ALTER TABLE "_ProjectToStakeholder" ADD CONSTRAINT "_ProjectToStakeholder_stakeholder_id_fkey" FOREIGN KEY ("stakeholder_id") REFERENCES "stakeholders"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 CREATE TABLE "_ProjectToSkill" (
   "project_id" INTEGER NOT NULL,
   "skill_id" INTEGER NOT NULL,
   CONSTRAINT "_ProjectToSkill_pkey" PRIMARY KEY ("project_id", "skill_id")
 );
+ALTER TABLE "_ProjectToSkill" DROP CONSTRAINT IF EXISTS "_ProjectToSkill_project_id_fkey";
 ALTER TABLE "_ProjectToSkill" ADD CONSTRAINT "_ProjectToSkill_project_id_fkey" FOREIGN KEY ("project_id") REFERENCES "projects"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-ALTER TABLE "_ProjectToSkill" ADD CONSTRAINT "_ProjectToSkill_skill_id_fkey" FOREIGN KEY ("skill_id") REFERENCES "skills"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 CREATE TABLE position_skills (
   "position_id" INTEGER NOT NULL,
@@ -202,7 +202,7 @@ CREATE TABLE "_SkillToUser" (
   CONSTRAINT "_SkillToUser_pkey" PRIMARY KEY ("skill_id", "user_id")
 );
 
-ALTER TABLE "_SkillToUser" ADD CONSTRAINT "_SkillToUser_skill_id_fkey" FOREIGN KEY ("skill_id") REFERENCES "skills"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "_SkillToUser" DROP CONSTRAINT IF EXISTS "_SkillToUser_user_id_fkey";
 ALTER TABLE "_SkillToUser" ADD CONSTRAINT "_SkillToUser_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 CREATE TABLE "_RoleRegisterToUser" (
@@ -211,7 +211,7 @@ CREATE TABLE "_RoleRegisterToUser" (
    CONSTRAINT "_RoleRegisterToUser_pkey" PRIMARY KEY ("role_id", "user_id")
 );
 
-ALTER TABLE "_RoleRegisterToUser" ADD CONSTRAINT "_RoleRegisterToUser_role_id_fkey" FOREIGN KEY ("role_id") REFERENCES "role_register"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "_RoleRegisterToUser" DROP CONSTRAINT IF EXISTS "_RoleRegisterToUser_user_id_fkey";
 ALTER TABLE "_RoleRegisterToUser" ADD CONSTRAINT "_RoleRegisterToUser_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 CREATE TABLE "_UserPosition" (
@@ -220,8 +220,8 @@ CREATE TABLE "_UserPosition" (
    CONSTRAINT "_UserPosition_pkey" PRIMARY KEY ("user_id", "position_id")
 );
 
+ALTER TABLE "_UserPosition" DROP CONSTRAINT IF EXISTS "_UserPosition_user_id_fkey";
 ALTER TABLE "_UserPosition" ADD CONSTRAINT "_UserPosition_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-ALTER TABLE "_UserPosition" ADD CONSTRAINT "_UserPosition_position_id_fkey" FOREIGN KEY ("position_id") REFERENCES "positions"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 CREATE TABLE "activity_log" (
   "id" SERIAL PRIMARY KEY,
@@ -241,9 +241,11 @@ CREATE TABLE project_links (
   "project_id" INTEGER NOT NULL,
   "is_main" BOOLEAN, 
   "comment"    VARCHAR(100),
-  CONSTRAINT "fk_project" FOREIGN KEY ("project_id") REFERENCES "projects"("id")
 );
-
+ALTER TABLE "project_links"
+  ADD CONSTRAINT "fk_project" FOREIGN KEY ("project_id")
+  REFERENCES "projects"("id")
+  ON DELETE CASCADE;
 -- CreateIndex
 CREATE INDEX idx_project_link_category ON "project_links" ("name");
 

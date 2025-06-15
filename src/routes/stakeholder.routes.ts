@@ -8,4 +8,5 @@ const stakeholderController = new StakeholderController(
 )
 router.get('/', stakeholderController.getStakeholders)
 router.get('/:id', stakeholderController.getStakeholderById)
+
 export default router

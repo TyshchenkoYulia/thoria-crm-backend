@@ -2,7 +2,13 @@
 
 import prisma from '../config/prismaClient'
 import { GetProjectsParams } from '../types/dto/GetProjectsParamsDto'
-import { ProjectId, StakeholderShort, User } from '../types/dto/ProjectIdDto'
+import {
+  ProjectId,
+  StakeholderShort,
+  User,
+  Position
+} from '../types/dto/ProjectIdDto'
+
 import ProjectLinkService from '../services/projectLink.service'
 
 class ProjectService {
@@ -77,7 +83,7 @@ class ProjectService {
         prisma.project.count({ where: whereClause })
       ])
 
-      const formattedProjects = projects.map((project) => {
+      const formattedProjects = projects.map((project: any) => {
         let contactLink = ''
 
         // for (const linkJson of project.links) {
@@ -96,7 +102,7 @@ class ProjectService {
         //   }
         // }
 
-        const participants = project.userProjects.map((up) => ({
+        const participants = project.userProjects.map((up: any) => ({
           userId: up.user.id,
           userPhoto: up.user.userPhoto,
           userFirstName: up.user.firstName,
@@ -133,6 +139,7 @@ class ProjectService {
       throw new Error('Помилка отримання відфільтрованих проєктів!')
     }
   }
+
   async getProjectById(id: number): Promise<Partial<ProjectId>> {
     const project = await prisma.project.findUnique({
       where: { id },
@@ -143,6 +150,15 @@ class ProjectService {
         },
         userProjects: {
           include: { user: true }
+        },
+        positions: {
+          include: {
+            position: {
+              include: {
+                skills: true
+              }
+            }
+          }
         }
       }
     })
@@ -158,6 +174,16 @@ class ProjectService {
         lastName: s.stakeholder.lastName
       })
     )
+    const positions: Position[] = project.positions.map((p: any) => ({
+      id: p.position.id,
+      name: p.position.name,
+      category: p.position.category,
+      countRole: {
+        current: p.position.positionCurrent,
+        total: p.position.positionTotal
+      },
+      skills: p.position.skills
+    }))
 
     const users: User[] = project.userProjects.map((us: any) => ({
       id: us.user.id,
@@ -181,10 +207,8 @@ class ProjectService {
       },
       user: users,
       links: await this.projectLinkService.getLinks(project.id),
-      stakeholders: stakeholders
-      // users:await this.userService.getLinks(project.id),
-      // positions:await this.positionsService.getLinks(project.id),
-      //stakeholders:await this.stakeholdersService.getLinks(project.id),
+      stakeholders: stakeholders,
+      positions: positions
     }
   }
 
