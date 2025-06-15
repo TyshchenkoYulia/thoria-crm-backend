@@ -1,8 +1,23 @@
 import prisma from '../config/prismaClient'
 import { UserProject } from '../types/dto/UserProjectDto'
+import ApiError from '../utils/ApiError'
 
 export default class UserProjectService {
   async addUserToProject(user_id: number, project_id: number) {
+    // Перевіряємо чи існує такий юзер
+    const existing = await prisma.userProject.findUnique({
+      where: {
+        user_id_project_id: {
+          user_id,
+          project_id
+        }
+      }
+    })
+
+    if (existing) {
+      throw new ApiError(400, 'Користувач вже доданий до проєкту')
+    }
+
     const userProject = await prisma.userProject.create({
       data: { user_id, project_id }
     })
