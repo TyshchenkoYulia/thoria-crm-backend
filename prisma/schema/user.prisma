@@ -62,8 +62,8 @@ model SkillToUser {
   skillId Int @map("skill_id")
   userId  Int @map("user_id")
 
-  skill Skill @relation(fields: [skillId], references: [id])
-  user  User  @relation(fields: [userId], references: [id])
+  skill Skill @relation(fields: [skillId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
   @@id([skillId, userId])
   @@map("_SkillToUser")
@@ -91,8 +91,8 @@ model RoleRegisterToUser {
   roleId Int @map("role_id")
   userId Int @map("user_id")
 
-  role RoleRegister @relation(fields: [roleId], references: [id])
-  user User         @relation(fields: [userId], references: [id])
+  role RoleRegister @relation(fields: [roleId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  user User         @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
   @@id([roleId, userId])
   @@map("_RoleRegisterToUser")
