@@ -63,8 +63,10 @@ class UserController {
     next: NextFunction
   ): Promise<void> => {
     try {
-      const tokenRaw = req.query.token
-      const token = Array.isArray(tokenRaw) ? tokenRaw[0] : tokenRaw
+      const authHeader = req.headers['authorization'] as string
+      const tokenFromHeader = authHeader?.split(' ')[1]
+      const tokenFromQuery = req.query.token as string
+      const token = tokenFromHeader || tokenFromQuery
 
       if (!token || typeof token !== 'string') {
         res.status(400).json({ message: 'Токен обовʼязковий.' })
