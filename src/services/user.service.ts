@@ -147,13 +147,6 @@ class UserService {
 
   async getCurrentUser(token: string) {
     try {
-      if (!token || typeof token !== 'string') {
-        throw Object.assign(
-          new Error('Токен не передано або має неправильний формат.'),
-          { status: 400 }
-        )
-      }
-
       const decoded = jwt.verify(token, config.JWT_SECRET) as {
         userId?: number | string
         id?: number | string
