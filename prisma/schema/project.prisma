@@ -4,76 +4,76 @@ model Project {
   photo             String?          @map("project_photo") @db.VarChar(100)
   shortDescription  String?          @map("short_description") @db.VarChar(100)
   description       String?         @db.Text
-  goals             String[]         @db.Text
+  goals             String[]         
   projectStartDate  DateTime         @default(now()) @map("project_start_date")
   deadline          DateTime?
   projectStatus     ProjectStatus    @map("project_status")
   sectorId   Int     @map("sector_id")
   sector     Sector  @relation(fields: [sectorId], references: [id])
 
-  stakeholders ProjectToStakeholder[]
-  userProjects      UserProject[]
-  demos             Demo[]
-  positions  ProjectPosition[]
-  links             ProjectLink[] @relation("ProjectToLinks")  
-  skills  ProjectToSkill[]
+  stakeholders      ProjectToStakeholder[] @relation("ProjectToStakeholder")
+  userProjects     UserProject[]          @relation("UserProject")
+  demos             Demo[]                 @relation("ProjectToDemo")
+  positions         ProjectPosition[]      @relation("ProjectPosition")
+  links             ProjectLink[]          @relation("ProjectLink")
+  skills            ProjectToSkill[]       @relation("ProjectToSkill")
 
   @@index([name])
   @@map("projects")
 }
 
 enum ProjectStatus {
-  unstaffed 
-  staffed 
-  blocked 
-  frozen 
-  completed 
+  staffed
+  unstaffed
+  completed
+  incomplete
+  frozen
+  blocked
 }
 
+model CategoryPosition {
+  id        Int       @id @default(autoincrement())
+  name      String    @unique
+  positions Position[]
+
+@@map("category_positions")
+}
 
 model Position {
   id                  Int             @id @default(autoincrement())
-  category            CategoryPosition
   name       String          @unique  @map("position_name")
   positionTotal Int            @default(1)  @map("position_total")
   positionCurrent Int          @default(0)  @map("position_current")
+  skills            PositionSkill[]     @relation("PositionSkill")
+  users             UserPosition[]      @relation("UserPosition")
+  projects          ProjectPosition[]   @relation("ProjectPosition")
+  categoryId Int?
+  category CategoryPosition? @relation(fields: [categoryId], references: [id], onDelete: Cascade)
 
-  skills              PositionSkill[]
-  users     UserPosition[]
-  projectPositions    ProjectPosition[] 
-  @@index([category])
+  @@index([categoryId])
   @@map("positions")
 }
 
-
 model PositionSkill {
-  position_id Int
-  skill_id    Int
+  position_id Int @map("position_id")
+  skill_id    Int @map("skill_id")
 
-  position Position @relation(fields: [position_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  skill    Skill    @relation(fields: [skill_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  position Position @relation("PositionSkill", fields: [position_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  skill    Skill    @relation("PositionSkill", fields: [skill_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
   @@id([position_id, skill_id])
+  @@map("position_skills")
 }
 
 model UserPosition {
   user_id     Int @map("user_id")
   position_id Int @map("position_id")
-
-  user     User     @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  position Position @relation(fields: [position_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  user     User     @relation("UserPosition", fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  position Position @relation("UserPosition", fields: [position_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
   @@id([user_id, position_id])
    @@map("_UserPosition")
  
-}
-
-enum CategoryPosition {
-  Development 
-  Management 
-  Design 
-  Marketing 
-  Others 
 }
 
 model Sector {
@@ -90,9 +90,7 @@ model Stakeholder {
   firstName String  @map("stakeholder_first_name") @db.VarChar(100)
   lastName  String  @map("stakeholder_last_name") @db.VarChar(100)
   phone     String  @map("stakeholder_phone") @db.VarChar(20)
-
-
-  projects ProjectToStakeholder[]
+ projects   ProjectToStakeholder[] @relation("ProjectToStakeholder")
 
   @@map("stakeholders")
 }
