@@ -22,11 +22,11 @@ model User {
   growthPlan    String?  @map("growth_plan") @db.Text
   experience    String?  @db.Text
   roles RoleRegisterToUser[]
-  skills    SkillToUser[]        
-  projects UserProject[]
+  skills    SkillToUser[] @relation("SkillToUser")    
+  projects UserProject[]  @relation("UserProject") 
  
-  demos DemoToUser[]
-  positions UserPosition[]
+  demos DemoToUser[] @relation("DemoToUser") 
+  positions UserPosition[] @relation("UserPosition")  
  
   isAdmin    Boolean @default(false) @map("is_admin")
    activityLogs ActivityLog[]
@@ -50,20 +50,18 @@ enum Target {
  model Skill {
   id     Int       @id @default(autoincrement())
   name    String    @unique @map("skill_name") @db.VarChar(100)
-  category   CategoryPosition?
-  users   SkillToUser[]
-  positions          PositionSkill[]
-  projects ProjectToSkill[]
+  users     SkillToUser[]     @relation("SkillToUser")
+  positions PositionSkill[]   @relation("PositionSkill")
+  projects  ProjectToSkill[]  @relation("ProjectToSkill")
 
-  @@map("skills")
+ @@map("skills")
 }
 
 model SkillToUser {
   skillId Int @map("skill_id")
   userId  Int @map("user_id")
-
-  skill Skill @relation(fields: [skillId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  skill Skill @relation("SkillToUser", fields: [skillId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  user  User  @relation("SkillToUser", fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
   @@id([skillId, userId])
   @@map("_SkillToUser")
@@ -81,8 +79,7 @@ model TimeZone {
 model RoleRegister {
   id    Int    @id @default(autoincrement())
   name  String @unique @db.VarChar(100)
-
-  users RoleRegisterToUser[]
+ users RoleRegisterToUser[]
 
   @@map("role_register")
 }

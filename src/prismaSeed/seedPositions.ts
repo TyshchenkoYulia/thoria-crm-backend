@@ -1,4 +1,5 @@
-import { PrismaClient, CategoryPosition } from '@prisma/client'
+import { PrismaClient } from '@prisma/client'
+import { CategoryPosition } from './data'
 import runSeed from './runSeed'
 
 const prisma = new PrismaClient()
