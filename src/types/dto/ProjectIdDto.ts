@@ -1,4 +1,4 @@
-import { ProjectStatus, LinkName } from '../../config/prismaClient'
+import { ProjectStatus, LinkName } from '@prisma/client'
 
 export interface Sector {
   id: number
