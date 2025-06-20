@@ -27,7 +27,7 @@ router.post(
   userController.deleteByEmail
 )
 
-router.get('/current', validateTokenBody, userController.currentUser)
+router.get('/current', userController.currentUser)
 router.get('/:id', userController.getUserById)
 router.get('/', userController.getAllUsers)
 
