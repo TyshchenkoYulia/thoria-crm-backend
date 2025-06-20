@@ -2,7 +2,7 @@ import prisma from '../config/prismaClient'
 
 class PositionService {
   async getAllPositions() {
-    return await prisma.position.findMany({
+    const positions = await prisma.position.findMany({
       include: {
         category: true,
         skills: {
@@ -12,12 +12,18 @@ class PositionService {
         }
       }
     })
+
+    return positions.map((position) => ({
+      ...position,
+      skills: position.skills.map((skill) => skill.skill)
+    }))
   }
 
   async getPositionById(id: number) {
-    return await prisma.position.findUnique({
+    const position = await prisma.position.findUnique({
       where: { id },
       include: {
+        category: true,
         skills: {
           include: {
             skill: true
@@ -25,6 +31,15 @@ class PositionService {
         }
       }
     })
+
+    if (!position) {
+      throw new Error('Position not found')
+    }
+
+    return {
+      ...position,
+      skills: position.skills.map((skill) => skill.skill)
+    }
   }
 
   async createPositionWithSkills(positionData: {
