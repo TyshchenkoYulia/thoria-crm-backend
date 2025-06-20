@@ -1,4 +1,4 @@
-import { ProjectStatus, LinkName, CategoryPosition } from '@prisma/client'
+import { ProjectStatus, LinkName } from '../../config/prismaClient'
 
 export interface Sector {
   id: number
@@ -18,7 +18,7 @@ export interface Stakeholders extends StakeholderShort {
 export interface Skill {
   id: number
   name: string
-  category: CategoryPosition
+  category: string
 }
 type CountPosition = {
   current: number // скільки вже зайнято
@@ -26,7 +26,7 @@ type CountPosition = {
 }
 export interface Position {
   id: number
-  category: CategoryPosition
+  category: string
   name: string
   countRole: CountPosition
   skills: Skill[]
@@ -73,5 +73,5 @@ export interface ProjectId {
   positions: Position[]
   //demos: Demo[]
   links: Link[]
-  //skills: Skill[]
+  skills: Skill[]
 }

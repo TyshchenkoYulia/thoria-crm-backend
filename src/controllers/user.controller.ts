@@ -63,12 +63,18 @@ class UserController {
     next: NextFunction
   ): Promise<void> => {
     try {
-      const authHeader = req.headers['authorization'] as string
-      const tokenFromHeader = authHeader?.split(' ')[1]
-      const tokenFromQuery = req.query.token as string
+      const authHeader = req.headers['authorization']
+
+      const tokenFromHeader =
+        typeof authHeader === 'string' && authHeader.startsWith('Bearer ')
+          ? authHeader.split(' ')[1]
+          : undefined
+
+      const tokenFromQuery = req.query.token as string | undefined
+
       const token = tokenFromHeader || tokenFromQuery
 
-      if (!token || typeof token !== 'string') {
+      if (!token) {
         res.status(400).json({ message: 'Токен обовʼязковий.' })
         return
       }

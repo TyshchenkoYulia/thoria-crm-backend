@@ -22,6 +22,7 @@ export const validateRequest =
 
     next()
   }
+
 import {
   checkEmailSchema,
   loginSchema,
