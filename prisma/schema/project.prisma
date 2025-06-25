@@ -47,7 +47,7 @@ model Position {
   skills            PositionSkill[]     @relation("PositionSkill")
   users             UserPosition[]      @relation("UserPosition")
   projects          ProjectPosition[]   @relation("ProjectPosition")
-  categoryId Int?
+  categoryId Int?                       @map("category_id")
   category CategoryPosition? @relation(fields: [categoryId], references: [id], onDelete: Cascade)
 
   @@index([categoryId])
