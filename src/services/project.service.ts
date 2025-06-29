@@ -7,12 +7,43 @@ import {
   User,
   Position
 } from '../types/dto/ProjectIdDto'
-
 import ProjectLinkService from '../services/projectLink.service'
 import ApiError from '../utils/ApiError'
+import { CreateProjectDto } from '../types/dto/CreateProjectDto'
 
 class ProjectService {
   private projectLinkService = new ProjectLinkService()
+
+  async createProject(project: CreateProjectDto) {
+    try {
+      const newProject = await prisma.project.create({
+        data: {
+          name: project.name,
+          photo: project.photo,
+          shortDescription: project.shortDescription,
+          description: project.description,
+          goals: project.goals,
+          projectStartDate: project.projectStartDate || new Date(),
+          deadline: project.deadline,
+          projectStatus: project.projectStatus as any,
+          sectorId: project.sectorId,
+          stakeholders: project.stakeholderIds?.length
+            ? {
+                create: project.stakeholderIds.map((id) => ({
+                  stakeholder: { connect: { id } }
+                }))
+              }
+            : undefined
+        }
+      })
+
+      return newProject
+    } catch (error) {
+      console.error('Помилка створення проєкту:', error)
+      throw new ApiError(400, 'Не вдалося створити проєкт')
+    }
+  }
+
   async getProjects({
     filters,
     q,

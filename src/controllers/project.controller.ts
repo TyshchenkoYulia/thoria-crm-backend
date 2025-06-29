@@ -5,6 +5,7 @@ import { getProjectsSchema } from '../types/validators/GetProjectsValidator'
 import { validateRequestProjects } from '../middlewares/validateRequest'
 import { deleteProjectSchema } from '../types/validators/DeleteProjectValidator'
 import ApiError from '../utils/ApiError'
+import { createProjectSchema } from '../types/validators/CreateProjectValidator'
 
 class ProjectController {
   constructor(private projectService: ProjectService) {}
@@ -14,6 +15,19 @@ class ProjectController {
     deleteProjectSchema,
     'params'
   )
+  createProjectValidation = validateRequestProjects(createProjectSchema, 'body')
+
+  createProject = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const newProject = await this.projectService.createProject(req.body)
+      res
+        .status(201)
+        .json({ message: 'Проєкт успішно створено', project: newProject })
+    } catch (error) {
+      console.error(error)
+      next(error)
+    }
+  }
 
   getProjects = async (req: Request, res: Response, next: NextFunction) => {
     try {
@@ -67,6 +81,7 @@ class ProjectController {
       const project = await this.projectService.getProjectById(id)
       res.status(200).json({ project })
     } catch (error) {
+      console.error(error)
       next(error)
     }
   }
