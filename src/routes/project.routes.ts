@@ -9,17 +9,28 @@ const router = express.Router()
 const projectService = new ProjectService()
 const projectController = new ProjectController(projectService)
 
-//router.get('/', projectController.getProjects)
+router.post(
+  '/',
+  projectController.createProjectValidation,
+  projectController.createProject
+)
+router.put(
+  '/:id',
+  projectController.updateProjectValidation,
+  projectController.updateProject
+)
 router.get(
   '/',
   projectController.getProjectsValidation,
   projectController.getProjects
 )
-router.get('/:id', projectController.getProjectById)
+router.get(
+  '/:id',
+  projectController.getProjectByIdValidation,
+  projectController.getProjectById
+)
 router.use('/:id/links', projectLinkRoutes)
 router.use('/:id/stakeholders', stakeholderRoutes)
-//router.delete('/:id', projectController.deleteProject)
-
 router.delete(
   '/:id',
   projectController.deleteProjectValidation,
