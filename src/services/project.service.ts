@@ -44,6 +44,49 @@ class ProjectService {
     }
   }
 
+  async updateProject(id: number, project: Partial<CreateProjectDto>) {
+    try {
+      const updatedProject = await prisma.project.update({
+        where: { id },
+        data: {
+          ...(project.name !== undefined && { name: project.name }),
+          ...(project.photo !== undefined && { photo: project.photo }),
+          ...(project.shortDescription !== undefined && {
+            shortDescription: project.shortDescription
+          }),
+          ...(project.description !== undefined && {
+            description: project.description
+          }),
+          ...(project.goals !== undefined && { goals: project.goals }),
+          ...(project.projectStartDate !== undefined && {
+            projectStartDate: project.projectStartDate
+          }),
+          ...(project.deadline !== undefined && { deadline: project.deadline }),
+          ...(project.projectStatus !== undefined && {
+            projectStatus: project.projectStatus as any
+          }),
+          ...(project.sectorId !== undefined && { sectorId: project.sectorId }),
+          // Оновлення стейкхолдерів
+          ...(project.stakeholderIds !== undefined
+            ? {
+                stakeholders: {
+                  deleteMany: {}, // видаляємо старі зв’язки
+                  create: project.stakeholderIds.map((stakeholderId) => ({
+                    stakeholderId
+                  }))
+                }
+              }
+            : {})
+        }
+      })
+
+      return updatedProject
+    } catch (error) {
+      console.error('Помилка оновлення проєкту:', error)
+      throw new ApiError(400, 'Не вдалося оновити проєкт')
+    }
+  }
+
   async getProjects({
     filters,
     q,

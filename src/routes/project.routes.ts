@@ -14,6 +14,11 @@ router.post(
   projectController.createProjectValidation,
   projectController.createProject
 )
+router.put(
+  '/:id',
+  projectController.updateProjectValidation,
+  projectController.updateProject
+)
 router.get(
   '/',
   projectController.getProjectsValidation,
