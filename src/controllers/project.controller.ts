@@ -7,7 +7,7 @@ import { deleteProjectSchema } from '../types/validators/DeleteProjectValidator'
 import ApiError from '../utils/ApiError'
 import { createProjectSchema } from '../types/validators/CreateProjectValidator'
 import { updateProjectSchema } from '../types/validators/UpdateProjectValidator'
-import { getProjectByIdSchema } from '../types/validators/getProjectByIdValidation'
+import { getProjectByIdSchema } from '../types/validators/GetProjectByIdValidator'
 
 class ProjectController {
   constructor(private projectService: ProjectService) {}
