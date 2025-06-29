@@ -37,19 +37,20 @@ export const POSITIONS = [
 ]
 
 export enum ProjectStatus {
-  'unstaffed',
-  'staffed',
-  'blocked',
-  'frozen',
-  'completed'
+  staffed = 'staffed',
+  unstaffed = 'unstaffed',
+  completed = 'completed',
+  incomplete = 'incomplete',
+  frozen = 'frozen',
+  blocked = 'blocked'
 }
 
 export enum CategoryPosition {
-  Development = 'Development',
-  Management = 'Management',
-  Design = 'Design',
-  Marketing = 'Marketing',
-  Others = 'Others'
+  development = 'Development',
+  management = 'Management',
+  design = 'Design',
+  marketing = 'Marketing',
+  others = 'Others'
 }
 
 export enum LinkName {
