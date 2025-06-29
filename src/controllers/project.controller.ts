@@ -7,6 +7,7 @@ import { deleteProjectSchema } from '../types/validators/DeleteProjectValidator'
 import ApiError from '../utils/ApiError'
 import { createProjectSchema } from '../types/validators/CreateProjectValidator'
 import { updateProjectSchema } from '../types/validators/UpdateProjectValidator'
+import { getProjectByIdSchema } from '../types/validators/getProjectByIdValidation'
 
 class ProjectController {
   constructor(private projectService: ProjectService) {}
@@ -14,6 +15,10 @@ class ProjectController {
   getProjectsValidation = validateRequestProjects(getProjectsSchema, 'query')
   deleteProjectValidation = validateRequestProjects(
     deleteProjectSchema,
+    'params'
+  )
+  getProjectByIdValidation = validateRequestProjects(
+    getProjectByIdSchema,
     'params'
   )
   createProjectValidation = validateRequestProjects(createProjectSchema, 'body')

@@ -24,7 +24,11 @@ router.get(
   projectController.getProjectsValidation,
   projectController.getProjects
 )
-router.get('/:id', projectController.getProjectById)
+router.get(
+  '/:id',
+  projectController.getProjectByIdValidation,
+  projectController.getProjectById
+)
 router.use('/:id/links', projectLinkRoutes)
 router.use('/:id/stakeholders', stakeholderRoutes)
 router.delete(
