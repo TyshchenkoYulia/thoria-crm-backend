@@ -1,4 +1,4 @@
-name: Deploy Node.js App
+name: Deploy Node.js App in Docker
 
 on:
   push:
@@ -33,23 +33,9 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Remove old files on Server
-        uses: appleboy/ssh-action@v0.1.10
-        with:
-          host: ${{ secrets.SSH_HOST }}
-          username: ${{ secrets.SSH_USER }}
-          password: ${{ secrets.SSH_PASSWORD }}
-          script: |
-            echo "Removing old files from server..."
-            rm -rf ~/proj-topizdato-crm/*
-
-      - name: Copy Files to Server
+      - name: Upload project to server
         uses: appleboy/scp-action@v0.1.4
+        continue-on-error: true
         with:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
@@ -58,16 +44,29 @@ jobs:
           target: '~/proj-topizdato-crm'
           debug: true
 
-      - name: Deploy to Server
+      - name: Deploy Docker container on server
         uses: appleboy/ssh-action@v0.1.10
         with:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
           password: ${{ secrets.SSH_PASSWORD }}
           script: |
+            echo "Перехід до каталогу проєкту"
+            mkdir -p ~/proj-topizdato-crm
             cd ~/proj-topizdato-crm
-            npm install
-            npx tsc
-            pm2 delete crmbackend || true
-            pm2 start dist/index.js --name crmbackend
-            pm2 save
+
+            echo "Зупинка старого контейнера (якщо є)..."
+            docker stop crmbackend || true
+            docker rm crmbackend || true
+
+            echo "Завантаження .env"
+            echo "${{ secrets.ENV_FILE }}" > .env
+
+            echo "Запуск нового контейнера..."
+            docker build -t crmbackend .
+            docker run -d \
+              --name crmbackend \
+              --env-file .env \
+              --network crm-network \
+              -p 3000:3000 \
+              crmbackend
