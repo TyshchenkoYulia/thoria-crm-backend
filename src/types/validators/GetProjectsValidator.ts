@@ -9,16 +9,29 @@ export const getProjectsSchema = Joi.object({
   filter_status: Joi.array()
     .items(
       Joi.string().valid(
-        'unstaffed',
         'staffed',
-        'blocked',
-        'frozen',
+        'unstaffed',
         'completed',
+        'incomplete',
+        'frozen',
+        'blocked',
         'any'
       )
     )
     .single() // Дозволяє передати або рядок, або масив
     .default(['any']),
 
-  filter_role: Joi.array().items(Joi.string()).single().default(['any'])
+  filter_role: Joi.array()
+    .items(
+      Joi.string().valid(
+        'development',
+        'management',
+        'design',
+        'marketing',
+        'others',
+        'any'
+      )
+    )
+    .single()
+    .default(['any'])
 })

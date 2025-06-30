@@ -116,10 +116,19 @@ class ProjectService {
         whereClause.userProjects = {
           some: {
             user: {
-              userPositions: {
+              positions: {
                 some: {
                   position: {
-                    name: { in: role }
+                    OR: [
+                      {
+                        name: { in: role }
+                      },
+                      {
+                        category: {
+                          name: { in: role }
+                        }
+                      }
+                    ]
                   }
                 }
               }
@@ -209,7 +218,7 @@ class ProjectService {
         projects: formattedProjects
       }
     } catch (error) {
-      console.error(error)
+      console.error('DB query error:', error)
       throw new Error('Помилка отримання відфільтрованих проєктів!')
     }
   }
