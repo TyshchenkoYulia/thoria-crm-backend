@@ -46,7 +46,7 @@ jobs:
           password: ${{ secrets.SSH_PASSWORD }}
           script: |
             echo "Removing old files from server..."
-            rm -rf /proj-topizdato-crm/*
+            rm -rf ~/proj-topizdato-crm/*
 
       - name: Copy Files to Server
         uses: appleboy/scp-action@v0.1.4
@@ -55,7 +55,7 @@ jobs:
           username: ${{ secrets.SSH_USER }}
           password: ${{ secrets.SSH_PASSWORD }}
           source: '.,!node_modules,!.git'
-          target: '/proj-topizdato-crm'
+          target: '~/proj-topizdato-crm'
           debug: true
 
       - name: Deploy to Server
@@ -65,7 +65,7 @@ jobs:
           username: ${{ secrets.SSH_USER }}
           password: ${{ secrets.SSH_PASSWORD }}
           script: |
-            cd /proj-topizdato-crm
+            cd ~/proj-topizdato-crm
             npm install
             npx tsc
             pm2 delete crmbackend || true
