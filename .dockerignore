@@ -1,0 +1,13 @@
+node_modules
+.git
+.github
+.env
+docker-compose.yml
+.dockerignore
+# Terraform
+*.tfstate
+*.tfstate.*
+.terraform/
+.terraform.lock.hcl
+dev.tfvars
+.terraform.providers/
