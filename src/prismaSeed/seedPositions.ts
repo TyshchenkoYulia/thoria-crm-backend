@@ -10,55 +10,55 @@ async function seedPositions() {
   const positionData = [
     {
       name: 'Backend Developer',
-      category: CategoryPosition.Development,
+      category: CategoryPosition.development,
       positionTotal: 1,
       positionCurrent: 0
     },
     {
       name: 'Frontend Developer',
-      category: CategoryPosition.Development,
+      category: CategoryPosition.development,
       positionTotal: 1,
       positionCurrent: 0
     },
     {
       name: 'Project Manager',
-      category: CategoryPosition.Management,
+      category: CategoryPosition.management,
       positionTotal: 1,
       positionCurrent: 0
     },
     {
       name: 'Product Owner',
-      category: CategoryPosition.Management,
+      category: CategoryPosition.management,
       positionTotal: 1,
       positionCurrent: 0
     },
     {
       name: 'UI Designer',
-      category: CategoryPosition.Design,
+      category: CategoryPosition.design,
       positionTotal: 1,
       positionCurrent: 0
     },
     {
       name: 'UX Researcher',
-      category: CategoryPosition.Design,
+      category: CategoryPosition.design,
       positionTotal: 1,
       positionCurrent: 0
     },
     {
       name: 'SEO Specialist',
-      category: CategoryPosition.Marketing,
+      category: CategoryPosition.marketing,
       positionTotal: 1,
       positionCurrent: 0
     },
     {
       name: 'Content Manager',
-      category: CategoryPosition.Marketing,
+      category: CategoryPosition.marketing,
       positionTotal: 1,
       positionCurrent: 0
     },
     {
       name: 'Business Analyst',
-      category: CategoryPosition.Others,
+      category: CategoryPosition.others,
       positionTotal: 1,
       positionCurrent: 0
     }
