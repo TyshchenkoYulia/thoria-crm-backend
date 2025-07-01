@@ -16,6 +16,8 @@ const app = express()
 
 app.use(helmet()) // Увімкнення базового захисту
 
+app.set('trust proxy', true);
+
 // Обмеження кількості запитів (100 запитів на 15 хвилин)
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000,
