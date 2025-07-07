@@ -23,7 +23,7 @@ model User {
   experience    String?  @db.Text
   roles RoleRegisterToUser[]
   skills    SkillToUser[] @relation("SkillToUser")    
-  projects UserProject[]  @relation("UserProject") 
+  projects       UserProjectPosition[] @relation("UserProjectPosition") 
  
   demos DemoToUser[] @relation("DemoToUser") 
   positions UserPosition[] @relation("UserPosition")  
@@ -50,10 +50,9 @@ enum Target {
  model Skill {
   id     Int       @id @default(autoincrement())
   name    String    @unique @map("skill_name") @db.VarChar(100)
-  users     SkillToUser[]     @relation("SkillToUser")
-  positions PositionSkill[]   @relation("PositionSkill")
-  projects  ProjectToSkill[]  @relation("ProjectToSkill")
-
+  projectPositions ProjectPositionSkill[] @relation("SkillToProjectPosition")
+ users     SkillToUser[]     @relation("SkillToUser")
+ 
  @@map("skills")
 }
 

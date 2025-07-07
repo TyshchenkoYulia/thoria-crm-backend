@@ -1,16 +1,15 @@
 import express from 'express'
-
 import PositionController from '../controllers/position.controller'
-import RoleService from '../services/position.service'
+import PositionService from '../services/position.service'
 
-const router = express.Router()
-const controller = new PositionController(new RoleService())
+const router = express.Router({ mergeParams: true })
+const controller = new PositionController(new PositionService())
 
-router.get('/:id', controller.getPositionById)
 router.get('/', controller.getAllPositions)
-router.post('/', controller.createPosition)
-router.delete('/:id', controller.deletePosition)
-router.patch('/:id', controller.updatePosition)
+router.get('/:positionId', controller.getPositionById)
+router.post('/', controller.createdPosition)
+router.patch('/:positionId', controller.updatePosition)
+router.delete('/:positionId', controller.deletePosition)
 router.delete('/', controller.deletePositions)
 
 export default router

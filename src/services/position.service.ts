@@ -1,33 +1,45 @@
 import prisma from '../config/prismaClient'
+import { ProjectPositionDTO } from '../types/dto/ProjectIdDto'
 
-class PositionService {
-  async getAllPositions() {
-    const positions = await prisma.position.findMany({
+export default class PositionService {
+  // Отримати всі позиції для проєкту
+  async getAllPositions(projectId: number): Promise<ProjectPositionDTO[]> {
+    const positions = await prisma.projectPosition.findMany({
+      where: { projectId },
       include: {
-        category: true,
+        position: {
+          include: { category: true }
+        },
         skills: {
-          include: {
-            skill: true
-          }
+          include: { skill: true }
         }
       }
     })
 
-    return positions.map((position) => ({
-      ...position,
-      skills: position.skills.map((skill) => skill.skill)
+    return positions.map((p) => ({
+      id: p.positionId,
+      name: p.position.name,
+      category: p.position.category!,
+      countPosition: {
+        current: p.positionCurrent,
+        total: p.positionTotal
+      },
+      skills: p.skills.map((s) => s.skill)
     }))
   }
 
-  async getPositionById(id: number) {
-    const position = await prisma.position.findUnique({
-      where: { id },
+  // Отримати одну позицію
+  async getPositionById(projectId: number, positionId: number) {
+    const position = await prisma.projectPosition.findUnique({
+      where: {
+        projectId_positionId: {
+          projectId,
+          positionId
+        }
+      },
       include: {
-        category: true,
         skills: {
-          include: {
-            skill: true
-          }
+          include: { skill: true }
         }
       }
     })
@@ -38,103 +50,221 @@ class PositionService {
 
     return {
       ...position,
-      skills: position.skills.map((skill) => skill.skill)
+      skills: position.skills.map((s) => s.skill)
     }
   }
 
-  async createPositionWithSkills(positionData: {
-    name: string
+  // Створити або оновити projectPosition
+  async createProjectPositionWithSkills(data: {
+    projectId: number
+    positionId: number
     positionTotal: number
     positionCurrent: number
-    categoryId?: number | null
     skills?: number[]
   }) {
-    const createdPosition = await prisma.position.create({
-      data: {
-        name: positionData.name,
-        positionTotal: positionData.positionTotal,
-        positionCurrent: positionData.positionCurrent,
-        categoryId: positionData.categoryId
-      }
-    })
+    const { projectId, positionId, positionTotal, positionCurrent, skills } =
+      data
 
-    if (positionData.skills && positionData.skills.length > 0) {
-      await prisma.positionSkill.createMany({
-        data: positionData.skills.map((skillId) => ({
-          position_id: createdPosition.id,
-          skill_id: skillId
-        }))
-      })
-    }
-
-    return await prisma.position.findUnique({
-      where: { id: createdPosition.id },
-      include: {
-        skills: {
-          include: { skill: true }
+    const existing = await prisma.projectPosition.findUnique({
+      where: {
+        projectId_positionId: {
+          projectId,
+          positionId
         }
       }
     })
-  }
 
-  async updatePosition(
-    id: number,
-    data: {
-      name?: string
-      positionTotal?: number
-      positionCurrent?: number
-      categoryId?: number | null
-      skills?: number[]
-    }
-  ) {
-    const updatedPosition = await prisma.position.update({
-      where: { id },
-      data: {
-        name: data.name,
-        positionTotal: data.positionTotal,
-        positionCurrent: data.positionCurrent,
-        categoryId: data.categoryId
+    if (existing) {
+      // ❗ Перевірка: чи досягнуто максимального ліміту позицій
+      if (existing.positionCurrent >= existing.positionTotal) {
+        throw new Error(
+          'Досягнуто максимальної кількості позицій для цієї ролі'
+        )
       }
-    })
 
-    if (data.skills) {
-      await prisma.positionSkill.deleteMany({
-        where: { position_id: id }
+      // Оновлення positionTotal
+      await prisma.projectPosition.update({
+        where: {
+          projectId_positionId: {
+            projectId,
+            positionId
+          }
+        },
+        data: {
+          positionTotal: existing.positionTotal + 1
+        }
       })
 
-      if (data.skills.length > 0) {
-        await prisma.positionSkill.createMany({
-          data: data.skills.map((skillId) => ({
-            position_id: id,
-            skill_id: skillId
+      // Видалення старих skills
+      await prisma.projectPositionSkill.deleteMany({
+        where: {
+          projectId,
+          positionId
+        }
+      })
+
+      // Додавання нових skills
+      if (skills?.length) {
+        await prisma.projectPositionSkill.createMany({
+          data: skills.map((skillId) => ({
+            projectId,
+            positionId,
+            skillId
+          }))
+        })
+      }
+    } else {
+      // Створення нового projectPosition
+      await prisma.projectPosition.create({
+        data: {
+          projectId,
+          positionId,
+          positionTotal,
+          positionCurrent
+        }
+      })
+
+      // Додавання skills
+      if (skills?.length) {
+        await prisma.projectPositionSkill.createMany({
+          data: skills.map((skillId) => ({
+            projectId,
+            positionId,
+            skillId
           }))
         })
       }
     }
 
-    return await prisma.position.findUnique({
-      where: { id },
+    return await prisma.projectPosition.findUnique({
+      where: {
+        projectId_positionId: {
+          projectId,
+          positionId
+        }
+      },
       include: {
-        category: true,
+        position: {
+          include: { category: true }
+        },
         skills: {
           include: { skill: true }
         }
       }
     })
   }
+  // Оновити позицію
+  async updatePosition(data: {
+    projectId: number
+    positionId: number
+    positionTotal?: number
+    positionCurrent?: number
+    skills?: number[]
+  }) {
+    const updateData: Record<string, number | undefined> = {}
+    if (data.positionTotal !== undefined)
+      updateData.positionTotal = data.positionTotal
+    if (data.positionCurrent !== undefined)
+      updateData.positionCurrent = data.positionCurrent
 
-  async deletePosition(id: number) {
-    return await prisma.position.delete({
-      where: { id }
+    await prisma.projectPosition.update({
+      where: {
+        projectId_positionId: {
+          projectId: data.projectId,
+          positionId: data.positionId
+        }
+      },
+      data: updateData
+    })
+
+    await prisma.projectPositionSkill.deleteMany({
+      where: {
+        projectId: data.projectId,
+        positionId: data.positionId
+      }
+    })
+
+    if (data.skills?.length) {
+      await prisma.projectPositionSkill.createMany({
+        data: data.skills.map((skillId) => ({
+          projectId: data.projectId,
+          positionId: data.positionId,
+          skillId
+        }))
+      })
+    }
+
+    return await prisma.projectPosition.findUnique({
+      where: {
+        projectId_positionId: {
+          projectId: data.projectId,
+          positionId: data.positionId
+        }
+      },
+      include: {
+        position: { include: { category: true } },
+        skills: { include: { skill: true } }
+      }
     })
   }
-  async deletePositions(ids: number[]) {
-    return await prisma.position.deleteMany({
+
+  // Видалити одну позицію (або зменшити positionCurrent)
+  async deletePosition(projectId: number, positionId: number) {
+    const existing = await prisma.projectPosition.findUnique({
       where: {
-        id: { in: ids }
+        projectId_positionId: {
+          projectId,
+          positionId
+        }
+      }
+    })
+
+    if (!existing) {
+      throw new Error('Позицію не знайдено в проєкті')
+    }
+
+    await prisma.projectPositionSkill.deleteMany({
+      where: { projectId, positionId }
+    })
+
+    if (existing.positionTotal > 1) {
+      return await prisma.projectPosition.update({
+        where: {
+          projectId_positionId: {
+            projectId,
+            positionId
+          }
+        },
+        data: {
+          positionTotal: existing.positionTotal - 1
+        }
+      })
+    } else {
+      return await prisma.projectPosition.delete({
+        where: {
+          projectId_positionId: {
+            projectId,
+            positionId
+          }
+        }
+      })
+    }
+  }
+
+  // Масове видалення позицій
+  async deletePositions(projectId: number, positionIds: number[]) {
+    await prisma.projectPositionSkill.deleteMany({
+      where: {
+        projectId,
+        positionId: { in: positionIds }
+      }
+    })
+
+    return await prisma.projectPosition.deleteMany({
+      where: {
+        projectId,
+        positionId: { in: positionIds }
       }
     })
   }
 }
-
-export default PositionService

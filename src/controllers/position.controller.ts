@@ -1,35 +1,134 @@
 import { Request, Response, NextFunction } from 'express'
 import PositionService from '../services/position.service'
 
-class PositionController {
+export default class PositionController {
   constructor(private positionService: PositionService) {}
 
-  getAllPositions = async (req: Request, res: Response, next: NextFunction) => {
+  getAllPositions = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> => {
     try {
-      const positions = await this.positionService.getAllPositions()
+      const projectId = Number(req.params.projectId)
+      if (isNaN(projectId)) {
+        res.status(400).json({ success: false, message: 'Невірний projectId' })
+      }
+
+      const positions = await this.positionService.getAllPositions(projectId)
       res.status(200).json({ success: true, positions })
     } catch (error) {
       next(error)
     }
   }
 
-  getPositionById = async (req: Request, res: Response, next: NextFunction) => {
+  getPositionById = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> => {
     try {
-      const id = Number(req.params.id)
-      if (isNaN(id)) {
+      const projectId = Number(req.params.projectId)
+      const positionId = Number(req.params.positionId)
+
+      if (isNaN(projectId) || isNaN(positionId)) {
+        res
+          .status(400)
+          .json({ success: false, message: 'Невірний формат ідентифікаторів' })
+      }
+
+      const position = await this.positionService.getPositionById(
+        projectId,
+        positionId
+      )
+      res.status(200).json({ success: true, position })
+    } catch (error) {
+      next(error)
+    }
+  }
+
+  createdPosition = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> => {
+    try {
+      const projectId = Number(req.params.projectId)
+      const { positionId, positionTotal, positionCurrent, skills } = req.body
+
+      if (
+        isNaN(projectId) ||
+        isNaN(positionId) ||
+        isNaN(positionTotal) ||
+        isNaN(positionCurrent)
+      ) {
         res.status(400).json({
           success: false,
-          message: 'Неправильний формат ідентифікатора'
+          message: 'Невірні або відсутні параметри'
         })
-        return
       }
 
-      const position = await this.positionService.getPositionById(id)
+      const data = await this.positionService.createProjectPositionWithSkills({
+        projectId,
+        positionId,
+        positionTotal,
+        positionCurrent,
+        skills
+      })
 
-      if (!position) {
-        res.status(404).json({ success: false, message: 'Позиція не знайдена' })
-        return
+      res.status(200).json({
+        success: true,
+        message: 'Позиція успішно створена',
+        data
+      })
+    } catch (error: any) {
+      // Перевірка на повідомлення про перевищення ліміту
+      if (error.message?.includes('максимальної кількості позицій')) {
+        res.status(400).json({
+          success: false,
+          message: error.message
+        })
       }
+
+      next(error)
+    }
+  }
+
+  updatePosition = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> => {
+    try {
+      const projectId = Number(req.params.projectId)
+      const positionId = Number(req.params.positionId)
+
+      if (isNaN(projectId) || isNaN(positionId)) {
+        res.status(400).json({
+          success: false,
+          message: 'Невірний формат ідентифікаторів'
+        })
+      }
+
+      const { positionTotal, positionCurrent, skills } = req.body
+
+      if (
+        typeof positionTotal !== 'number' ||
+        typeof positionCurrent !== 'number'
+      ) {
+        res.status(400).json({
+          success: false,
+          message: 'Відсутні або некоректні обовʼязкові поля'
+        })
+      }
+
+      const position = await this.positionService.updatePosition({
+        projectId,
+        positionId,
+        positionTotal,
+        positionCurrent,
+        skills
+      })
 
       res.status(200).json({ success: true, position })
     } catch (error) {
@@ -37,162 +136,67 @@ class PositionController {
     }
   }
 
-  createPosition = async (req: Request, res: Response, next: NextFunction) => {
+  deletePosition = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> => {
     try {
-      const { name, positionTotal, positionCurrent, categoryId, skills } =
-        req.body
+      const projectId = Number(req.params.projectId)
+      const positionId = Number(req.params.positionId)
 
-      if (
-        !name ||
-        positionTotal === undefined ||
-        positionCurrent === undefined
-      ) {
-        res
-          .status(400)
-          .json({ success: false, message: `Відсутні обов'язкові поля` })
-        return
-      }
-
-      if (
-        skills &&
-        (!Array.isArray(skills) ||
-          !skills.every((id) => typeof id === 'number'))
-      ) {
+      if (isNaN(projectId) || isNaN(positionId)) {
         res.status(400).json({
           success: false,
-          message: 'Навички мають бути масивом чисел'
+          message: 'Невірний формат ідентифікаторів'
         })
-        return
       }
 
-      const position = await this.positionService.createPositionWithSkills({
-        name,
-        positionTotal,
-        positionCurrent,
-        categoryId,
-        skills
+      const data = await this.positionService.deletePosition(
+        projectId,
+        positionId
+      )
+
+      res.status(200).json({
+        success: true,
+        message: 'Позиція успішно видалена!',
+        data
       })
-
-      res.status(201).json({ success: true, position })
-    } catch (error: any) {
-      if (
-        error.code === 'P2002' &&
-        error.meta?.target?.includes('position_name')
-      ) {
-        res.status(409).json({
-          success: false,
-          message: `Роль вже існує в базі данних!`
-        })
-      } else {
-        next(error)
-      }
-    }
-  }
-
-  updatePosition = async (req: Request, res: Response, next: NextFunction) => {
-    try {
-      const id = Number(req.params.id)
-      if (isNaN(id)) {
-        res.status(400).json({
-          success: false,
-          message: 'Неправильний формат ідентифікатора'
-        })
-        return
-      }
-
-      const { name, positionTotal, positionCurrent, categoryId, skills } =
-        req.body
-
-      if (
-        !name ||
-        positionTotal === undefined ||
-        positionCurrent === undefined
-      ) {
-        res
-          .status(400)
-          .json({ success: false, message: `Відсутні обов'язкові поля` })
-        return
-      }
-
-      if (skills && !Array.isArray(skills)) {
-        res.status(400).json({
-          success: false,
-          message: 'Скілли мають бути масивом ID!'
-        })
-        return
-      }
-
-      const updatedPosition = await this.positionService.updatePosition(id, {
-        name,
-        positionTotal,
-        positionCurrent,
-        categoryId,
-        skills
-      })
-
-      if (!updatedPosition) {
-        res
-          .status(404)
-          .json({ success: false, message: 'Позиція не знайдена!' })
-        return
-      }
-
-      res.status(200).json({ success: true, updatedPosition })
-    } catch (error: any) {
-      if (
-        error.code === 'P2002' &&
-        error.meta?.target?.includes('position_name')
-      ) {
-        res.status(409).json({
-          success: false,
-          message: `Роль вже існує в базі данних!`
-        })
-      } else {
-        next(error)
-      }
-    }
-  }
-
-  deletePosition = async (req: Request, res: Response, next: NextFunction) => {
-    try {
-      const id = Number(req.params.id)
-      if (isNaN(id)) {
-        res.status(400).json({
-          success: false,
-          message: 'Неправильний формат ідентифікатора!'
-        })
-        return
-      }
-
-      await this.positionService.deletePosition(id)
-      res
-        .status(200)
-        .json({ success: true, message: 'Позиція видалена успішно!' })
     } catch (error) {
       next(error)
     }
   }
 
-  deletePositions = async (req: Request, res: Response, next: NextFunction) => {
+  deletePositions = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> => {
     try {
-      const { ids } = req.body
+      const { projectId, positionIds } = req.body
 
-      if (!Array.isArray(ids) || ids.length === 0) {
+      if (
+        typeof projectId !== 'number' ||
+        !Array.isArray(positionIds) ||
+        positionIds.length === 0
+      ) {
         res.status(400).json({
           success: false,
-          message: `Масив ідентифікаторів обов'язковий і не може бути порожнім!`
+          message:
+            'Обовʼязкові projectId (number) та масив positionIds (number[])'
         })
-        return
       }
 
-      const result = await this.positionService.deletePositions(ids)
+      const result = await this.positionService.deletePositions(
+        projectId,
+        positionIds
+      )
 
       if (result.count === 0) {
         res.status(404).json({
           success: false,
           message: 'Позицій для видалення не знайдено!'
         })
-        return
       }
 
       res.status(200).json({
@@ -204,5 +208,3 @@ class PositionController {
     }
   }
 }
-
-export default PositionController

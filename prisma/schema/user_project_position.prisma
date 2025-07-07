@@ -1,24 +1,29 @@
 model ProjectPosition {
-  projectId  Int @map("project_id")
-  positionId Int @map("position_id")
+  projectId        Int @map("project_id")
+  positionId       Int @map("position_id")
+  positionTotal    Int @default(0) @map("position_total")
+  positionCurrent  Int @default(0) @map("position_current")
 
-  project   Project @relation("ProjectPosition", fields: [projectId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  position  Position @relation("ProjectPosition", fields: [positionId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  project   Project  @relation("ProjectPosition", fields: [projectId], references: [id], onDelete: Cascade)
+  position  Position @relation("ProjectPosition", fields: [positionId], references: [id], onDelete: Cascade)
+
+  skills    ProjectPositionSkill[] @relation("ProjectPositionToSkill")
+  userProjectPositions UserProjectPosition[] @relation("UserProjectPositionProjectPosition")
 
   @@id([projectId, positionId])
-  @@map("project_position")
+  @@map("projectPosition")
 }
 
-model ProjectToSkill {
-  projectId Int @map("project_id")
-  skillId   Int @map("skill_id")
+model ProjectPositionSkill {
+  projectId   Int @map("project_id")
+  positionId  Int @map("position_id")
+  skillId     Int @map("skill_id")
 
-  project Project @relation("ProjectToSkill", fields: [projectId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  skill   Skill   @relation("ProjectToSkill", fields: [skillId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  projectPosition ProjectPosition @relation("ProjectPositionToSkill", fields: [projectId, positionId], references: [projectId, positionId], onDelete: Cascade)
+  skill           Skill           @relation("SkillToProjectPosition", fields: [skillId], references: [id], onDelete: Cascade)
 
-  @@id([projectId, skillId])
-  @@index([skillId], map: "_ProjectToSkill_skill_id_index")
-  @@map("_ProjectToSkill")
+  @@id([projectId, positionId, skillId])
+  @@map("projectPositionSkills")
 }
 
 model ProjectToStakeholder {
@@ -33,16 +38,19 @@ model ProjectToStakeholder {
   @@map("_ProjectToStakeholder")
 }
 
- model UserProject {
-  user_id    Int @map("user_id")
-  project_id Int @map("project_id")
+model UserProjectPosition {
+  user_id     Int @map("user_id")
+  project_id  Int @map("project_id")
+  position_id Int @map("position_id")
 
-  user    User    @relation("UserProject", fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  project Project @relation("UserProject", fields: [project_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  user    User    @relation("UserProjectPosition", fields: [user_id], references: [id], onDelete: Cascade)
+  project Project @relation("UserProjectPosition", fields: [project_id], references: [id], onDelete: Cascade)
+  position Position @relation("UserProjectPositionPosition", fields: [position_id], references: [id], onDelete: Cascade)
 
-  @@id([user_id, project_id])
-  
-  @@map("_UserProject")
+  projectPosition ProjectPosition @relation("UserProjectPositionProjectPosition", fields: [project_id, position_id], references: [projectId, positionId], onDelete: Cascade)
+
+  @@id([user_id, project_id, position_id])
+  @@map("userProjectPosition")
 }
 
  model ActivityLog {

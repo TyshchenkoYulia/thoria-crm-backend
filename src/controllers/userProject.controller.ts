@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from 'express'
 import UserProjectService from '../services/userProject.service'
+import ApiError from '../utils/ApiError'
 
 export default class UserProjectController {
   constructor(private userProjectService: UserProjectService) {}
@@ -8,17 +9,21 @@ export default class UserProjectController {
     req: Request,
     res: Response,
     next: NextFunction
-  ) => {
+  ): Promise<void> => {
     try {
-      const { user_id, project_id } = req.body
-      const result = await this.userProjectService.addUserToProject(
-        Number(user_id),
-        Number(project_id)
+      const { user_id, project_id, position_id } = req.body
+
+      if (!user_id || !project_id || !position_id) {
+        res.status(400).json({ message: 'Невірні дані запиту' })
+      }
+
+      const userProject = await this.userProjectService.addUserToProject(
+        user_id,
+        project_id,
+        position_id
       )
-      res.status(201).json({
-        message: 'Користувача успішно додано до проєкту',
-        data: result
-      })
+
+      res.status(201).json(userProject)
     } catch (error) {
       next(error)
     }
@@ -28,25 +33,41 @@ export default class UserProjectController {
     req: Request,
     res: Response,
     next: NextFunction
-  ) => {
+  ): Promise<void> => {
     try {
-      const { project_id } = req.params
-      const users = await this.userProjectService.getUsersByProject(
-        Number(project_id)
-      )
+      const project_id = parseInt(req.params.projectId, 10)
+
+      if (isNaN(project_id)) {
+        throw new ApiError(400, 'Некоректний projectId')
+      }
+
+      const users = await this.userProjectService.getUsersByProject(project_id)
       res.json(users)
     } catch (error) {
       next(error)
     }
   }
 
-  getUserProject = async (req: Request, res: Response, next: NextFunction) => {
+  getUserProject = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> => {
     try {
-      const { user_id, project_id } = req.params
+      const user_id = parseInt(req.params.user_id, 10)
+      const project_id = parseInt(req.params.projectId, 10)
+      const position_id = parseInt(req.params.position_id, 10)
+
+      if ([user_id, project_id, position_id].some(isNaN)) {
+        throw new ApiError(400, 'Некоректні параметри')
+      }
+
       const user = await this.userProjectService.getUserProject(
-        Number(user_id),
-        Number(project_id)
+        user_id,
+        project_id,
+        position_id
       )
+
       res.json(user)
     } catch (error) {
       next(error)
@@ -57,14 +78,21 @@ export default class UserProjectController {
     req: Request,
     res: Response,
     next: NextFunction
-  ) => {
+  ): Promise<void> => {
     try {
-      const { user_id, project_id } = req.params
+      const { user_id, project_id, position_id } = req.body
+
+      if (!user_id || !project_id || !position_id) {
+        res.status(400).json({ message: 'Невірні дані запиту' })
+      }
+
       const result = await this.userProjectService.deleteUserFromProject(
-        Number(user_id),
-        Number(project_id)
+        user_id,
+        project_id,
+        position_id
       )
-      res.json(result)
+
+      res.status(200).json(result)
     } catch (error) {
       next(error)
     }

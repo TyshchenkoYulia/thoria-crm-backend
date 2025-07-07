@@ -22,5 +22,6 @@ export const createProjectSchema = Joi.object({
   stakeholderIds: Joi.array()
     .items(Joi.number().integer().positive())
     .optional()
+    .allow(null)
     .default([])
 })

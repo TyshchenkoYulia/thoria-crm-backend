@@ -4,6 +4,8 @@ import ProjectController from '../controllers/project.controller'
 import ProjectService from '../services/project.service'
 import projectLinkRoutes from './projectLink.routes'
 import stakeholderRoutes from './stakeholder.routes'
+import positionsRoutes from './position.routes'
+import userProject from './userProject.routes'
 
 const router = express.Router()
 const projectService = new ProjectService()
@@ -29,8 +31,10 @@ router.get(
   projectController.getProjectByIdValidation,
   projectController.getProjectById
 )
+router.use('/:projectId/user-project', userProject)
 router.use('/:id/links', projectLinkRoutes)
-router.use('/:id/stakeholders', stakeholderRoutes)
+router.use('/:projectId/stakeholders', stakeholderRoutes)
+router.use('/:projectId/positions', positionsRoutes)
 router.delete(
   '/:id',
   projectController.deleteProjectValidation,

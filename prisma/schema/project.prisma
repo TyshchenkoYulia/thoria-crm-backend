@@ -12,11 +12,11 @@ model Project {
   sector     Sector  @relation(fields: [sectorId], references: [id])
 
   stakeholders      ProjectToStakeholder[] @relation("ProjectToStakeholder")
-  userProjects     UserProject[]          @relation("UserProject")
+  userProjects    UserProjectPosition[] @relation("UserProjectPosition") 
   demos             Demo[]                 @relation("ProjectToDemo")
   positions         ProjectPosition[]      @relation("ProjectPosition")
   links             ProjectLink[]          @relation("ProjectLink")
-  skills            ProjectToSkill[]       @relation("ProjectToSkill")
+
 
   @@index([name])
   @@map("projects")
@@ -42,27 +42,14 @@ model CategoryPosition {
 model Position {
   id                  Int             @id @default(autoincrement())
   name       String          @unique  @map("position_name")
-  positionTotal Int            @default(1)  @map("position_total")
-  positionCurrent Int          @default(0)  @map("position_current")
-  skills            PositionSkill[]     @relation("PositionSkill")
-  users             UserPosition[]      @relation("UserPosition")
-  projects          ProjectPosition[]   @relation("ProjectPosition")
   categoryId Int?                       @map("category_id")
+  projectPositions ProjectPosition[] @relation("ProjectPosition")
   category CategoryPosition? @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  userPositions UserPosition[] @relation("UserPosition")
+  userProjectPositions UserProjectPosition[] @relation("UserProjectPositionPosition")
 
   @@index([categoryId])
   @@map("positions")
-}
-
-model PositionSkill {
-  position_id Int @map("position_id")
-  skill_id    Int @map("skill_id")
-
-  position Position @relation("PositionSkill", fields: [position_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  skill    Skill    @relation("PositionSkill", fields: [skill_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
-
-  @@id([position_id, skill_id])
-  @@map("position_skills")
 }
 
 model UserPosition {
