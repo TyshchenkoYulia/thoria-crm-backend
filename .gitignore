@@ -1,7 +1,9 @@
 node_modules
-
+.dockerignore
+Dockerfile
+docker-compose.yml
 .env
-
+.github
 # Terraform
 *.tfstate
 *.tfstate.*
