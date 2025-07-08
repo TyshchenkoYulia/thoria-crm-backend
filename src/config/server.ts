@@ -13,7 +13,7 @@ import { redis } from './redisClient'
 import { errorHandler } from '../middlewares/errorHandler'
 
 const app = express()
-
+app.set('trust proxy', true)
 app.use(helmet()) // Увімкнення базового захисту
 
 // Обмеження кількості запитів (100 запитів на 15 хвилин)
