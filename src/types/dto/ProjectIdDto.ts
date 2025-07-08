@@ -18,17 +18,26 @@ export interface Stakeholders extends StakeholderShort {
 export interface Skill {
   id: number
   name: string
-  category: string
 }
-type CountPosition = {
-  current: number // скільки вже зайнято
-  total: number // загальна кількість ролей
+export interface Category {
+  id: number
+  name: string
 }
+
 export interface Position {
   id: number
-  category: string
+  category: Category
   name: string
-  countRole: CountPosition
+}
+
+export interface ProjectPositionDTO {
+  id: number
+  name: string
+  category: Category
+  countPosition: {
+    current: number
+    total: number
+  }
   skills: Skill[]
 }
 
@@ -69,8 +78,8 @@ export interface ProjectId {
   projectStatus: ProjectStatus
   sector: Sector
   stakeholders: StakeholderShort[]
-  user: User[]
-  positions: Position[]
+  users: User[]
+  positions: ProjectPositionDTO[]
   //demos: Demo[]
   links: Link[]
   skills: Skill[]

@@ -6,7 +6,9 @@ const router = Router({ mergeParams: true })
 const stakeholderController = new StakeholderController(
   new StakeholderService()
 )
+router.post('/', stakeholderController.createStakeholder)
 router.get('/', stakeholderController.getStakeholders)
-router.get('/:id', stakeholderController.getStakeholderById)
+router.get('/:stakeholderId', stakeholderController.getStakeholderById)
+router.delete('/:stakeholderId', stakeholderController.deleteStakeholder)
 
 export default router

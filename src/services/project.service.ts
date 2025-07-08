@@ -1,18 +1,17 @@
 // Логіка для роботи з проектами
 import prisma from '../config/prismaClient'
 import { GetProjectsParams } from '../types/dto/GetProjectsParamsDto'
-import {
-  ProjectId,
-  StakeholderShort,
-  User,
-  Position
-} from '../types/dto/ProjectIdDto'
+import { ProjectId, StakeholderShort, User } from '../types/dto/ProjectIdDto'
 import ProjectLinkService from '../services/projectLink.service'
+import PositionService from '../services/position.service'
+import UserProjectService from '../services/userProject.service'
 import ApiError from '../utils/ApiError'
 import { CreateProjectDto } from '../types/dto/CreateProjectDto'
 
 class ProjectService {
   private projectLinkService = new ProjectLinkService()
+  private positionService = new PositionService()
+  private usersProjectService = new UserProjectService()
 
   async createProject(project: CreateProjectDto) {
     try {
@@ -227,22 +226,7 @@ class ProjectService {
     const project = await prisma.project.findUnique({
       where: { id },
       include: {
-        sector: true,
-        stakeholders: {
-          include: { stakeholder: true }
-        },
-        userProjects: {
-          include: { user: true }
-        },
-        positions: {
-          include: {
-            position: {
-              include: {
-                skills: true
-              }
-            }
-          }
-        }
+        stakeholders: { include: { stakeholder: true } }
       }
     })
 
@@ -250,48 +234,18 @@ class ProjectService {
       throw new Error('Проєкт не знайдено.')
     }
 
-    const stakeholders: StakeholderShort[] = project.stakeholders.map(
-      (s: any) => ({
-        id: s.stakeholder.id,
-        firstName: s.stakeholder.firstName,
-        lastName: s.stakeholder.lastName
-      })
-    )
-    const positions: Position[] = project.positions.map((p: any) => ({
-      id: p.position.id,
-      name: p.position.name,
-      category: p.position.category,
-      countRole: {
-        current: p.position.positionCurrent,
-        total: p.position.positionTotal
-      },
-      skills: p.position.skills
-    }))
-
-    const users: User[] = project.userProjects.map((us: any) => ({
-      id: us.user.id,
-      firstName: us.user.firstName,
-      lastName: us.user.lastName
+    const stakeholders: StakeholderShort[] = project.stakeholders.map((s) => ({
+      id: s.stakeholder.id,
+      firstName: s.stakeholder.firstName,
+      lastName: s.stakeholder.lastName
     }))
 
     return {
-      id: project.id,
-      name: project.name,
-      photo: project.photo,
-      shortDescription: project.shortDescription,
-      description: project.description,
-      goals: project.goals,
-      projectStartDate: project.projectStartDate,
-      deadline: project.deadline,
-      projectStatus: project.projectStatus,
-      sector: {
-        id: project.sector.id,
-        name: project.sector.name
-      },
-      user: users,
+      ...project,
+      users: await this.usersProjectService.getUsersByProject(project.id),
       links: await this.projectLinkService.getLinks(project.id),
-      stakeholders: stakeholders,
-      positions: positions
+      stakeholders,
+      positions: await this.positionService.getAllPositions(project.id)
     }
   }
 

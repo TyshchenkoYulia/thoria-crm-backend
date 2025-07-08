@@ -75,16 +75,16 @@ CREATE TABLE "sectors" (
     "sector_name" VARCHAR(100) NOT NULL
 );
 
-CREATE TABLE "positions" (
-  "id" INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  "category_id" INTEGER NOT NULL,
-  "position_name" VARCHAR NOT NULL UNIQUE,
-  "position_total" INT NOT NULL DEFAULT 1,
-  "position_current" INT NOT NULL DEFAULT 0
-);
   CREATE TABLE category_positions (
   "id" SERIAL PRIMARY KEY,
   "name" VARCHAR(100) UNIQUE NOT NULL
+);
+
+
+CREATE TABLE "positions" (
+  "id" INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  "category_id" INTEGER NOT NULL,
+  "position_name" VARCHAR NOT NULL UNIQUE
 );
 
 ALTER TABLE "positions"
@@ -152,32 +152,84 @@ CREATE TABLE "reviews" (
 ALTER TABLE "reviews" ADD CONSTRAINT "authorId_fkey" FOREIGN KEY ("authorId") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "reviews" ADD CONSTRAINT "reviewedUserId_fkey" FOREIGN KEY ("reviewedUserId") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
-CREATE TABLE "_UserProject" (
-    "user_id" INTEGER NOT NULL,
-    "project_id" INTEGER NOT NULL,
-    CONSTRAINT "_UserProject_pkey" PRIMARY KEY ("user_id", "project_id")
+CREATE TABLE "projectPosition" (
+  "project_id"       INTEGER NOT NULL,
+  "position_id"      INTEGER NOT NULL,
+  "position_total"   INTEGER NOT NULL DEFAULT 1,
+  "position_current" INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY ("project_id", "position_id"),
+  FOREIGN KEY ("project_id") REFERENCES "projects"("id") ON DELETE CASCADE ON UPDATE CASCADE,
+  FOREIGN KEY ("position_id") REFERENCES "positions"("id") ON DELETE CASCADE ON UPDATE CASCADE
 );
 
-ALTER TABLE "_UserProject" ADD CONSTRAINT "user_project_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-ALTER TABLE "_UserProject" ADD CONSTRAINT "user_project_project_id_fkey" FOREIGN KEY ("project_id") REFERENCES "projects"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-
-CREATE TABLE project_position (
-  "project_id" INTEGER NOT NULL,
+CREATE TABLE "userProjectPosition" ( 
+  "user_id"     INTEGER NOT NULL,
+  "project_id"  INTEGER NOT NULL,
   "position_id" INTEGER NOT NULL,
-  CONSTRAINT "project_position_pkey" PRIMARY KEY ("project_id", "position_id")
+
+  PRIMARY KEY ("user_id", "project_id", "position_id")
+);
+ALTER TABLE "userProjectPosition" 
+ADD CONSTRAINT "userProjectPosition_user_id_fkey"
+FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE;
+
+ALTER TABLE "userProjectPosition" 
+ADD CONSTRAINT "userProjectPosition_project_id_fkey"
+FOREIGN KEY ("project_id") REFERENCES "projects"("id") ON DELETE CASCADE;
+
+ALTER TABLE "userProjectPosition" 
+ADD CONSTRAINT "userProjectPosition_position_id_fkey"
+FOREIGN KEY ("position_id") REFERENCES "positions"("id") ON DELETE CASCADE;
+
+ALTER TABLE "userProjectPosition" 
+ADD CONSTRAINT "userProjectPosition_project_position_fkey"
+FOREIGN KEY ("project_id", "position_id") REFERENCES "projectPosition"("project_id", "position_id") ON DELETE CASCADE;
+
+CREATE TABLE position_skills (
+  "position_id" INTEGER NOT NULL,
+  "skill_id" INTEGER NOT NULL,
+  CONSTRAINT "position_skills" PRIMARY KEY ("position_id", "skill_id")
+ );
+ ALTER TABLE "position_skills"
+ADD CONSTRAINT "fk_position_skills_position"
+FOREIGN KEY ("position_id") REFERENCES "positions"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+ALTER TABLE "position_skills"
+ADD CONSTRAINT "fk_position_skills_skill"
+FOREIGN KEY ("skill_id") REFERENCES "skills"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+
+CREATE TABLE "projectPosition" (
+  "project_id"       INTEGER NOT NULL,
+  "position_id"      INTEGER NOT NULL,
+  "position_total"   INTEGER NOT NULL DEFAULT 0,
+  "position_current" INTEGER NOT NULL DEFAULT 0,
+
+  PRIMARY KEY ("project_id", "position_id")
+);
+ALTER TABLE "projectPosition"
+ADD CONSTRAINT "projectPosition_project_id_fkey"
+FOREIGN KEY ("project_id") REFERENCES "projects"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+ALTER TABLE "projectPosition"
+ADD CONSTRAINT "projectPosition_position_id_fkey"
+FOREIGN KEY ("position_id") REFERENCES "positions"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+
+CREATE TABLE "projectPositionSkills" (
+  "project_id"  INTEGER NOT NULL,
+  "position_id" INTEGER NOT NULL,
+  "skill_id"    INTEGER NOT NULL,
+  PRIMARY KEY ("project_id", "position_id", "skill_id")
 );
 
-ALTER TABLE "project_position"
-ADD CONSTRAINT "project_position_project_fkey"
-FOREIGN KEY ("project_id") REFERENCES "projects"("id")
-ON DELETE CASCADE
-ON UPDATE CASCADE;
+ALTER TABLE "projectPositionSkills"
+ADD CONSTRAINT "projectPositionSkills_project_position_fkey"
+FOREIGN KEY ("project_id", "position_id") REFERENCES "projectPosition"("project_id", "position_id") ON DELETE CASCADE ON UPDATE CASCADE;
 
-ALTER TABLE "project_position"
-ADD CONSTRAINT "project_position_position_fkey"
-FOREIGN KEY ("position_id") REFERENCES "positions"("id")
-ON DELETE CASCADE
-ON UPDATE CASCADE;
+ALTER TABLE "projectPositionSkills"
+ADD CONSTRAINT "projectPositionSkills_skill_id_fkey"
+FOREIGN KEY ("skill_id") REFERENCES "skills"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 CREATE TABLE "_DemoToUser" (
     "demo_id" INTEGER NOT NULL,
@@ -193,36 +245,6 @@ CREATE TABLE "_ProjectToStakeholder" (
   CONSTRAINT "_ProjectToStakeholder_pkey" PRIMARY KEY ("project_id", "stakeholder_id")
 );
 ALTER TABLE "_ProjectToStakeholder" ADD CONSTRAINT "_ProjectToStakeholder_stakeholder_id_fkey" FOREIGN KEY ("stakeholder_id") REFERENCES "stakeholders"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-
-
-CREATE TABLE "_ProjectToSkill" (
-  "project_id" INTEGER NOT NULL,
-  "skill_id" INTEGER NOT NULL,
-  CONSTRAINT "_ProjectToSkill_pkey" PRIMARY KEY ("project_id", "skill_id")
-);
-
-ALTER TABLE "_ProjectToSkill"
-  ADD CONSTRAINT "_ProjectToSkill_skill_id_fkey"
-  FOREIGN KEY ("skill_id") REFERENCES "skills"("id")
-  ON DELETE CASCADE ON UPDATE CASCADE;
-
-ALTER TABLE "_ProjectToSkill"
-  ADD CONSTRAINT "_ProjectToSkill_project_id_fkey"
-  FOREIGN KEY ("project_id") REFERENCES "projects"("id")
-  ON DELETE CASCADE ON UPDATE CASCADE;
-
-CREATE TABLE position_skills (
-  "position_id" INTEGER NOT NULL,
-  "skill_id" INTEGER NOT NULL,
-  CONSTRAINT "position_skills" PRIMARY KEY ("position_id", "skill_id")
- );
- ALTER TABLE "position_skills"
-ADD CONSTRAINT "fk_position_skills_position"
-FOREIGN KEY ("position_id") REFERENCES "positions"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-
-ALTER TABLE "position_skills"
-ADD CONSTRAINT "fk_position_skills_skill"
-FOREIGN KEY ("skill_id") REFERENCES "skills"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 CREATE TABLE "_SkillToUser" (
   "skill_id" INTEGER NOT NULL,
@@ -274,7 +296,7 @@ CREATE TABLE "activity_log" (
 );
 
 CREATE TABLE project_links (
-  "id" INTEGER NOT NULL PRIMARY KEY,
+  "id" INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   "url" TEXT NOT NULL,
   "name" "LinkName" NOT NULL,
   "project_id" INTEGER NOT NULL,
