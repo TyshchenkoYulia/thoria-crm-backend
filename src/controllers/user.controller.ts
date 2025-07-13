@@ -94,6 +94,17 @@ class UserController {
       next(error)
     }
   }
+
+  updateUserById = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const id = parseInt(req.params.id)
+      const data = req.body
+      const updatedUser = await this.userService.updateUserById(id, data)
+      res.status(200).json({ user: updatedUser })
+    } catch (error) {
+      next(error)
+    }
+  }
 }
 
 export default UserController

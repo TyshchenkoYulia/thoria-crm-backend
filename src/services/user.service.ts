@@ -209,6 +209,78 @@ class UserService {
     await prisma.user.deleteMany({})
     return 'Всі користувачі успішно видалені'
   }
+
+  async updateUserById(id: number, data: any) {
+    const {
+      email,
+      firstName,
+      lastName,
+      phone,
+      slack,
+      telegram,
+      linkedin,
+      scheduleStart,
+      scheduleEnd,
+      userPhoto,
+      timeZone,
+      growthPlan,
+      experience,
+      roles,
+      skills
+    } = data
+
+    // Знаходимо timeZoneId (або null)
+    const timeZoneRecord = timeZone
+      ? await prisma.timeZone.findUnique({ where: { timeZone } })
+      : null
+
+    // Видаляємо старі ролі й скіли
+    await prisma.roleRegisterToUser.deleteMany({ where: { userId: id } })
+    await prisma.skillToUser.deleteMany({ where: { userId: id } })
+
+    // Знаходимо ролі та скіли
+    const roleRecords = await prisma.roleRegister.findMany({
+      where: { name: { in: roles } }
+    })
+
+    const skillRecords = await prisma.skill.findMany({
+      where: { name: { in: skills } }
+    })
+
+    // Оновлюємо користувача
+    const updated = await prisma.user.update({
+      where: { id },
+      data: {
+        email,
+        firstName,
+        lastName,
+        phone,
+        slack,
+        telegram,
+        linkedin,
+        scheduleStart,
+        scheduleEnd,
+        userPhoto,
+        growthPlan,
+        experience,
+        timeZone: timeZoneRecord
+          ? { connect: { id: timeZoneRecord.id } }
+          : undefined,
+        roles: {
+          create: roleRecords.map((role) => ({
+            role: { connect: { id: role.id } }
+          }))
+        },
+        skills: {
+          create: skillRecords.map((skill) => ({
+            skill: { connect: { id: skill.id } }
+          }))
+        }
+      }
+    })
+
+    return updated
+  }
 }
 
 export default UserService
