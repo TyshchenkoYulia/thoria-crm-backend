@@ -3,7 +3,8 @@ import UserController from '../controllers/user.controller'
 import {
   validateCheckEmailBody,
   validatePasswordResetBody,
-  validateTokenBody
+  validateTokenBody,
+  validateUpdateUserBody
 } from '../middlewares/validateBody'
 import UserService from '../services/user.service'
 
@@ -30,5 +31,6 @@ router.post(
 router.get('/current', userController.currentUser)
 router.get('/:id', userController.getUserById)
 router.get('/', userController.getAllUsers)
+router.put('/:id', validateUpdateUserBody, userController.updateUserById)
 
 export default router

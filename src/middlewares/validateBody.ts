@@ -34,6 +34,7 @@ import {
   createLinkSchema,
   updateLinkSchema
 } from '../validations/validationLink'
+import { validationSchemaUpdateUser } from '../validations/validationSchemaUpdateUser'
 
 export const validateLoginBody = validateRequest(loginSchema)
 export const validateRegisterBody = validateRequest(registerSchema)
@@ -42,3 +43,6 @@ export const validatePasswordResetBody = validateRequest(passwordResetSchema)
 export const validateTokenBody = validateRequest(validateTokenSchema, 'query')
 export const validateCreateLinkBody = validateRequest(createLinkSchema)
 export const validateUpdateLinkBody = validateRequest(updateLinkSchema)
+export const validateUpdateUserBody = validateRequest(
+  validationSchemaUpdateUser
+)
