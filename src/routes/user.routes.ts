@@ -3,12 +3,11 @@ import UserController from '../controllers/user.controller'
 import {
   validateCheckEmailBody,
   validatePasswordResetBody,
-  validateTokenBody,
   validateUpdateUserBody
 } from '../middlewares/validateBody'
 import UserService from '../services/user.service'
 
-const router = express.Router()
+const router = express.Router({ mergeParams: true })
 const userController = new UserController(new UserService())
 
 router.post(

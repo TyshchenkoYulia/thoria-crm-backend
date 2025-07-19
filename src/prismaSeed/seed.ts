@@ -5,8 +5,8 @@
 // import seedRoles from './seedRoles'
 //import seedUsers from './seedUsers'
 
-//import seedProjects from './seedProject'
-import seedProjectId from './seedProjectId'
+import seedProjects from './seedProject'
+//import seedProjectId from './seedProjectId'
 //import seedStakeholders from './seedStakeholder'
 
 async function main() {
@@ -16,8 +16,8 @@ async function main() {
   // await seedAdmin()
   // await seedRoles()
   //await seedUsers()
-  //await seedProjects()
-  await seedProjectId()
+  await seedProjects()
+  //await seedProjectId()
   //await seedStakeholders()
 }
 

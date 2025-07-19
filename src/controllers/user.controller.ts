@@ -2,7 +2,10 @@ import { NextFunction, Request, Response } from 'express'
 import UserService from '../services/user.service'
 
 class UserController {
-  constructor(private userService: UserService) {}
+  constructor(private readonly userService: UserService) {
+    this.getAllUsers = this.getAllUsers.bind(this)
+    this.getUserById = this.getUserById.bind(this)
+  }
 
   requestPasswordReset = async (
     req: Request,
@@ -38,11 +41,19 @@ class UserController {
     }
   }
 
-  getAllUsers = async (req: Request, res: Response, next: NextFunction) => {
+  getAllUsers = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> => {
     try {
       const users = await this.userService.getAllUsers()
       res.status(200).json({ users })
     } catch (error) {
+      console.error('Помилка в контролері getAllUsers:', error)
+      res
+        .status(500)
+        .json({ message: 'Не вдалося отримати список користувачів' })
       next(error)
     }
   }
