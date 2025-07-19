@@ -1,3 +1,4 @@
+import { ProjectStatus } from './../prismaSeed/data'
 import bcrypt from 'bcryptjs'
 import jwt from 'jsonwebtoken'
 import config from '../config/config'
@@ -73,7 +74,19 @@ class UserService {
   }
 
   async getAllUsers(): Promise<
-    { id: number; firstName: string; lastName: string }[]
+    {
+      id: number
+      firstName: string
+      lastName: string
+      email: string
+      skills: string[]
+      project: {
+        name: string
+        position: string
+        projectStartDate: Date
+        projectStatus: string
+      }
+    }[]
   > {
     try {
       const users = await prisma.user.findMany({
@@ -81,21 +94,85 @@ class UserService {
         select: {
           id: true,
           firstName: true,
-          lastName: true
+          lastName: true,
+          email: true,
+          skills: {
+            select: {
+              skill: { select: { name: true } }
+            }
+          },
+          projects: {
+            select: {
+              project: {
+                select: {
+                  name: true,
+                  projectStartDate: true,
+                  projectStatus: true,
+                  positions: {
+                    select: {
+                      position: { select: { name: true } }
+                    }
+                  }
+                }
+              },
+              position: { select: { name: true } }
+            }
+          }
         }
       })
 
-      if (users.length === 0) {
-        console.log('Список користувачів порожній')
-      }
+      const result = users.map((user: any) => {
+        if (user.projects.length === 0) {
+          return [
+            {
+              id: user.id,
+              firstName: user.firstName,
+              lastName: user.lastName,
+              email: user.email,
+              skills: user.skills.map(
+                (s: { skill: { name: string } }) => s.skill.name
+              ),
+              project: ''
+            }
+          ]
+        } else {
+          return user.projects.map(
+            (p: {
+              project: {
+                name: string
+                projectStartDate: any
+                projectStatus: string
+                positions: { position: { name: any } }[]
+              }
+              position: { name: any }
+            }) => ({
+              id: user.id,
+              firstName: user.firstName,
+              lastName: user.lastName,
+              email: user.email,
+              skills: user.skills.map(
+                (s: { skill: { name: string } }) => s.skill.name
+              ),
+              project: {
+                name: p.project.name,
+                position: p.position.name,
+                projectStartDate: p.project.projectStartDate,
+                projectStatus: p.project.projectStatus,
+                positions: p.project.positions.map(
+                  (pos: { position: { name: any } }) => pos.position.name
+                )
+              }
+            })
+          )
+        }
+      })
 
-      return users
+      return result
     } catch (error) {
       console.error('Помилка при отриманні користувачів:', error)
       throw new Error('Не вдалося отримати список користувачів')
     }
   }
-
   async getUserById(id: number): Promise<User> {
     const user = await prisma.user.findUnique({
       where: { id },
