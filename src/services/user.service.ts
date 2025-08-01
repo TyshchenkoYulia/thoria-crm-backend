@@ -121,7 +121,7 @@ class UserService {
         }
       })
 
-      const result = users.map((user: any) => {
+      const result = users.flatMap((user: any) => {
         if (user.projects.length === 0) {
           return [
             {
