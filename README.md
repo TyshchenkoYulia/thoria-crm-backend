@@ -1,5 +1,10 @@
 <h1 align="center">CRM System – Backend</h1>
 <p>Це серверна частина CRM-системи, створена на Node.js з використанням Express, Prisma ORM, PostgreSQL та Redis.
+<br>
+<p align="center">
+  <img src="./src/assets/logo.jpg"  alt="logo image" />
+</p>
+
 <p>Система дозволяє:
 <ul>- створювати та редагувати проєкти,</ul>
 <ul>- додавати учасників до проєктів,</ul>
@@ -9,11 +14,6 @@
 <ul>- переглядати документацію API через Swagger.</ul></p>
 
 Розроблено з урахуванням принципів масштабованості, безпеки та зручності інтеграції з фронтендом.</p>
-
-<br>
-<p align="center">
-  <img src="./src/assets/logo.jpg"  alt="logo image" />
-</p>
 
 ## Зміст
 
