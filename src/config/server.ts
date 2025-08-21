@@ -11,6 +11,7 @@ import config from './config'
 import prisma from './prismaClient'
 import { redis } from './redisClient'
 import { errorHandler } from '../middlewares/errorHandler'
+import path from 'path'
 
 const app = express()
 app.set('trust proxy', true)
@@ -54,6 +55,8 @@ app.use(
 app.use(express.json()) // Парсинг JSON-тіла запитів
 app.use(express.urlencoded({ extended: true })) // Парсинг form-urlencoded даних
 app.use(cookieParser()) // Парсинг cookie з запитів
+
+app.use('/images', express.static(path.join(__dirname, '../../public/images')))
 
 // Головні маршрути, що починаються з /api
 app.use('/api', router)
