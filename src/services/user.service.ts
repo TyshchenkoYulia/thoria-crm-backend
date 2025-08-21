@@ -5,7 +5,10 @@ import config from '../config/config'
 import prisma from '../config/prismaClient'
 import { redis } from '../config/redisClient'
 import { User } from '../types/dto/UserDto'
-import { sendPasswordResetEmail } from '../utils/sendEmail'
+import {
+  sendPasswordChangedConfirmationEmail,
+  sendPasswordResetEmail
+} from '../utils/sendEmail'
 
 class UserService {
   async requestPasswordReset(email: string) {
@@ -19,7 +22,12 @@ class UserService {
     const token = jwt.sign({ email }, config.JWT_SECRET, { expiresIn: '10m' })
     const resetLink = `${config.CLIENT_DOMAIN}/login/new-password?token=${token}`
     await redis.set(token, email, 'EX', 600)
-    await sendPasswordResetEmail(user.firstName, email, resetLink)
+    await sendPasswordResetEmail(
+      user.firstName,
+      user.lastName,
+      email,
+      resetLink
+    )
 
     return 'Лист для відновлення паролю відправлено на пошту.'
   }
@@ -58,6 +66,11 @@ class UserService {
       data: { password: hashedPassword }
     })
 
+    await sendPasswordChangedConfirmationEmail(
+      user.firstName,
+      user.lastName,
+      user.email
+    )
     return 'Пароль успішно змінено.'
   }
 
