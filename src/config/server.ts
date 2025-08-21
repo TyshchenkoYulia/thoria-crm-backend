@@ -14,7 +14,8 @@ import { errorHandler } from '../middlewares/errorHandler'
 import path from 'path'
 
 const app = express()
-app.set('trust proxy', true)
+// app.set('trust proxy', true)
+
 app.use(helmet()) // Увімкнення базового захисту
 
 // Обмеження кількості запитів (100 запитів на 15 хвилин)
