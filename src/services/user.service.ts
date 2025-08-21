@@ -21,12 +21,15 @@ class UserService {
 
     const token = jwt.sign({ email }, config.JWT_SECRET, { expiresIn: '10m' })
     const resetLink = `${config.CLIENT_DOMAIN}/login/new-password?token=${token}`
+    const resetPasswordLink = `${config.CLIENT_DOMAIN}/reset-password?token=${token}`
+
     await redis.set(token, email, 'EX', 600)
     await sendPasswordResetEmail(
       user.firstName,
       user.lastName,
       email,
-      resetLink
+      resetLink,
+      resetPasswordLink
     )
 
     return 'Лист для відновлення паролю відправлено на пошту.'

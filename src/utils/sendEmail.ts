@@ -46,7 +46,8 @@ export const sendPasswordResetEmail = async (
   firstName: string,
   lastName: string,
   email: string,
-  link: string
+  link: string,
+  resetPasswordLink: string
 ) => {
   const templatePath = path.join(TEMPLATES_DIR, 'password-reset.html')
   try {
@@ -56,6 +57,7 @@ export const sendPasswordResetEmail = async (
       .replace(/{{link}}/g, link)
       .replace(/{{firstName}}/g, firstName)
       .replace(/{{lastName}}/g, lastName)
+      .replace(/{{resetPasswordLink}}/g, resetPasswordLink)
 
     await transporter.sendMail({
       from: config.SMTP_FROM,
