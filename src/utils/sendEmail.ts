@@ -32,7 +32,7 @@ export const sendAuthenticationEmail = async (
     await transporter.sendMail({
       from: config.SMTP_FROM,
       to: email,
-      subject: 'Підтвердження реєстрації. @Topizdato',
+      subject: 'Підтвердження реєстрації. THORIAcrm',
       html: htmlPage
     })
   } catch (error) {
@@ -56,7 +56,7 @@ export const sendPasswordResetEmail = async (
     await transporter.sendMail({
       from: config.SMTP_FROM,
       to: email,
-      subject: 'Відновлення паролю. @Topizdato',
+      subject: 'Відновлення паролю. THORIAcrm',
       html: htmlPage
     })
   } catch (error) {
