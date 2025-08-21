@@ -16,7 +16,8 @@ const transporter: Transporter = nodemailer.createTransport({
 export const TEMPLATES_DIR = path.join(process.cwd(), 'src', 'templates')
 
 export const sendAuthenticationEmail = async (
-  name: string,
+  firstName: string,
+  lastName: string,
   email: string,
   link: string
 ) => {
@@ -27,7 +28,8 @@ export const sendAuthenticationEmail = async (
 
     const htmlPage = htmlTemplate
       .replace(/{{link}}/g, link)
-      .replace(/{{name}}/g, name)
+      .replace(/{{firstName}}/g, firstName)
+      .replace(/{{lastName}}/g, lastName)
 
     await transporter.sendMail({
       from: config.SMTP_FROM,
@@ -41,7 +43,8 @@ export const sendAuthenticationEmail = async (
 }
 
 export const sendPasswordResetEmail = async (
-  name: string,
+  firstName: string,
+  lastName: string,
   email: string,
   link: string
 ) => {
@@ -51,12 +54,45 @@ export const sendPasswordResetEmail = async (
 
     const htmlPage = htmlTemplate
       .replace(/{{link}}/g, link)
-      .replace(/{{name}}/g, name)
+      .replace(/{{firstName}}/g, firstName)
+      .replace(/{{lastName}}/g, lastName)
 
     await transporter.sendMail({
       from: config.SMTP_FROM,
       to: email,
       subject: 'Відновлення паролю. THORIAcrm',
+      html: htmlPage
+    })
+  } catch (error) {
+    throw new Error('Помилка відправлення листа.')
+  }
+}
+
+export const sendPasswordChangedConfirmationEmail = async (
+  firstName: string,
+  lastName: string,
+  email: string
+  // info: { date: string; browser: string; region: string }
+) => {
+  const templatePath = path.join(
+    TEMPLATES_DIR,
+    'password-change-confirmation.html'
+  )
+
+  try {
+    const htmlTemplate = await fs.readFile(templatePath, 'utf-8')
+
+    const htmlPage = htmlTemplate
+      .replace(/{{firstName}}/g, firstName)
+      .replace(/{{lastName}}/g, lastName)
+    // .replace(/{{date}}/g, info.date)
+    // .replace(/{{browser}}/g, info.browser)
+    // .replace(/{{region}}/g, info.region)
+
+    await transporter.sendMail({
+      from: config.SMTP_FROM,
+      to: email,
+      subject: 'Підтвердження зміни паролю. THORIAcrm',
       html: htmlPage
     })
   } catch (error) {

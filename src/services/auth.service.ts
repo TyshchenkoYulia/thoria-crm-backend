@@ -34,7 +34,12 @@ class AuthService {
 
     const verificationLink = `${config.CLIENT_DOMAIN}/register/verify-email?token=${token}`
 
-    await sendAuthenticationEmail(data.firstName, email, verificationLink)
+    await sendAuthenticationEmail(
+      data.firstName,
+      data.lastName,
+      email,
+      verificationLink
+    )
 
     return 'Лист підтвердження відправлено на пошту.'
   }

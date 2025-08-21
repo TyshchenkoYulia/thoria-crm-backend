@@ -25,6 +25,7 @@ class UserController {
     try {
       const { token, password } = req.body
       const message = await this.userService.passwordReset(password, token)
+
       res.status(200).json({ message })
     } catch (error) {
       next(error)
