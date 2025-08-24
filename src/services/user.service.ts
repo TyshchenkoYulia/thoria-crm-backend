@@ -69,7 +69,7 @@ class UserService {
       data: { password: hashedPassword }
     })
 
-    const resetPasswordLink = `${config.CLIENT_DOMAIN}/reset-password?token=${token}`
+    const resetPasswordLink = `${config.CLIENT_DOMAIN}/new-password?token=${token}`
 
     await sendPasswordChangedConfirmationEmail(
       user.firstName,
