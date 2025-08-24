@@ -21,15 +21,15 @@ class UserService {
 
     const token = jwt.sign({ email }, config.JWT_SECRET, { expiresIn: '10m' })
     const resetLink = `${config.CLIENT_DOMAIN}/login/new-password?token=${token}`
-    const resetPasswordLink = `${config.CLIENT_DOMAIN}/reset-password?token=${token}`
+    // const resetPasswordLink = `${config.CLIENT_DOMAIN}/reset-password?token=${token}`
 
     await redis.set(token, email, 'EX', 600)
     await sendPasswordResetEmail(
       user.firstName,
       user.lastName,
       email,
-      resetLink,
-      resetPasswordLink
+      resetLink
+      // resetPasswordLink
     )
 
     return 'Лист для відновлення паролю відправлено на пошту.'
@@ -69,10 +69,13 @@ class UserService {
       data: { password: hashedPassword }
     })
 
+    const resetPasswordLink = `${config.CLIENT_DOMAIN}/reset-password?token=${token}`
+
     await sendPasswordChangedConfirmationEmail(
       user.firstName,
       user.lastName,
-      user.email
+      user.email,
+      resetPasswordLink
     )
     return 'Пароль успішно змінено.'
   }
@@ -189,6 +192,7 @@ class UserService {
       throw new Error('Не вдалося отримати список користувачів')
     }
   }
+
   async getUserById(id: number): Promise<User> {
     const user = await prisma.user.findUnique({
       where: { id },
