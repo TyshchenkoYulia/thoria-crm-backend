@@ -23,5 +23,43 @@ export const createProjectSchema = Joi.object({
     .items(Joi.number().integer().positive())
     .optional()
     .allow(null)
-    .default([])
+    .default([]),
+  links: Joi.array()
+    .items(
+      Joi.object({
+        url: Joi.string().uri().required(),
+        name: Joi.string()
+          .valid(
+            'Slack',
+            'Telegram',
+            'MicrosoftTeams',
+            'Discord',
+            'Notion',
+            'Confluence',
+            'GoogleDocs',
+            'Markdown',
+            'GitHub',
+            'GitLab',
+            'Bitbucket',
+            'AzureDevOpsRepos',
+            'Figma',
+            'AdobeXD',
+            'Zeplin',
+            'InVision',
+            'Sketch',
+            'Jira',
+            'Trello',
+            'ClickUp',
+            'Asana',
+            'TestRail',
+            'Selenium',
+            'Postman',
+            'JMeter'
+          )
+          .required(),
+        isMain: Joi.boolean().optional().default(false),
+        comment: Joi.string().max(100).optional().allow('', null)
+      })
+    )
+    .optional()
 })

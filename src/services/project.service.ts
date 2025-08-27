@@ -6,25 +6,36 @@ import ProjectLinkService from '../services/projectLink.service'
 import PositionService from '../services/position.service'
 import UserProjectService from '../services/userProject.service'
 import ApiError from '../utils/ApiError'
-import { CreateProjectDto } from '../types/dto/CreateProjectDto'
+import {
+  CreateProjectDto,
+  LinkNameType,
+  ProjectStatusType
+} from '../types/dto/request/CreateProjectDto'
+import {
+  ProjectLinkDto,
+  ProjectResponseDto,
+  ProjectsListResponseDto,
+  StakeholderDto,
+  UserShortDto
+} from '../types/dto/response/ProjectResponseDto'
 
 class ProjectService {
   private projectLinkService = new ProjectLinkService()
   private positionService = new PositionService()
   private usersProjectService = new UserProjectService()
 
-  async createProject(project: CreateProjectDto) {
+  async createProject(project: CreateProjectDto): Promise<ProjectResponseDto> {
     try {
       const newProject = await prisma.project.create({
         data: {
           name: project.name,
-          photo: project.photo,
-          shortDescription: project.shortDescription,
-          description: project.description,
+          photo: project.photo || null,
+          shortDescription: project.shortDescription || null,
+          description: project.description || null,
           goals: project.goals,
           projectStartDate: project.projectStartDate || new Date(),
           deadline: project.deadline,
-          projectStatus: project.projectStatus as any,
+          projectStatus: project.projectStatus,
           sectorId: project.sectorId,
           stakeholders: project.stakeholderIds?.length
             ? {
@@ -32,11 +43,53 @@ class ProjectService {
                   stakeholder: { connect: { id } }
                 }))
               }
+            : undefined,
+          links: project.links?.length
+            ? {
+                create: project.links.map((link) => ({
+                  url: link.url,
+                  name: link.name as any,
+                  isMain: link.isMain || false,
+                  comment: link.comment || null
+                }))
+              }
             : undefined
+        },
+        include: {
+          sector: true,
+          stakeholders: {
+            include: {
+              stakeholder: {
+                select: { id: true, firstName: true, lastName: true }
+              }
+            }
+          },
+          links: true
         }
       })
 
-      return newProject
+      return {
+        id: newProject.id,
+        projectStatus: newProject.projectStatus,
+        sector: newProject.sector?.name || '',
+        dateStart: newProject.projectStartDate.toISOString(),
+        dateEnd: newProject.deadline?.toISOString() || '',
+        photo: newProject.photo || '',
+        name: newProject.name,
+        shortDescription: newProject.shortDescription || '',
+        contactLink: '',
+        participants: [],
+        stakeholders: newProject.stakeholders.map((s) => ({
+          id: s.stakeholder.id,
+          firstName: s.stakeholder.firstName,
+          lastName: s.stakeholder.lastName
+        })),
+        links: newProject.links.map((l) => ({
+          id: l.id,
+          url: l.url,
+          name: l.name
+        }))
+      }
     } catch (error) {
       console.error('Помилка створення проєкту:', error)
       throw new ApiError(400, 'Не вдалося створити проєкт')
@@ -92,7 +145,7 @@ class ProjectService {
     page,
     per_page,
     sortDate = 'desc'
-  }: GetProjectsParams) {
+  }: GetProjectsParams): Promise<ProjectsListResponseDto> {
     try {
       const { status = ['any'], role = ['any'] } = filters
 
@@ -141,9 +194,7 @@ class ProjectService {
       const [projects, total] = await Promise.all([
         prisma.project.findMany({
           where: whereClause,
-          orderBy: {
-            projectStartDate: sortDate
-          },
+          orderBy: { projectStartDate: sortDate },
           skip,
           take: per_page,
           include: {
@@ -159,55 +210,87 @@ class ProjectService {
                   }
                 }
               }
-            }
+            },
+            stakeholders: {
+              include: {
+                stakeholder: {
+                  select: {
+                    id: true,
+                    firstName: true,
+                    lastName: true
+                  }
+                }
+              }
+            },
+            links: true
           }
         }),
         prisma.project.count({ where: whereClause })
       ])
 
-      const formattedProjects = projects.map((project: any) => {
-        let contactLink = ''
+      const formattedProjects: ProjectResponseDto[] = projects.map(
+        (project) => {
+          let contactLink = ''
 
-        // for (const linkJson of project.links) {
-        //   try {
-        //     const linkObj = JSON.parse(linkJson)
-        //     if (linkObj.type === 'contacts' && linkObj.url) {
-        //       contactLink = linkObj.url
-        //       break // Знайшли перший, виходимо з циклу
-        //     }
-        //   } catch {
-        //     // throw new Error('Не знайдено лінк')
-        //     // Якщо JSON парсинг не вдався — ігноруємо цей елемент
+          // for (const linkJson of project.links) {
+          //   try {
+          //     const linkObj = JSON.parse(linkJson)
+          //     if (linkObj.type === 'contacts' && linkObj.url) {
+          //       contactLink = linkObj.url
+          //       break // Знайшли перший, виходимо з циклу
+          //     }
+          //   } catch {
+          //     // throw new Error('Не знайдено лінк')
+          //     // Якщо JSON парсинг не вдався — ігноруємо цей елемент
 
-        //     continue
-        //     // Якщо це не JSON — пропускаємо
-        //   }
-        // }
+          //     continue
+          //     // Якщо це не JSON — пропускаємо
+          //   }
+          // }
 
-        const participants = project.userProjects.map((up: any) => ({
-          userId: up.user.id,
-          userPhoto: up.user.userPhoto,
-          userFirstName: up.user.firstName,
-          userLastName: up.user.lastName
-        }))
+          const participants: UserShortDto[] = project.userProjects.map(
+            (up) => ({
+              userId: up.user.id,
+              userPhoto: up.user.userPhoto,
+              userFirstName: up.user.firstName,
+              userLastName: up.user.lastName
+            })
+          )
 
-        const typedProject = project as typeof project & {
-          projectStatus: string
+          const stakeholders: StakeholderDto[] = project.stakeholders.map(
+            (s) => ({
+              id: s.stakeholder.id,
+              firstName: s.stakeholder.firstName,
+              lastName: s.stakeholder.lastName
+            })
+          )
+
+          const links: ProjectLinkDto[] = project.links.map((l) => ({
+            id: l.id,
+            url: l.url,
+            name: l.name
+          }))
+
+          const typedProject = project as typeof project & {
+            projectStatus: string
+          }
+
+          return {
+            id: typedProject.id,
+            projectStatus: typedProject.projectStatus,
+            sector: typedProject.sector?.name || '',
+            dateStart: typedProject.projectStartDate.toISOString(),
+            dateEnd: typedProject.deadline?.toISOString() || '',
+            photo: typedProject.photo || '',
+            name: typedProject.name,
+            shortDescription: typedProject.shortDescription || '',
+            contactLink,
+            participants,
+            stakeholders,
+            links
+          }
         }
-
-        return {
-          id: typedProject.id,
-          projectStatus: typedProject.projectStatus,
-          sector: typedProject.sector?.name || '',
-          dateStart: typedProject.projectStartDate.toISOString(),
-          dateEnd: typedProject.deadline?.toISOString() || '',
-          photo: typedProject.photo || '',
-          name: typedProject.name,
-          shortDescription: typedProject.shortDescription || '',
-          contactLink,
-          participants
-        }
-      })
+      )
 
       const totalPages = Math.ceil(total / per_page)
 
