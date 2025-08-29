@@ -92,7 +92,7 @@ class ProjectController {
         )
       }
 
-      res.status(200).json({ projects })
+      res.status(200).json(projects)
     } catch (error) {
       console.error(error)
       next(error)
