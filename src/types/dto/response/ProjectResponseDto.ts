@@ -19,13 +19,13 @@ export interface ProjectLinkDto {
 
 export interface ProjectResponseDto {
   id: number
+  name: string
+  photo: string
+  shortDescription: string
   projectStatus: string
-  sector: string
   dateStart: string
   dateEnd: string
-  photo: string
-  name: string
-  shortDescription: string
+  sector: string
   contactLink: string
   participants: UserShortDto[]
   stakeholders: StakeholderDto[]

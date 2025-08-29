@@ -10,7 +10,7 @@ import {
   CreateProjectDto,
   LinkNameType,
   ProjectStatusType
-} from '../types/dto/request/CreateProjectDto'
+} from '../types/dto/request/ProjectRequestDto'
 import {
   ProjectLinkDto,
   ProjectResponseDto,
@@ -48,7 +48,7 @@ class ProjectService {
             ? {
                 create: project.links.map((link) => ({
                   url: link.url,
-                  name: link.name as any,
+                  name: link.name,
                   isMain: link.isMain || false,
                   comment: link.comment || null
                 }))
@@ -96,7 +96,10 @@ class ProjectService {
     }
   }
 
-  async updateProject(id: number, project: Partial<CreateProjectDto>) {
+  async updateProject(
+    id: number,
+    project: Partial<CreateProjectDto>
+  ): Promise<ProjectResponseDto> {
     try {
       const updatedProject = await prisma.project.update({
         where: { id },
@@ -118,7 +121,6 @@ class ProjectService {
             projectStatus: project.projectStatus as any
           }),
           ...(project.sectorId !== undefined && { sectorId: project.sectorId }),
-          // Оновлення стейкхолдерів
           ...(project.stakeholderIds !== undefined
             ? {
                 stakeholders: {
@@ -128,11 +130,56 @@ class ProjectService {
                   }))
                 }
               }
+            : {}),
+          ...(project.links !== undefined
+            ? {
+                links: {
+                  deleteMany: {}, // видаляємо всі попередні
+                  create: project.links.map((link) => ({
+                    url: link.url,
+                    name: link.name,
+                    isMain: link.isMain || false,
+                    comment: link.comment || null
+                  }))
+                }
+              }
             : {})
+        },
+        include: {
+          sector: true,
+          stakeholders: {
+            include: {
+              stakeholder: {
+                select: { id: true, firstName: true, lastName: true }
+              }
+            }
+          },
+          links: true
         }
       })
 
-      return updatedProject
+      return {
+        id: updatedProject.id,
+        projectStatus: updatedProject.projectStatus,
+        sector: updatedProject.sector?.name || '',
+        dateStart: updatedProject.projectStartDate.toISOString(),
+        dateEnd: updatedProject.deadline?.toISOString() || '',
+        photo: updatedProject.photo || '',
+        name: updatedProject.name,
+        shortDescription: updatedProject.shortDescription || '',
+        contactLink: '',
+        participants: [],
+        stakeholders: updatedProject.stakeholders.map((s) => ({
+          id: s.stakeholder.id,
+          firstName: s.stakeholder.firstName,
+          lastName: s.stakeholder.lastName
+        })),
+        links: updatedProject.links.map((l) => ({
+          id: l.id,
+          url: l.url,
+          name: l.name
+        }))
+      }
     } catch (error) {
       console.error('Помилка оновлення проєкту:', error)
       throw new ApiError(400, 'Не вдалося оновити проєкт')
