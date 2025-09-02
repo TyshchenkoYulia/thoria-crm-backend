@@ -1,5 +1,6 @@
 import { NextFunction, Request, Response } from 'express'
 import UserService from '../services/user.service'
+import { AllUsersResponseDto } from '../types/dto/response/UserResponseDto'
 
 class UserController {
   constructor(private readonly userService: UserService) {
@@ -14,8 +15,8 @@ class UserController {
   ) => {
     try {
       const { email } = req.body
-      const message = await this.userService.requestPasswordReset(email)
-      res.status(200).json({ message })
+      const result = await this.userService.requestPasswordReset(email)
+      res.status(200).json(result)
     } catch (error) {
       next(error)
     }
@@ -24,9 +25,9 @@ class UserController {
   passwordReset = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const { token, password } = req.body
-      const message = await this.userService.passwordReset(password, token)
+      const result = await this.userService.passwordReset(password, token)
 
-      res.status(200).json({ message })
+      res.status(200).json(result)
     } catch (error) {
       next(error)
     }
@@ -36,7 +37,7 @@ class UserController {
     try {
       const { email } = req.body
       const result = await this.userService.deleteByEmail(email)
-      res.status(200).json({ result })
+      res.status(200).json(result)
     } catch (error) {
       next(error)
     }
@@ -49,7 +50,7 @@ class UserController {
   ): Promise<void> => {
     try {
       const users = await this.userService.getAllUsers()
-      res.status(200).json({ users })
+      res.status(200).json(users)
     } catch (error) {
       console.error('Помилка в контролері getAllUsers:', error)
       res
@@ -63,7 +64,7 @@ class UserController {
     try {
       const id = parseInt(req.params.id)
       const user = await this.userService.getUserById(id)
-      res.status(200).json({ user })
+      res.status(200).json(user)
     } catch (error) {
       next(error)
     }
@@ -91,8 +92,8 @@ class UserController {
         return
       }
 
-      const user = await this.userService.getCurrentUser(token)
-      res.status(200).json({ user })
+      const result = await this.userService.getCurrentUser(token)
+      res.status(200).json(result)
     } catch (error) {
       next(error)
     }
@@ -101,7 +102,7 @@ class UserController {
   deleteAll = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const result = await this.userService.deleteAll()
-      res.status(200).json({ result })
+      res.status(200).json(result)
     } catch (error) {
       next(error)
     }
