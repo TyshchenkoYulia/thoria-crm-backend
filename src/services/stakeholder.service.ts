@@ -1,5 +1,8 @@
 import prisma from '../config/prismaClient'
-import { StakeholderShort, Stakeholders } from '../types/dto/ProjectIdDto'
+import {
+  StakeholderShort,
+  Stakeholders
+} from '../types/dto/request/ProjectRequestDto'
 
 export class StakeholderService {
   async createStakeholder(
