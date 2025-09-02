@@ -1,9 +1,9 @@
 import prisma from '../config/prismaClient'
-import { ProjectPositionDTO } from '../types/dto/ProjectIdDto'
+import { ProjectPositionDto } from '../types/dto/request/ProjectRequestDto'
 
 export default class PositionService {
   // Отримати всі позиції для проєкту
-  async getAllPositions(projectId: number): Promise<ProjectPositionDTO[]> {
+  async getAllPositions(projectId: number): Promise<ProjectPositionDto[]> {
     const positions = await prisma.projectPosition.findMany({
       where: { projectId },
       include: {

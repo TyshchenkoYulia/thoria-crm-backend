@@ -2,7 +2,7 @@ import config from '../config/config'
 import prisma from '../config/prismaClient'
 import { redis } from '../config/redisClient'
 import { LinkName } from '@prisma/client'
-import { Link } from '../types/dto/ProjectIdDto'
+import { Link } from '../types/dto/request/ProjectRequestDto'
 import { isValidUrl } from '../utils/validatorUrl'
 
 const MAIN_LINKS: LinkName[] = [

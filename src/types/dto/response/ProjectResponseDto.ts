@@ -1,3 +1,12 @@
+import {
+  CreateProjectLinkDto,
+  ProjectPositionDto,
+  ProjectStatusType,
+  Sector,
+  StakeholderShort,
+  User
+} from '../request/ProjectRequestDto'
+
 export interface UserShortDto {
   userId: number
   userPhoto: string | null
@@ -36,4 +45,25 @@ export interface ProjectsListResponseDto {
   page: string
   pageNumbers: string
   projects: ProjectResponseDto[]
+}
+
+export interface ProjectIdResponseDto {
+  id: number
+  name: string
+  photo: string | null
+  description: string | null
+  goals: string[]
+  projectStartDate: Date
+  deadline: Date | null
+  projectStatus: ProjectStatusType
+  sector: Sector
+  stakeholders: StakeholderShort[]
+  users: User[]
+  positions: ProjectPositionDto[]
+  links: CreateProjectLinkDto[]
+}
+
+export interface DeleteProjectResponseDto {
+  id: number
+  message: string
 }

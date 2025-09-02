@@ -1,17 +1,18 @@
 // Логіка для роботи з проектами
 import prisma from '../config/prismaClient'
-import { GetProjectsParams } from '../types/dto/GetProjectsParamsDto'
-import { ProjectId, StakeholderShort, User } from '../types/dto/ProjectIdDto'
 import ProjectLinkService from '../services/projectLink.service'
 import PositionService from '../services/position.service'
 import UserProjectService from '../services/userProject.service'
 import ApiError from '../utils/ApiError'
 import {
   CreateProjectDto,
-  LinkNameType,
-  ProjectStatusType
+  GetProjectsParamsDto,
+  ProjectId,
+  StakeholderShort
 } from '../types/dto/request/ProjectRequestDto'
 import {
+  DeleteProjectResponseDto,
+  ProjectIdResponseDto,
   ProjectLinkDto,
   ProjectResponseDto,
   ProjectsListResponseDto,
@@ -192,7 +193,7 @@ class ProjectService {
     page,
     per_page,
     sortDate = 'desc'
-  }: GetProjectsParams): Promise<ProjectsListResponseDto> {
+  }: GetProjectsParamsDto): Promise<ProjectsListResponseDto> {
     try {
       const { status = ['any'], role = ['any'] } = filters
 
@@ -352,10 +353,11 @@ class ProjectService {
     }
   }
 
-  async getProjectById(id: number): Promise<Partial<ProjectId>> {
+  async getProjectById(id: number): Promise<ProjectIdResponseDto> {
     const project = await prisma.project.findUnique({
       where: { id },
       include: {
+        sector: true,
         stakeholders: { include: { stakeholder: true } }
       }
     })
@@ -371,15 +373,23 @@ class ProjectService {
     }))
 
     return {
-      ...project,
+      id: project.id,
+      name: project.name,
+      photo: project.photo,
+      description: project.description,
+      goals: project.goals ?? [],
+      projectStartDate: project.projectStartDate,
+      deadline: project.deadline,
+      projectStatus: project.projectStatus,
+      sector: project.sector,
+      stakeholders,
       users: await this.usersProjectService.getUsersByProject(project.id),
       links: await this.projectLinkService.getLinks(project.id),
-      stakeholders,
       positions: await this.positionService.getAllPositions(project.id)
     }
   }
 
-  async deleteProjectById(id: number) {
+  async deleteProjectById(id: number): Promise<DeleteProjectResponseDto> {
     try {
       const existingProject = await prisma.project.findUnique({ where: { id } })
 
@@ -387,11 +397,15 @@ class ProjectService {
         throw new ApiError(404, 'Проєкт не знайдено!')
       }
 
-      return await prisma.project.delete({ where: { id } })
+      await prisma.project.delete({ where: { id } })
+
+      return {
+        id,
+        message: 'Проєкт успішно видалено!'
+      }
     } catch (error: any) {
       console.error(error)
 
-      // Якщо це PrismaClientKnownRequestError з кодом P2003 — пов’язаний FK
       if (error.code === 'P2003') {
         throw new ApiError(
           400,
