@@ -4,14 +4,23 @@ import jwt from 'jsonwebtoken'
 import config from '../config/config'
 import prisma from '../config/prismaClient'
 import { redis } from '../config/redisClient'
-import { User } from '../types/dto/UserDto'
 import {
   sendPasswordChangedConfirmationEmail,
   sendPasswordResetEmail
 } from '../utils/sendEmail'
+import {
+  AllUsersResponseDto,
+  CurrentUserResponseDto,
+  DeleteAllUsersResponseDto,
+  PasswordResetResponseDto,
+  UpdatedUserResponseDto,
+  UserDeleteResponseDto,
+  UserIdResponseDto
+} from '../types/dto/response/UserResponseDto'
+import { UpdateUserDto } from '../types/dto/request/UserRequestDto'
 
 class UserService {
-  async requestPasswordReset(email: string) {
+  async requestPasswordReset(email: string): Promise<PasswordResetResponseDto> {
     const user = await prisma.user.findUnique({ where: { email } })
     if (!user) {
       const error: any = new Error('Користувач не зареєстрований.')
@@ -30,10 +39,13 @@ class UserService {
       resetLink
     )
 
-    return 'Лист для відновлення паролю відправлено на пошту.'
+    return { message: 'Лист для відновлення паролю відправлено на пошту.' }
   }
 
-  async passwordReset(password: string, token: string) {
+  async passwordReset(
+    password: string,
+    token: string
+  ): Promise<PasswordResetResponseDto> {
     let decoded
     try {
       decoded = jwt.verify(token, config.JWT_SECRET) as { email: string }
@@ -75,10 +87,10 @@ class UserService {
       user.email,
       resetPasswordLink
     )
-    return 'Пароль успішно змінено.'
+    return { message: 'Пароль успішно змінено.' }
   }
 
-  async deleteByEmail(email: string) {
+  async deleteByEmail(email: string): Promise<UserDeleteResponseDto> {
     const user = await prisma.user.findUnique({ where: { email } })
     if (!user) {
       const error: any = new Error('Користувач не зареєстрований.')
@@ -87,35 +99,23 @@ class UserService {
     }
 
     await prisma.user.delete({ where: { email: email } })
-    return `Користувач ${email} успішно  видалений`
+    return { message: `Користувач ${email} успішно видалений` }
   }
 
-  async getAllUsers(): Promise<
-    {
-      id: number
-      firstName: string
-      lastName: string
-      email: string
-      skills: string[]
-      project: {
-        name: string
-        position: string
-        projectStartDate: Date
-        projectStatus: string
-      }
-    }[]
-  > {
+  async getAllUsers(): Promise<AllUsersResponseDto[]> {
     try {
       const users = await prisma.user.findMany({
         where: { isAdmin: false },
         select: {
           id: true,
+          userPhoto: true,
           firstName: true,
           lastName: true,
           email: true,
-          skills: {
+          userStartDate: true,
+          roles: {
             select: {
-              skill: { select: { name: true } }
+              role: { select: { name: true } }
             }
           },
           projects: {
@@ -123,13 +123,7 @@ class UserService {
               project: {
                 select: {
                   name: true,
-                  projectStartDate: true,
-                  projectStatus: true,
-                  positions: {
-                    select: {
-                      position: { select: { name: true } }
-                    }
-                  }
+                  projectStatus: true
                 }
               },
               position: { select: { name: true } }
@@ -138,49 +132,22 @@ class UserService {
         }
       })
 
-      const result = users.flatMap((user: any) => {
-        if (user.projects.length === 0) {
-          return [
-            {
-              id: user.id,
-              firstName: user.firstName,
-              lastName: user.lastName,
-              email: user.email,
-              skills: user.skills.map(
-                (s: { skill: { name: string } }) => s.skill.name
-              ),
-              project: ''
-            }
-          ]
-        } else {
-          return user.projects.map(
-            (p: {
-              project: {
-                name: string
-                projectStartDate: any
-                projectStatus: string
-                positions: { position: { name: any } }[]
-              }
-              position: { name: any }
-            }) => ({
-              id: user.id,
-              firstName: user.firstName,
-              lastName: user.lastName,
-              email: user.email,
-              skills: user.skills.map(
-                (s: { skill: { name: string } }) => s.skill.name
-              ),
-              project: {
-                name: p.project.name,
-                position: p.position.name,
-                projectStartDate: p.project.projectStartDate,
-                projectStatus: p.project.projectStatus,
-                positions: p.project.positions.map(
-                  (pos: { position: { name: any } }) => pos.position.name
-                )
-              }
-            })
-          )
+      const result: AllUsersResponseDto[] = users.map((user) => {
+        const projects = user.projects.map((p) => ({
+          name: p.project.name,
+          projectStatus: p.project.projectStatus,
+          position: p.position.name
+        }))
+
+        return {
+          id: user.id,
+          userPhoto: user.userPhoto,
+          firstName: user.firstName,
+          lastName: user.lastName,
+          email: user.email,
+          userStartDate: user.userStartDate,
+          roles: user.roles.map((r) => r.role.name),
+          projects
         }
       })
 
@@ -191,7 +158,7 @@ class UserService {
     }
   }
 
-  async getUserById(id: number): Promise<User> {
+  async getUserById(id: number): Promise<UserIdResponseDto> {
     const user = await prisma.user.findUnique({
       where: { id },
       include: {
@@ -240,7 +207,7 @@ class UserService {
     }
   }
 
-  async getCurrentUser(token: string) {
+  async getCurrentUser(token: string): Promise<CurrentUserResponseDto> {
     try {
       if (!token || typeof token !== 'string') {
         throw Object.assign(
@@ -300,12 +267,15 @@ class UserService {
     }
   }
 
-  async deleteAll() {
+  async deleteAll(): Promise<DeleteAllUsersResponseDto> {
     await prisma.user.deleteMany({})
-    return 'Всі користувачі успішно видалені'
+    return { message: 'Всі користувачі успішно видалені' }
   }
 
-  async updateUserById(id: number, data: any) {
+  async updateUserById(
+    id: number,
+    data: UpdateUserDto
+  ): Promise<UpdatedUserResponseDto> {
     const {
       email,
       firstName,
@@ -350,12 +320,12 @@ class UserService {
         firstName,
         lastName,
         phone,
+        userPhoto,
         slack,
-        telegram,
         linkedin,
+        telegram,
         scheduleStart,
         scheduleEnd,
-        userPhoto,
         growthPlan,
         experience,
         timeZone: timeZoneRecord
@@ -371,10 +341,32 @@ class UserService {
             skill: { connect: { id: skill.id } }
           }))
         }
+      },
+      include: {
+        roles: { include: { role: true } },
+        skills: { include: { skill: true } },
+        timeZone: true
       }
     })
 
-    return updated
+    return {
+      id: updated.id,
+      email: updated.email,
+      firstName: updated.firstName,
+      lastName: updated.lastName,
+      phone: updated.phone,
+      slack: updated.slack,
+      telegram: updated.telegram,
+      linkedin: updated.linkedin,
+      scheduleStart: updated.scheduleStart,
+      scheduleEnd: updated.scheduleEnd,
+      userPhoto: updated.userPhoto,
+      timeZone: updated.timeZone?.timeZone || null,
+      growthPlan: updated.growthPlan,
+      experience: updated.experience,
+      roles: updated.roles.map((r: any) => r.role.name),
+      skills: updated.skills.map((s: any) => s.skill.name)
+    }
   }
 }
 
