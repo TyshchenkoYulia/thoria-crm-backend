@@ -14,7 +14,7 @@ import { errorHandler } from '../middlewares/errorHandler'
 import path from 'path'
 
 const app = express()
-app.set('trust proxy', true)
+app.set('trust proxy', '172.20.0.5')
 
 app.use(helmet()) // Увімкнення базового захисту
 
