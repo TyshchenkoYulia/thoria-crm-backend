@@ -1,5 +1,15 @@
 import { Request, Response, NextFunction } from 'express'
 import PositionService from '../services/position.service'
+import {
+  DeleteProjectPositionDto,
+  GetPositionByIdDto
+} from '../types/dto/request/PositionRequestDto'
+import {
+  CreatedProjectPositionResponseDto,
+  DeleteAllPositionsResponseDto,
+  DeleteProjectPositionResponseDto,
+  UpdateProjectPositionResponseDto
+} from '../types/dto/response/PositionResponseDto'
 
 export default class PositionController {
   constructor(private positionService: PositionService) {}
@@ -15,7 +25,9 @@ export default class PositionController {
         res.status(400).json({ success: false, message: 'Невірний projectId' })
       }
 
-      const positions = await this.positionService.getAllPositions(projectId)
+      const positions = await this.positionService.getAllPositions({
+        projectId
+      })
       res.status(200).json({ success: true, positions })
     } catch (error) {
       next(error)
@@ -37,10 +49,9 @@ export default class PositionController {
           .json({ success: false, message: 'Невірний формат ідентифікаторів' })
       }
 
-      const position = await this.positionService.getPositionById(
-        projectId,
-        positionId
-      )
+      const data: GetPositionByIdDto = { projectId, positionId }
+
+      const position = await this.positionService.getPositionById(data)
       res.status(200).json({ success: true, position })
     } catch (error) {
       next(error)
@@ -68,19 +79,22 @@ export default class PositionController {
         })
       }
 
-      const data = await this.positionService.createProjectPositionWithSkills({
-        projectId,
-        positionId,
-        positionTotal,
-        positionCurrent,
-        skills
-      })
+      const ProjectPosition =
+        await this.positionService.createProjectPositionWithSkills({
+          projectId,
+          positionId,
+          positionTotal,
+          positionCurrent,
+          skills
+        })
 
-      res.status(200).json({
+      const response: CreatedProjectPositionResponseDto = {
         success: true,
         message: 'Позиція успішно створена',
-        data
-      })
+        data: ProjectPosition
+      }
+
+      res.status(200).json(response)
     } catch (error: any) {
       // Перевірка на повідомлення про перевищення ліміту
       if (error.message?.includes('максимальної кількості позицій')) {
@@ -130,7 +144,13 @@ export default class PositionController {
         skills
       })
 
-      res.status(200).json({ success: true, position })
+      const response: UpdateProjectPositionResponseDto = {
+        success: true,
+        message: 'Позиція успішно оновлена',
+        data: position
+      }
+
+      res.status(200).json(response)
     } catch (error) {
       next(error)
     }
@@ -142,26 +162,27 @@ export default class PositionController {
     next: NextFunction
   ): Promise<void> => {
     try {
-      const projectId = Number(req.params.projectId)
-      const positionId = Number(req.params.positionId)
+      const data: DeleteProjectPositionDto = {
+        projectId: Number(req.params.projectId),
+        positionId: Number(req.params.positionId)
+      }
 
-      if (isNaN(projectId) || isNaN(positionId)) {
+      if (isNaN(data.projectId) || isNaN(data.positionId)) {
         res.status(400).json({
           success: false,
           message: 'Невірний формат ідентифікаторів'
         })
       }
 
-      const data = await this.positionService.deletePosition(
-        projectId,
-        positionId
-      )
+      const result = await this.positionService.deletePosition(data)
 
-      res.status(200).json({
+      const response: DeleteProjectPositionResponseDto = {
         success: true,
         message: 'Позиція успішно видалена!',
-        data
-      })
+        data: result
+      }
+
+      res.status(200).json(response)
     } catch (error) {
       next(error)
     }
@@ -174,7 +195,6 @@ export default class PositionController {
   ): Promise<void> => {
     try {
       const { projectId, positionIds } = req.body
-
       if (
         typeof projectId !== 'number' ||
         !Array.isArray(positionIds) ||
@@ -185,24 +205,24 @@ export default class PositionController {
           message:
             'Обовʼязкові projectId (number) та масив positionIds (number[])'
         })
+        return
       }
 
-      const result = await this.positionService.deletePositions(
-        projectId,
-        positionIds
-      )
+      const response: DeleteAllPositionsResponseDto =
+        await this.positionService.deletePositions({
+          projectId,
+          positionIds
+        })
 
-      if (result.count === 0) {
+      if (response.count === 0) {
         res.status(404).json({
           success: false,
           message: 'Позицій для видалення не знайдено!'
         })
+        return
       }
 
-      res.status(200).json({
-        success: true,
-        message: `${result.count} позицій успішно видалено!`
-      })
+      res.status(200).json(response)
     } catch (error) {
       next(error)
     }

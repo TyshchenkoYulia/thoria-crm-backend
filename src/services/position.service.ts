@@ -1,11 +1,26 @@
 import prisma from '../config/prismaClient'
-import { ProjectPositionDto } from '../types/dto/request/ProjectRequestDto'
+import {
+  CreateProjectPositionDto,
+  DeleteAllPositionsDto,
+  DeleteProjectPositionDto,
+  GetPositionByIdDto,
+  GetPositionsDto,
+  UpdateProjectPositionDto
+} from '../types/dto/request/PositionRequestDto'
+import {
+  DeleteAllPositionsResponseDto,
+  DeletedProjectPositionDto,
+  PositionWithSkillsResponseDto,
+  ProjectPositionDataResponseDto,
+  ProjectPositionDto,
+  UpdatedProjectPositionDto
+} from '../types/dto/response/PositionResponseDto'
 
 export default class PositionService {
   // Отримати всі позиції для проєкту
-  async getAllPositions(projectId: number): Promise<ProjectPositionDto[]> {
+  async getAllPositions(data: GetPositionsDto): Promise<ProjectPositionDto[]> {
     const positions = await prisma.projectPosition.findMany({
-      where: { projectId },
+      where: { projectId: data.projectId },
       include: {
         position: {
           include: { category: true }
@@ -29,7 +44,10 @@ export default class PositionService {
   }
 
   // Отримати одну позицію
-  async getPositionById(projectId: number, positionId: number) {
+  async getPositionById(
+    data: GetPositionByIdDto
+  ): Promise<PositionWithSkillsResponseDto> {
+    const { projectId, positionId } = data
     const position = await prisma.projectPosition.findUnique({
       where: {
         projectId_positionId: {
@@ -55,13 +73,9 @@ export default class PositionService {
   }
 
   // Створити або оновити projectPosition
-  async createProjectPositionWithSkills(data: {
-    projectId: number
-    positionId: number
-    positionTotal: number
-    positionCurrent: number
-    skills?: number[]
-  }) {
+  async createProjectPositionWithSkills(
+    data: CreateProjectPositionDto
+  ): Promise<ProjectPositionDataResponseDto> {
     const { projectId, positionId, positionTotal, positionCurrent, skills } =
       data
 
@@ -137,31 +151,38 @@ export default class PositionService {
       }
     }
 
-    return await prisma.projectPosition.findUnique({
-      where: {
-        projectId_positionId: {
-          projectId,
-          positionId
-        }
-      },
+    const created = await prisma.projectPosition.findUnique({
+      where: { projectId_positionId: { projectId, positionId } },
       include: {
-        position: {
-          include: { category: true }
-        },
-        skills: {
-          include: { skill: true }
-        }
+        position: { include: { category: true } },
+        skills: { include: { skill: true } }
       }
     })
+
+    return {
+      projectId: created!.projectId,
+      positionId: created!.positionId,
+      positionTotal: created!.positionTotal,
+      positionCurrent: created!.positionCurrent,
+      position: {
+        id: created!.position.id,
+        name: created!.position.name,
+        category: {
+          id: created!.position.category!.id,
+          name: created!.position.category!.name
+        }
+      },
+      skills: created!.skills.map((s) => ({
+        id: s.skill.id,
+        name: s.skill.name
+      }))
+    }
   }
+
   // Оновити позицію
-  async updatePosition(data: {
-    projectId: number
-    positionId: number
-    positionTotal?: number
-    positionCurrent?: number
-    skills?: number[]
-  }) {
+  async updatePosition(
+    data: UpdateProjectPositionDto
+  ): Promise<UpdatedProjectPositionDto> {
     const updateData: Record<string, number | undefined> = {}
     if (data.positionTotal !== undefined)
       updateData.positionTotal = data.positionTotal
@@ -195,7 +216,7 @@ export default class PositionService {
       })
     }
 
-    return await prisma.projectPosition.findUnique({
+    const updated = await prisma.projectPosition.findUnique({
       where: {
         projectId_positionId: {
           projectId: data.projectId,
@@ -207,10 +228,32 @@ export default class PositionService {
         skills: { include: { skill: true } }
       }
     })
+
+    return {
+      projectId: updated!.projectId,
+      positionId: updated!.positionId,
+      positionTotal: updated!.positionTotal,
+      positionCurrent: updated!.positionCurrent,
+      position: {
+        id: updated!.position.id,
+        name: updated!.position.name,
+        category: {
+          id: updated!.position.category!.id,
+          name: updated!.position.category!.name
+        }
+      },
+      skills: updated!.skills.map((s) => ({
+        id: s.skill.id,
+        name: s.skill.name
+      }))
+    }
   }
 
   // Видалити одну позицію (або зменшити positionCurrent)
-  async deletePosition(projectId: number, positionId: number) {
+  async deletePosition(
+    data: DeleteProjectPositionDto
+  ): Promise<DeletedProjectPositionDto | null> {
+    const { projectId, positionId } = data
     const existing = await prisma.projectPosition.findUnique({
       where: {
         projectId_positionId: {
@@ -253,19 +296,32 @@ export default class PositionService {
   }
 
   // Масове видалення позицій
-  async deletePositions(projectId: number, positionIds: number[]) {
-    await prisma.projectPositionSkill.deleteMany({
-      where: {
-        projectId,
-        positionId: { in: positionIds }
+  async deletePositions(
+    data: DeleteAllPositionsDto
+  ): Promise<DeleteAllPositionsResponseDto> {
+    const { projectId, positionIds } = data
+    if (positionIds.length === 0) {
+      return {
+        success: false,
+        message: 'Немає позицій для видалення',
+        count: 0
       }
+    }
+
+    // Видаляємо пов’язані скіли
+    await prisma.projectPositionSkill.deleteMany({
+      where: { projectId, positionId: { in: positionIds } }
     })
 
-    return await prisma.projectPosition.deleteMany({
-      where: {
-        projectId,
-        positionId: { in: positionIds }
-      }
+    // Видаляємо самі позиції
+    const result = await prisma.projectPosition.deleteMany({
+      where: { projectId, positionId: { in: positionIds } }
     })
+
+    return {
+      success: true,
+      message: `${result.count} позицій успішно видалено!`,
+      count: result.count
+    }
   }
 }

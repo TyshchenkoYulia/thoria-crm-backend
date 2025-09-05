@@ -3,12 +3,22 @@ import jwt from 'jsonwebtoken'
 import config from '../config/config'
 import prisma from '../config/prismaClient'
 import { redis } from '../config/redisClient'
-import { LoginUserDto } from '../types/dto/request/UserRequestDto'
-import { RegisterUserDto } from '../types/dto/request/UserRequestDto'
+import {
+  CheckUserDto,
+  LoginUserDto,
+  RegisterUserDto,
+  VerifyEmailDto
+} from '../types/dto/request/AuthRequestDto'
 import { sendAuthenticationEmail } from '../utils/sendEmail'
+import {
+  CheckUserResponseDto,
+  LoginResponseDto,
+  RegisterResponseDto,
+  VerifyEmailResponseDto
+} from '../types/dto/response/AuthResponseDto'
 
 class AuthService {
-  async register(data: RegisterUserDto) {
+  async register(data: RegisterUserDto): Promise<RegisterResponseDto> {
     const email = data.email
     const existingUser = await prisma.user.findUnique({
       where: { email }
@@ -41,10 +51,12 @@ class AuthService {
       verificationLink
     )
 
-    return 'Лист підтвердження відправлено на пошту.'
+    return { message: 'Лист підтвердження відправлено на пошту.' }
   }
 
-  async verifyEmail(token: string, session: any) {
+  async verifyEmail(data: VerifyEmailDto): Promise<VerifyEmailResponseDto> {
+    const { token, session } = data
+
     try {
       const redisData = await redis.get(token)
 
@@ -110,7 +122,7 @@ class AuthService {
     }
   }
 
-  async login(data: LoginUserDto) {
+  async login(data: LoginUserDto): Promise<LoginResponseDto> {
     const { email, password } = data
     const existingUser = await prisma.user.findUnique({
       where: { email }
@@ -137,15 +149,18 @@ class AuthService {
       { expiresIn: '30d' }
     )
 
-    return accessToken
+    return {
+      message: 'Успішний вхід',
+      token: accessToken
+    }
   }
 
-  async checkExistUser(email: string) {
+  async checkExistUser(data: CheckUserDto): Promise<CheckUserResponseDto> {
     const existingUser = await prisma.user.findUnique({
-      where: { email }
+      where: { email: data.email }
     })
 
-    return existingUser
+    return { exists: !!existingUser }
   }
 }
 

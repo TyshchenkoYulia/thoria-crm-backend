@@ -1,6 +1,9 @@
 import { NextFunction, Request, Response } from 'express'
 import AuthService from '../services/auth.service'
-import { LoginUserDto } from '../types/dto/request/UserRequestDto'
+import {
+  LoginUserDto,
+  VerifyEmailDto
+} from '../types/dto/request/AuthRequestDto'
 
 export class AuthController {
   constructor(private authService: AuthService) {}
@@ -31,18 +34,21 @@ export class AuthController {
     next: NextFunction
   ): Promise<void> => {
     try {
-      const { token } = req.query
+      const token = req.query.token as string
 
       if (!token) {
-        res.status(400).send('Токен відсутній.')
+        res.status(400).json({ message: 'Токен відсутній.' })
+        return
       }
 
-      const result = await this.authService.verifyEmail(
-        token as string,
-        req.session
-      )
+      const data: VerifyEmailDto = {
+        token,
+        session: req.session
+      }
 
-      res.status(201).send(result)
+      const result = await this.authService.verifyEmail(data)
+
+      res.status(201).json(result)
     } catch (error) {
       next(error)
     }
