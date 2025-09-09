@@ -10,8 +10,14 @@ router.post('/', userProjectController.addUserToProject)
 
 router.get('/', userProjectController.getUsersByProject)
 
-router.get('/:user_id', userProjectController.getUserProject)
+router.get(
+  '/:user_id/:projectId/:position_id',
+  userProjectController.getUserProject
+)
 
-router.delete('/:user_id', userProjectController.deleteUserFromProject)
+router.delete(
+  '/:user_id/:project_id/:position_id',
+  userProjectController.deleteUserFromProject
+)
 
 export default router

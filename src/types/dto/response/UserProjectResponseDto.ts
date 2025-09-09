@@ -5,3 +5,7 @@ export interface UserProjectResponseDto {
   position: string | null
   userPhoto: string | null
 }
+
+export interface DeleteUserFromProjectResponseDto {
+  message: string
+}

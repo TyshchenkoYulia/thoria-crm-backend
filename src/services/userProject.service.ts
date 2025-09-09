@@ -1,9 +1,14 @@
 import prisma from '../config/prismaClient'
 import {
   addUserToProjectDto,
+  DeleteUserFromProjectDto,
+  GetUserProjectDto,
   GetUsersByProjectDto
 } from '../types/dto/request/UserProjectRequestDto'
-import { UserProjectResponseDto } from '../types/dto/response/UserProjectResponseDto'
+import {
+  DeleteUserFromProjectResponseDto,
+  UserProjectResponseDto
+} from '../types/dto/response/UserProjectResponseDto'
 import ApiError from '../utils/ApiError'
 
 export default class UserProjectService {
@@ -122,10 +127,9 @@ export default class UserProjectService {
   }
 
   async getUserProject(
-    user_id: number,
-    project_id: number,
-    position_id: number
+    data: GetUserProjectDto
   ): Promise<UserProjectResponseDto> {
+    const { user_id, project_id, position_id } = data
     const userProject = await prisma.userProjectPosition.findUnique({
       where: {
         user_id_project_id_position_id: {
@@ -154,10 +158,10 @@ export default class UserProjectService {
   }
 
   async deleteUserFromProject(
-    user_id: number,
-    project_id: number,
-    position_id: number
-  ) {
+    data: DeleteUserFromProjectDto
+  ): Promise<DeleteUserFromProjectResponseDto> {
+    const { user_id, project_id, position_id } = data
+
     // Видаляємо зв’язок
     await prisma.userProjectPosition.delete({
       where: {
