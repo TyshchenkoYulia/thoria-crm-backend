@@ -1,13 +1,27 @@
 import prisma from '../config/prismaClient'
-import { UserProject } from '../types/dto/UserProjectDto'
+import { addUserToProjectDto } from '../types/dto/request/UserProjectRequestDto'
+import { UserProjectResponseDto } from '../types/dto/response/UserProjectResponseDto'
 import ApiError from '../utils/ApiError'
 
 export default class UserProjectService {
   async addUserToProject(
-    user_id: number,
-    project_id: number,
-    position_id: number
-  ): Promise<UserProject> {
+    data: addUserToProjectDto
+  ): Promise<UserProjectResponseDto> {
+    const { user_id, project_id, position_id } = data
+
+    // const user = await prisma.user.findUnique({ where: { id: user_id } })
+    // if (!user) throw new ApiError(404, 'Користувача не знайдено')
+
+    // const project = await prisma.project.findUnique({
+    //   where: { id: project_id }
+    // })
+    // if (!project) throw new ApiError(404, 'Проєкт не знайдено')
+
+    // const position = await prisma.position.findUnique({
+    //   where: { id: position_id }
+    // })
+    // if (!position) throw new ApiError(404, 'Позицію не знайдено')
+
     const existing = await prisma.userProjectPosition.findUnique({
       where: {
         user_id_project_id_position_id: {
@@ -20,6 +34,20 @@ export default class UserProjectService {
 
     if (existing) {
       throw new ApiError(400, 'Користувач вже доданий до проєкту')
+    }
+
+    // Перевірка звʼязку проект-позиція
+    const projectPosition = await prisma.projectPosition.findUnique({
+      where: {
+        projectId_positionId: {
+          projectId: project_id,
+          positionId: position_id
+        }
+      }
+    })
+
+    if (!projectPosition) {
+      throw new ApiError(400, 'Ця позиція не привʼязана до проєкту')
     }
 
     // Створення зв’язку
@@ -69,7 +97,9 @@ export default class UserProjectService {
     }
   }
 
-  async getUsersByProject(projectId: number): Promise<UserProject[]> {
+  async getUsersByProject(
+    projectId: number
+  ): Promise<UserProjectResponseDto[]> {
     const userProjects = await prisma.userProjectPosition.findMany({
       where: { project_id: projectId },
       include: {
@@ -91,7 +121,7 @@ export default class UserProjectService {
     user_id: number,
     project_id: number,
     position_id: number
-  ): Promise<UserProject> {
+  ): Promise<UserProjectResponseDto> {
     const userProject = await prisma.userProjectPosition.findUnique({
       where: {
         user_id_project_id_position_id: {

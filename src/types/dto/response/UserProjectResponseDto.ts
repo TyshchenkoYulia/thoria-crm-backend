@@ -1,4 +1,4 @@
-export interface UserProject {
+export interface UserProjectResponseDto {
   id: number
   firstName: string
   lastName: string

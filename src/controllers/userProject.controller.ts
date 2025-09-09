@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express'
 import UserProjectService from '../services/userProject.service'
 import ApiError from '../utils/ApiError'
+import { addUserToProjectDto } from '../types/dto/request/UserProjectRequestDto'
 
 export default class UserProjectController {
   constructor(private userProjectService: UserProjectService) {}
@@ -11,17 +12,18 @@ export default class UserProjectController {
     next: NextFunction
   ): Promise<void> => {
     try {
-      const { user_id, project_id, position_id } = req.body
+      const { user_id, project_id, position_id } =
+        req.body as addUserToProjectDto
 
       if (!user_id || !project_id || !position_id) {
         res.status(400).json({ message: 'Невірні дані запиту' })
       }
 
-      const userProject = await this.userProjectService.addUserToProject(
+      const userProject = await this.userProjectService.addUserToProject({
         user_id,
         project_id,
         position_id
-      )
+      })
 
       res.status(201).json(userProject)
     } catch (error) {
