@@ -1,7 +1,10 @@
 import { Request, Response, NextFunction } from 'express'
 import UserProjectService from '../services/userProject.service'
 import ApiError from '../utils/ApiError'
-import { addUserToProjectDto } from '../types/dto/request/UserProjectRequestDto'
+import {
+  addUserToProjectDto,
+  GetUsersByProjectDto
+} from '../types/dto/request/UserProjectRequestDto'
 
 export default class UserProjectController {
   constructor(private userProjectService: UserProjectService) {}
@@ -37,13 +40,15 @@ export default class UserProjectController {
     next: NextFunction
   ): Promise<void> => {
     try {
-      const project_id = parseInt(req.params.projectId, 10)
+      const projectId = parseInt(req.params.projectId, 10)
 
-      if (isNaN(project_id)) {
+      if (isNaN(projectId)) {
         throw new ApiError(400, 'Некоректний projectId')
       }
 
-      const users = await this.userProjectService.getUsersByProject(project_id)
+      const users = await this.userProjectService.getUsersByProject({
+        projectId
+      })
       res.json(users)
     } catch (error) {
       next(error)

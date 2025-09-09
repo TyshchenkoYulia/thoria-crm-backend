@@ -3,3 +3,7 @@ export interface addUserToProjectDto {
   project_id: number
   position_id: number
 }
+
+export interface GetUsersByProjectDto {
+  projectId: number
+}
