@@ -79,14 +79,13 @@ export default class PositionController {
         })
       }
 
-      const ProjectPosition =
-        await this.positionService.createProjectPositionWithSkills({
-          projectId,
-          positionId,
-          positionTotal,
-          positionCurrent,
-          skills
-        })
+      const ProjectPosition = await this.positionService.createdPosition({
+        projectId,
+        positionId,
+        positionTotal,
+        positionCurrent,
+        skills
+      })
 
       const response: CreatedProjectPositionResponseDto = {
         success: true,

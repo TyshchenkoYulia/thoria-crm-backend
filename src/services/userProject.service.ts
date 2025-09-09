@@ -1,13 +1,35 @@
 import prisma from '../config/prismaClient'
-import { UserProject } from '../types/dto/UserProjectDto'
+import {
+  addUserToProjectDto,
+  DeleteUserFromProjectDto,
+  GetUserProjectDto,
+  GetUsersByProjectDto
+} from '../types/dto/request/UserProjectRequestDto'
+import {
+  DeleteUserFromProjectResponseDto,
+  UserProjectResponseDto
+} from '../types/dto/response/UserProjectResponseDto'
 import ApiError from '../utils/ApiError'
 
 export default class UserProjectService {
   async addUserToProject(
-    user_id: number,
-    project_id: number,
-    position_id: number
-  ): Promise<UserProject> {
+    data: addUserToProjectDto
+  ): Promise<UserProjectResponseDto> {
+    const { user_id, project_id, position_id } = data
+
+    // const user = await prisma.user.findUnique({ where: { id: user_id } })
+    // if (!user) throw new ApiError(404, 'Користувача не знайдено')
+
+    // const project = await prisma.project.findUnique({
+    //   where: { id: project_id }
+    // })
+    // if (!project) throw new ApiError(404, 'Проєкт не знайдено')
+
+    // const position = await prisma.position.findUnique({
+    //   where: { id: position_id }
+    // })
+    // if (!position) throw new ApiError(404, 'Позицію не знайдено')
+
     const existing = await prisma.userProjectPosition.findUnique({
       where: {
         user_id_project_id_position_id: {
@@ -22,12 +44,26 @@ export default class UserProjectService {
       throw new ApiError(400, 'Користувач вже доданий до проєкту')
     }
 
+    // Перевірка звʼязку проект-позиція
+    const projectPosition = await prisma.projectPosition.findUnique({
+      where: {
+        projectId_positionId: {
+          projectId: project_id,
+          positionId: position_id
+        }
+      }
+    })
+
+    if (!projectPosition) {
+      throw new ApiError(400, 'Ця позиція не привʼязана до проєкту')
+    }
+
     // Створення зв’язку
     await prisma.userProjectPosition.create({
       data: { user_id, project_id, position_id }
     })
 
-    // 🔼 ЗБІЛЬШЕННЯ positionCurrent на 1
+    // ЗБІЛЬШЕННЯ positionCurrent на 1
     await prisma.projectPosition.update({
       where: {
         projectId_positionId: {
@@ -69,7 +105,10 @@ export default class UserProjectService {
     }
   }
 
-  async getUsersByProject(projectId: number): Promise<UserProject[]> {
+  async getUsersByProject(
+    data: GetUsersByProjectDto
+  ): Promise<UserProjectResponseDto[]> {
+    const { projectId } = data
     const userProjects = await prisma.userProjectPosition.findMany({
       where: { project_id: projectId },
       include: {
@@ -88,10 +127,9 @@ export default class UserProjectService {
   }
 
   async getUserProject(
-    user_id: number,
-    project_id: number,
-    position_id: number
-  ): Promise<UserProject> {
+    data: GetUserProjectDto
+  ): Promise<UserProjectResponseDto> {
+    const { user_id, project_id, position_id } = data
     const userProject = await prisma.userProjectPosition.findUnique({
       where: {
         user_id_project_id_position_id: {
@@ -120,11 +158,11 @@ export default class UserProjectService {
   }
 
   async deleteUserFromProject(
-    user_id: number,
-    project_id: number,
-    position_id: number
-  ) {
-    // ❗ Видаляємо зв’язок
+    data: DeleteUserFromProjectDto
+  ): Promise<DeleteUserFromProjectResponseDto> {
+    const { user_id, project_id, position_id } = data
+
+    // Видаляємо зв’язок
     await prisma.userProjectPosition.delete({
       where: {
         user_id_project_id_position_id: {
@@ -135,7 +173,7 @@ export default class UserProjectService {
       }
     })
 
-    // 🔽 ЗМЕНШЕННЯ positionCurrent на 1 (але не нижче 0)
+    //  ЗМЕНШЕННЯ positionCurrent на 1 (але не нижче 0)
     const currentPosition = await prisma.projectPosition.findUnique({
       where: {
         projectId_positionId: {

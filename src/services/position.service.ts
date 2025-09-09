@@ -73,7 +73,7 @@ export default class PositionService {
   }
 
   // Створити або оновити projectPosition
-  async createProjectPositionWithSkills(
+  async createdPosition(
     data: CreateProjectPositionDto
   ): Promise<ProjectPositionDataResponseDto> {
     const { projectId, positionId, positionTotal, positionCurrent, skills } =
@@ -89,7 +89,7 @@ export default class PositionService {
     })
 
     if (existing) {
-      // ❗ Перевірка: чи досягнуто максимального ліміту позицій
+      // Перевірка: чи досягнуто максимального ліміту позицій
       if (existing.positionCurrent >= existing.positionTotal) {
         throw new Error(
           'Досягнуто максимальної кількості позицій для цієї ролі'
