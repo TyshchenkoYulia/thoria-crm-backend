@@ -18,11 +18,27 @@ export class AuthController {
     }
   }
 
+  // login = async (req: Request, res: Response, next: NextFunction) => {
+  //   try {
+  //     const credentials: LoginUserDto = req.body
+  //     const token = await this.authService.login(credentials)
+  //     res.status(200).json(token)
+  //   } catch (error) {
+  //     next(error)
+  //   }
+  // }
+
   login = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const credentials: LoginUserDto = req.body
-      const token = await this.authService.login(credentials)
-      res.status(200).json(token)
+      const { email, password } = req.body
+
+      if (!email || !password) {
+        res.status(400).json({ message: 'Email та пароль обовʼязкові.' })
+        return
+      }
+
+      const result = await this.authService.login(email, password)
+      res.status(200).json(result)
     } catch (error) {
       next(error)
     }

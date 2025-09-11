@@ -44,7 +44,7 @@ class AuthService {
 
     const verificationLink = `${config.CLIENT_DOMAIN}/register/verify-email?token=${token}`
 
-    console.log(verificationLink)
+    // console.log(verificationLink)
     await sendAuthenticationEmail(
       data.firstName,
       data.lastName,
@@ -184,36 +184,72 @@ class AuthService {
     return { message: 'Користувач успішно зареєстрований', token: accessToken }
   }
 
-  async login(data: LoginUserDto): Promise<LoginResponseDto> {
-    const { email, password } = data
-    const existingUser = await prisma.user.findUnique({
-      where: { email }
-    })
+  // async login(data: LoginUserDto): Promise<LoginResponseDto> {
+  //   const { email, password } = data
+  //   const existingUser = await prisma.user.findUnique({
+  //     where: { email }
+  //   })
 
-    if (!existingUser) {
-      const error: any = new Error('Користувача не існує.')
+  //   if (!existingUser) {
+  //     const error: any = new Error('Користувача не існує.')
+  //     error.status = 404
+  //     throw error
+  //   }
+  //   const isPasswordCorrect = await bcrypt.compare(
+  //     password,
+  //     existingUser.password
+  //   )
+  //   if (!isPasswordCorrect) {
+  //     const error: any = new Error('Неправильний пароль.')
+  //     error.status = 401
+  //     throw error
+  //   }
+
+  //   const accessToken = await jwt.sign(
+  //     { userId: existingUser.id, email: existingUser.email },
+  //     config.JWT_SECRET,
+  //     { expiresIn: '30d' }
+  //   )
+
+  //   return {
+  //     message: 'Успішний вхід',
+  //     token: accessToken
+  //   }
+  // }
+
+  async login(email: string, password: string) {
+    const user = await prisma.user.findUnique({ where: { email } })
+    if (!user) {
+      const error: any = new Error('Користувача з таким email не існує.')
       error.status = 404
       throw error
     }
-    const isPasswordCorrect = await bcrypt.compare(
-      password,
-      existingUser.password
-    )
-    if (!isPasswordCorrect) {
-      const error: any = new Error('Неправильний пароль.')
+
+    const isPasswordValid = await bcrypt.compare(password, user.password)
+    if (!isPasswordValid) {
+      const error: any = new Error('Невірний пароль.')
       error.status = 401
       throw error
     }
 
-    const accessToken = await jwt.sign(
-      { userId: existingUser.id, email: existingUser.email },
+    // Генеруємо токен з мінімальними даними
+    const token = jwt.sign(
+      { userId: user.id, email: user.email, isAdmin: user.isAdmin },
       config.JWT_SECRET,
       { expiresIn: '30d' }
     )
 
     return {
       message: 'Успішний вхід',
-      token: accessToken
+      token,
+      user: {
+        id: user.id,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        email: user.email,
+        userPhoto: user.userPhoto || '',
+        isAdmin: user.isAdmin
+      }
     }
   }
 
