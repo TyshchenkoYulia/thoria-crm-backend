@@ -38,6 +38,7 @@ export const sendAuthenticationEmail = async (
       html: htmlPage
     })
   } catch (error) {
+    console.error('Помилка SMTP:', error)
     throw new Error('Помилка відправлення листа.')
   }
 }

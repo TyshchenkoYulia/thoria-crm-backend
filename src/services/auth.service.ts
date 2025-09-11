@@ -58,7 +58,10 @@ class AuthService {
     const { token, session } = data
 
     try {
+      console.log('TOKEN REDIS:', token)
       const redisData = await redis.get(token)
+
+      console.log('redis data:', redisData)
 
       if (!redisData) {
         throw new Error('Сесія закінчилась або токен недійсний.')
@@ -70,7 +73,17 @@ class AuthService {
 
       const newUser = await prisma.user.create({
         data: {
-          ...sessionData,
+          email: sessionData.email,
+          password: sessionData.password, // уже хешований пароль
+          firstName: sessionData.firstName,
+          lastName: sessionData.lastName,
+          phone: sessionData.phone,
+          target: sessionData.target,
+          linkedin: sessionData.linkedin,
+          scheduleStart: sessionData.scheduleStart,
+          scheduleEnd: sessionData.scheduleEnd,
+          isVerified: true,
+
           roles: {
             create: sessionData.roles.map((roleName: string) => ({
               role: {
@@ -156,8 +169,9 @@ class AuthService {
   }
 
   async checkExistUser(data: CheckUserDto): Promise<CheckUserResponseDto> {
+    const { email } = data
     const existingUser = await prisma.user.findUnique({
-      where: { email: data.email }
+      where: { email }
     })
 
     return { exists: !!existingUser }
