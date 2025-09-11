@@ -28,13 +28,39 @@ export class AuthController {
     }
   }
 
+  // verifyEmail = async (
+  //   req: Request,
+  //   res: Response,
+  //   next: NextFunction
+  // ): Promise<void> => {
+  //   try {
+  //     // const token = req.query.token as string
+  //     const { token } = req.query
+
+  //     if (!token) {
+  //       res.status(400).json({ message: 'Токен відсутній.' })
+  //       return
+  //     }
+
+  //     const data: VerifyEmailDto = {
+  //       token: token as string,
+  //       session: req.session
+  //     }
+
+  //     const result = await this.authService.verifyEmail(data)
+
+  //     res.status(201).json(result)
+  //   } catch (error) {
+  //     next(error)
+  //   }
+  // }
+
   verifyEmail = async (
     req: Request,
     res: Response,
     next: NextFunction
   ): Promise<void> => {
     try {
-      // const token = req.query.token as string
       const { token } = req.query
 
       if (!token) {
@@ -42,14 +68,10 @@ export class AuthController {
         return
       }
 
-      const data: VerifyEmailDto = {
-        token: token as string,
-        session: req.session
-      }
+      // Тепер передаємо тільки токен
+      const result = await this.authService.verifyEmail(token as string)
 
-      const result = await this.authService.verifyEmail(data)
-
-      res.status(201).json(result)
+      res.status(201).json(result) // result = { message, token }
     } catch (error) {
       next(error)
     }
