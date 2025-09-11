@@ -12,7 +12,7 @@ export class AuthController {
     try {
       const userData = req.body
       const message = await this.authService.register(userData)
-      res.status(200).json({ message })
+      res.status(200).json(message)
     } catch (error) {
       next(error)
     }
@@ -22,7 +22,7 @@ export class AuthController {
     try {
       const credentials: LoginUserDto = req.body
       const token = await this.authService.login(credentials)
-      res.status(200).json({ token })
+      res.status(200).json(token)
     } catch (error) {
       next(error)
     }
@@ -34,7 +34,8 @@ export class AuthController {
     next: NextFunction
   ): Promise<void> => {
     try {
-      const token = req.query.token as string
+      // const token = req.query.token as string
+      const { token } = req.query
 
       if (!token) {
         res.status(400).json({ message: 'Токен відсутній.' })
@@ -42,7 +43,7 @@ export class AuthController {
       }
 
       const data: VerifyEmailDto = {
-        token,
+        token: token as string,
         session: req.session
       }
 
@@ -57,7 +58,7 @@ export class AuthController {
   checkExistUser = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const { email } = req.body
-      const isCreated = await this.authService.checkExistUser(email)
+      const isCreated = await this.authService.checkExistUser({ email })
       res.status(200).json({
         message: isCreated
           ? 'Користувач зареєстрований'

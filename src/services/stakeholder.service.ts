@@ -35,6 +35,7 @@ export class StakeholderService {
       phone: stakeholder.phone
     }
   }
+
   async getStakeholders(projectId: number): Promise<StakeholderShort[]> {
     const projectStakeholders = await prisma.projectToStakeholder.findMany({
       where: {
@@ -53,6 +54,7 @@ export class StakeholderService {
 
     return projectStakeholders.map(({ stakeholder }: any) => stakeholder)
   }
+
   async getStakeholderById(id: number): Promise<Stakeholders> {
     const stakeholder = await prisma.stakeholder.findUnique({
       where: { id }
