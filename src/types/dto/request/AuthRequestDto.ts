@@ -15,7 +15,7 @@ export interface RegisterUserDto {
 
 export interface VerifyEmailDto {
   token: string
-  session: any
+  // session: any
 }
 
 export interface LoginUserDto {
