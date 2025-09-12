@@ -32,7 +32,7 @@ router.get(
   projectController.getProjectById
 )
 router.use('/:projectId/user-project', userProject)
-router.use('/:id/links', projectLinkRoutes)
+router.use('/:projectId/links', projectLinkRoutes)
 router.use('/:projectId/stakeholders', stakeholderRoutes)
 router.use('/:projectId/positions', positionsRoutes)
 router.delete(

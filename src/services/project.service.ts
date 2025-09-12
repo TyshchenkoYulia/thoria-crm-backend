@@ -386,7 +386,7 @@ class ProjectService {
       users: await this.usersProjectService.getUsersByProject({
         projectId: project.id
       }),
-      links: await this.projectLinkService.getLinks(project.id),
+      links: await this.projectLinkService.getLinks({ projectId: project.id }),
       positions: await this.positionService.getAllPositions({
         projectId: project.id
       })
