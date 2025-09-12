@@ -13,8 +13,8 @@ const projectLinkController = new ProjectLinkController(
 router.get('/', projectLinkController.getLinks)
 router.post('/', validateCreateLinkBody, projectLinkController.createLink)
 router.put('/:linkId', validateUpdateLinkBody, projectLinkController.updateLink)
-router.post('/:linkId/copy', projectLinkController.copyLink)
 router.get('/:linkId/url', projectLinkController.getLinkUrl)
+router.post('/:linkId/copy', projectLinkController.copyLink)
 router.delete('/:linkId', projectLinkController.deleteLink)
 
 export default router

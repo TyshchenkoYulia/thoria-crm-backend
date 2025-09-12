@@ -17,7 +17,6 @@ import {
 } from '../types/dto/response/PositionResponseDto'
 
 export default class PositionService {
-  // Отримати всі позиції для проєкту
   async getAllPositions(data: GetPositionsDto): Promise<ProjectPositionDto[]> {
     const positions = await prisma.projectPosition.findMany({
       where: { projectId: data.projectId },
@@ -43,7 +42,6 @@ export default class PositionService {
     }))
   }
 
-  // Отримати одну позицію
   async getPositionById(
     data: GetPositionByIdDto
   ): Promise<PositionWithSkillsResponseDto> {
@@ -72,7 +70,6 @@ export default class PositionService {
     }
   }
 
-  // Створити або оновити projectPosition
   async createdPosition(
     data: CreateProjectPositionDto
   ): Promise<ProjectPositionDataResponseDto> {
@@ -179,7 +176,6 @@ export default class PositionService {
     }
   }
 
-  // Оновити позицію
   async updatePosition(
     data: UpdateProjectPositionDto
   ): Promise<UpdatedProjectPositionDto> {
@@ -249,7 +245,6 @@ export default class PositionService {
     }
   }
 
-  // Видалити одну позицію (або зменшити positionCurrent)
   async deletePosition(
     data: DeleteProjectPositionDto
   ): Promise<DeletedProjectPositionDto | null> {
@@ -295,7 +290,6 @@ export default class PositionService {
     }
   }
 
-  // Масове видалення позицій
   async deletePositions(
     data: DeleteAllPositionsDto
   ): Promise<DeleteAllPositionsResponseDto> {

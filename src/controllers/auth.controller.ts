@@ -1,9 +1,5 @@
 import { NextFunction, Request, Response } from 'express'
 import AuthService from '../services/auth.service'
-import {
-  LoginUserDto,
-  VerifyEmailDto
-} from '../types/dto/request/AuthRequestDto'
 
 export class AuthController {
   constructor(private authService: AuthService) {}
@@ -17,16 +13,6 @@ export class AuthController {
       next(error)
     }
   }
-
-  // login = async (req: Request, res: Response, next: NextFunction) => {
-  //   try {
-  //     const credentials: LoginUserDto = req.body
-  //     const token = await this.authService.login(credentials)
-  //     res.status(200).json(token)
-  //   } catch (error) {
-  //     next(error)
-  //   }
-  // }
 
   login = async (req: Request, res: Response, next: NextFunction) => {
     try {
@@ -44,33 +30,6 @@ export class AuthController {
     }
   }
 
-  // verifyEmail = async (
-  //   req: Request,
-  //   res: Response,
-  //   next: NextFunction
-  // ): Promise<void> => {
-  //   try {
-  //     // const token = req.query.token as string
-  //     const { token } = req.query
-
-  //     if (!token) {
-  //       res.status(400).json({ message: 'Токен відсутній.' })
-  //       return
-  //     }
-
-  //     const data: VerifyEmailDto = {
-  //       token: token as string,
-  //       session: req.session
-  //     }
-
-  //     const result = await this.authService.verifyEmail(data)
-
-  //     res.status(201).json(result)
-  //   } catch (error) {
-  //     next(error)
-  //   }
-  // }
-
   verifyEmail = async (
     req: Request,
     res: Response,
@@ -87,7 +46,7 @@ export class AuthController {
       // Тепер передаємо тільки токен
       const result = await this.authService.verifyEmail(token as string)
 
-      res.status(201).json(result) // result = { message, token }
+      res.status(201).json(result)
     } catch (error) {
       next(error)
     }

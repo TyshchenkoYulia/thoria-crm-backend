@@ -1,9 +1,16 @@
-import config from '../config/config'
 import prisma from '../config/prismaClient'
-import { redis } from '../config/redisClient'
 import { LinkName } from '@prisma/client'
-import { Link } from '../types/dto/request/ProjectRequestDto'
 import { isValidUrl } from '../utils/validatorUrl'
+import {
+  GetLinkUrlResponseDto,
+  LinkResponseDto
+} from '../types/dto/response/ProjectLinkResponseDto'
+import {
+  CreateLinkDto,
+  GetProjectLinkParamsDto,
+  GetProjectParamsDto,
+  UpdateProjectLinkDto
+} from '../types/dto/request/ProjectLinkRequestDto'
 
 const MAIN_LINKS: LinkName[] = [
   LinkName.Slack,
@@ -12,11 +19,12 @@ const MAIN_LINKS: LinkName[] = [
 ]
 
 class ProjectLinkService {
-  async getLinks(projectId: number): Promise<Link[]> {
-    console.log('getLinks projectId:', projectId)
+  async getLinks(data: GetProjectParamsDto): Promise<LinkResponseDto[]> {
+    const { projectId } = data
+
     const links = await prisma.projectLink.findMany({
       where: {
-        projectId: projectId
+        projectId
       }
     })
 
@@ -30,9 +38,11 @@ class ProjectLinkService {
   }
 
   async createLink(
-    projectId: number,
-    linkData: Omit<Link, 'id'>
-  ): Promise<Link> {
+    projectData: GetProjectParamsDto,
+    linkData: CreateLinkDto
+  ): Promise<LinkResponseDto> {
+    const { projectId } = projectData
+
     const mainLink = await prisma.projectLink.findFirst({
       where: { projectId, isMain: true }
     })
@@ -87,16 +97,9 @@ class ProjectLinkService {
     }
   }
 
-  async updateLink(
-    projectId: number,
-    linkId: number,
-    updatedData: {
-      url?: string
-      name?: LinkName
-      isMain?: boolean
-      comment?: string
-    }
-  ): Promise<Link> {
+  async updateLink(data: UpdateProjectLinkDto): Promise<LinkResponseDto> {
+    const { projectId, linkId, url, name, isMain, comment } = data
+
     const link = await prisma.projectLink.findFirst({
       where: { id: linkId, projectId }
     })
@@ -105,8 +108,8 @@ class ProjectLinkService {
       throw new Error('Посилання не знайдено.')
     }
 
-    const newIsMain = updatedData.isMain ?? link.isMain
-    const newName = updatedData.name ?? link.name
+    const newIsMain = isMain ?? link.isMain
+    const newName = name ?? link.name
 
     // Якщо нове значення isMain = true, перевірити, що name є в MAIN_LINKS
     if (newIsMain && !MAIN_LINKS.includes(newName)) {
@@ -129,10 +132,10 @@ class ProjectLinkService {
     const updatedLink = await prisma.projectLink.update({
       where: { id: linkId },
       data: {
-        url: updatedData.url ?? link.url,
+        url: url ?? link.url,
         name: newName,
         isMain: newIsMain,
-        comment: updatedData.comment || ''
+        comment: comment || ''
       }
     })
 
@@ -154,15 +157,20 @@ class ProjectLinkService {
     }
   }
 
-  async getLinkUrl(projectId: number, linkId: number): Promise<string> {
+  async getLinkUrl(
+    data: GetProjectLinkParamsDto
+  ): Promise<GetLinkUrlResponseDto> {
+    const { projectId, linkId } = data
     const link = await prisma.projectLink.findFirstOrThrow({
       where: { id: linkId, projectId }
     })
 
-    return link.url
+    return { url: link.url }
   }
 
-  async copyLink(projectId: number, linkId: number): Promise<Link> {
+  async copyLink(data: GetProjectLinkParamsDto): Promise<LinkResponseDto> {
+    const { projectId, linkId } = data
+
     const existingLink = await prisma.projectLink.findFirst({
       where: { id: linkId, projectId }
     })
@@ -190,7 +198,11 @@ class ProjectLinkService {
     }
   }
 
-  async deleteLink(projectId: number, linkId: number): Promise<void> {
+  async deleteLink(
+    data: GetProjectLinkParamsDto
+  ): Promise<LinkResponseDto | void> {
+    const { projectId, linkId } = data
+
     const link = await prisma.projectLink.findFirst({
       where: { id: linkId, projectId }
     })

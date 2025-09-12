@@ -1,10 +1,7 @@
 import { Request, Response, NextFunction } from 'express'
 import UserProjectService from '../services/userProject.service'
 import ApiError from '../utils/ApiError'
-import {
-  addUserToProjectDto,
-  GetUsersByProjectDto
-} from '../types/dto/request/UserProjectRequestDto'
+import { addUserToProjectDto } from '../types/dto/request/UserProjectRequestDto'
 
 export default class UserProjectController {
   constructor(private userProjectService: UserProjectService) {}
