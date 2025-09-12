@@ -1,3 +1,5 @@
+import { CreateLinkDto } from './ProjectLinkRequestDto'
+
 export interface CreateProjectDto {
   name: string
   photo?: string | null
@@ -10,6 +12,21 @@ export interface CreateProjectDto {
   sectorId: number
   stakeholderIds?: number[]
   links?: CreateProjectLinkDto[]
+}
+
+export interface UpdateProjectDto {
+  id: number
+  name?: string
+  photo?: string
+  shortDescription?: string
+  description?: string
+  goals?: string[]
+  projectStartDate?: string
+  deadline?: string
+  projectStatus?: string
+  sectorId?: number
+  stakeholderIds?: number[]
+  links?: CreateLinkDto[]
 }
 
 export interface GetProjectsParamsDto {

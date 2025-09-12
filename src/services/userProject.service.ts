@@ -17,19 +17,6 @@ export default class UserProjectService {
   ): Promise<UserProjectResponseDto> {
     const { user_id, project_id, position_id } = data
 
-    // const user = await prisma.user.findUnique({ where: { id: user_id } })
-    // if (!user) throw new ApiError(404, 'Користувача не знайдено')
-
-    // const project = await prisma.project.findUnique({
-    //   where: { id: project_id }
-    // })
-    // if (!project) throw new ApiError(404, 'Проєкт не знайдено')
-
-    // const position = await prisma.position.findUnique({
-    //   where: { id: position_id }
-    // })
-    // if (!position) throw new ApiError(404, 'Позицію не знайдено')
-
     const existing = await prisma.userProjectPosition.findUnique({
       where: {
         user_id_project_id_position_id: {
