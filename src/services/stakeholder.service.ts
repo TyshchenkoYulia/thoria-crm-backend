@@ -1,25 +1,51 @@
 import prisma from '../config/prismaClient'
 import {
-  StakeholderShort,
-  Stakeholders
-} from '../types/dto/request/ProjectRequestDto'
+  DeleteStakeholderParamsDto,
+  GetProjectParamsDto,
+  GetStakeholderParamsDto
+} from '../types/dto/request/StakeholdersRequestDto'
+import {
+  CreateStakeholderResponseDto,
+  StakeholderResponseDto,
+  StakeholderShortResponseDto
+} from '../types/dto/response/StakeholdersResponseDto'
 
 export class StakeholderService {
   async createStakeholder(
-    stakeholderData: {
-      email: string
-      firstName: string
-      lastName: string
-      phone: string
-    },
-    projectId: number
-  ): Promise<Stakeholders> {
-    // Створюємо стейкхолдера
-    const stakeholder = await prisma.stakeholder.create({
-      data: stakeholderData
+    stakeholderData: CreateStakeholderResponseDto,
+    data: GetProjectParamsDto
+  ): Promise<CreateStakeholderResponseDto> {
+    const { projectId } = data
+
+    // Шукаємо стейкхолдера по email
+    let stakeholder = await prisma.stakeholder.findUnique({
+      where: { email: stakeholderData.email }
     })
 
-    // Прив'язуємо його до проєкту
+    // Якщо немає — створюємо
+    if (!stakeholder) {
+      stakeholder = await prisma.stakeholder.create({
+        data: stakeholderData
+      })
+    }
+
+    // Перевіряємо, чи вже є прив’язка цього стейкхолдера до проєкту
+    const existingRelation = await prisma.projectToStakeholder.findUnique({
+      where: {
+        projectId_stakeholderId: {
+          projectId,
+          stakeholderId: stakeholder.id
+        }
+      }
+    })
+
+    if (existingRelation) {
+      throw new Error(
+        `Стейкхолдер з email "${stakeholder.email}" вже доданий до цього проєкту`
+      )
+    }
+
+    // Створюємо зв’язок
     await prisma.projectToStakeholder.create({
       data: {
         projectId,
@@ -36,10 +62,12 @@ export class StakeholderService {
     }
   }
 
-  async getStakeholders(projectId: number): Promise<StakeholderShort[]> {
+  async getStakeholdersByProjectId(
+    data: GetProjectParamsDto
+  ): Promise<StakeholderShortResponseDto[]> {
     const projectStakeholders = await prisma.projectToStakeholder.findMany({
       where: {
-        projectId: projectId
+        projectId: data.projectId
       },
       include: {
         stakeholder: {
@@ -52,12 +80,19 @@ export class StakeholderService {
       }
     })
 
-    return projectStakeholders.map(({ stakeholder }: any) => stakeholder)
+    return projectStakeholders.map((ps) => ({
+      id: ps.stakeholder.id,
+      firstName: ps.stakeholder.firstName,
+      lastName: ps.stakeholder.lastName
+    }))
   }
 
-  async getStakeholderById(id: number): Promise<Stakeholders> {
+  async getStakeholderById(
+    data: GetStakeholderParamsDto
+  ): Promise<StakeholderResponseDto> {
+    const { stakeholderId } = data
     const stakeholder = await prisma.stakeholder.findUnique({
-      where: { id }
+      where: { id: stakeholderId }
     })
 
     if (!stakeholder) {
@@ -73,21 +108,22 @@ export class StakeholderService {
     }
   }
 
-  async deleteStakeholder(
-    stakeholderId: number,
-    projectId: number
-  ): Promise<void> {
-    // Видаляємо зв'язок між проектом і стейкхолдером
-    await prisma.projectToStakeholder.deleteMany({
+  async deleteStakeholder(data: DeleteStakeholderParamsDto): Promise<void> {
+    const { stakeholderId, projectId } = data
+    const relation = await prisma.projectToStakeholder.findUnique({
       where: {
-        stakeholderId,
-        projectId
+        projectId_stakeholderId: { projectId, stakeholderId }
       }
     })
 
-    // Видаляємо самого стейкхолдера
-    await prisma.stakeholder.delete({
-      where: { id: stakeholderId }
+    if (!relation) {
+      throw new Error('Стейкхолдер не прив’язаний до цього проєкту')
+    }
+
+    await prisma.projectToStakeholder.delete({
+      where: {
+        projectId_stakeholderId: { projectId, stakeholderId }
+      }
     })
   }
 }

@@ -7,7 +7,7 @@ const stakeholderController = new StakeholderController(
   new StakeholderService()
 )
 router.post('/', stakeholderController.createStakeholder)
-router.get('/', stakeholderController.getStakeholders)
+router.get('/', stakeholderController.getStakeholdersByProjectId)
 router.get('/:stakeholderId', stakeholderController.getStakeholderById)
 router.delete('/:stakeholderId', stakeholderController.deleteStakeholder)
 

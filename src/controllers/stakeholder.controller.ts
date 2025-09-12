@@ -16,20 +16,20 @@ class StakeholderController {
         return
       }
 
-      const { email, firstName, lastName, phone } = req.body
-
       const stakeholder = await this.stakeholderService.createStakeholder(
-        { email, firstName, lastName, phone },
-        projectId
+        req.body,
+        { projectId }
       )
 
-      res.status(201).json(stakeholder)
+      res
+        .status(201)
+        .json({ message: 'Стейкхолдер успішно доданий', stakeholder })
     } catch (error) {
       next(error)
     }
   }
 
-  getStakeholders = async (
+  getStakeholdersByProjectId = async (
     req: Request,
     res: Response,
     next: NextFunction
@@ -42,7 +42,10 @@ class StakeholderController {
       }
 
       const stakeholders =
-        await this.stakeholderService.getStakeholders(projectId)
+        await this.stakeholderService.getStakeholdersByProjectId({
+          projectId
+        })
+
       res.json(stakeholders)
     } catch (error) {
       next(error)
@@ -61,7 +64,10 @@ class StakeholderController {
         return
       }
 
-      const stakeholder = await this.stakeholderService.getStakeholderById(id)
+      const stakeholder = await this.stakeholderService.getStakeholderById({
+        stakeholderId: id
+      })
+
       res.json(stakeholder)
     } catch (error) {
       if (
@@ -83,15 +89,25 @@ class StakeholderController {
     try {
       const stakeholderId = parseInt(req.params.stakeholderId, 10)
       const projectId = parseInt(req.params.projectId, 10)
+
       if (isNaN(stakeholderId) || isNaN(projectId)) {
         res.status(400).json({ message: 'Некоректні параметри' })
         return
       }
 
-      await this.stakeholderService.deleteStakeholder(stakeholderId, projectId)
+      await this.stakeholderService.deleteStakeholder({
+        stakeholderId,
+        projectId
+      })
 
-      res.status(204).send()
-    } catch (error) {
+      res
+        .status(204)
+        .json({ message: 'Стейкхолдер успішно видалений з проєкту' })
+    } catch (error: any) {
+      if (error.message.includes('не прив’язаний')) {
+        res.status(404).json({ message: error.message })
+        return
+      }
       next(error)
     }
   }
